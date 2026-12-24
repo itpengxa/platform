@@ -104,7 +104,13 @@ public class AdminAuthService {
             return;
         }
         String username = adminProperties.normalizedBootstrapUsername();
-        String password = adminProperties.bootstrapPassword() == null ? "admin" : adminProperties.bootstrapPassword();
+        String password = adminProperties.bootstrapPassword();
+        if (!StringUtils.hasText(password)) {
+            // 安全基线：不再回落到内置 "admin"；未配置密码则跳过种子，需通过环境变量或 SQL 创建管理员
+            log.info("bootstrap admin skipped: platform.geo.admin.bootstrap-password is blank "
+                    + "(set PLATFORM_ADMIN_BOOTSTRAP_PASSWORD or create admin manually)");
+            return;
+        }
         createUserInternal(username, password, "管理员", 1);
         log.warn("seeded bootstrap admin user username={} (please change password)", username);
     }

@@ -25,6 +25,40 @@ spring:
   messages:
     basename: messages
     encoding: UTF-8
+  # Flyway：001~008 为手工 SQL 基线（baseline-version=8），V9+ 由 Flyway 管理（db/migration）
+  flyway:
+    enabled: ${PLATFORM_FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 8
+    baseline-description: "GEO-001..008 manual SQL baseline"
+    validate-on-migrate: true
+    table: flyway_schema_history
+
+# OpenAPI（springdoc；online 默认关闭，按需 PLATFORM_OPENAPI_ENABLED=true 开启）
+springdoc:
+  api-docs:
+    enabled: ${PLATFORM_OPENAPI_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${PLATFORM_OPENAPI_ENABLED:true}
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: false
+
+# 可观测性：Actuator + Prometheus（/actuator/health、/actuator/prometheus；线上建议仅内网/监控采集可达）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name:platform}
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
@@ -50,6 +84,8 @@ platform:
       negative-ttl-seconds: 30
       # 树查询最大行数：命中上限视为可能截断，拒绝返回（VN depth4≈1.2万，默认放宽）
       tree-max-rows: 20000
+      # 树查询默认 depth（请求未传 depth 时使用；默认 3=国→省→市；4/5 需显式传 depth 或指定 rootId）
+      tree-default-depth: 3
       # 国家级根（未传 rootId / level=1）允许的最大 depth（1~5）；请求更大时封顶
       # 例：4=国→省→市→区；5=可到街镇（数据量大，配合 tree-max-rows）
       tree-country-max-depth: 4
@@ -96,3 +132,15 @@ platform:
       max-parent-distance-km: 50
       auto-create-enabled: true
       rate-limit-per-token-per-hour: 30
+    # IP 定位（GEO-004 高保功能：IP → 经纬度 → 详细地址 + 邮编）
+    # 默认 ip-api（免费、无需 key；HTTP）；主源失败自动回退另一源（fallback-enabled）。
+    # 生产建议：配置自建代理/商业 SLA，或切 ipinfo（HTTPS+token）：PLATFORM_IP_PROVIDER=ipinfo
+    #   PLATFORM_IP_BASE_URL=https://ipinfo.io/ PLATFORM_IP_API_KEY=xxx
+    ip:
+      enabled: ${PLATFORM_IP_ENABLED:true}
+      provider: ${PLATFORM_IP_PROVIDER:ip-api}
+      base-url: ${PLATFORM_IP_BASE_URL:http://ip-api.com/json/}
+      timeout-ms: ${PLATFORM_IP_TIMEOUT_MS:3000}
+      api-key: ${PLATFORM_IP_API_KEY:}
+      user-agent: ${PLATFORM_IP_USER_AGENT:platform-geo/1.0}
+      fallback-enabled: ${PLATFORM_IP_FALLBACK_ENABLED:true}

@@ -114,6 +114,8 @@ public class GeoCacheAdminService {
                 String cc = req.countryCode().trim().toUpperCase();
                 patterns.add(GeoCacheKeys.treeCountryPattern(cc));
                 patterns.add(GeoCacheKeys.PATTERN_COUNTRIES);
+                patterns.add(GeoCacheKeys.postalCountryPattern(cc));
+                patterns.add(GeoCacheKeys.searchCountryPattern(cc));
             }
             case CacheInvalidationMessage.SCOPE_REGION -> {
                 if (req.regionId() == null || req.regionId() <= 0) {

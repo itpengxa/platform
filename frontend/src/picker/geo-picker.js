@@ -1,20 +1,20 @@
 /**
  * Platform GEO 级联选择器（H5 / Web 嵌入）
  * 用法：PlatformGeoPicker.open({ clientCode, clientName, lang, onConfirm, onCancel })
+ *
+ * 唯一源码：frontend/src/picker/geo-picker.js（构建输出：/api/geo-picker.js）
+ * 当前版本：1.1.7
+ * 兼容别名（构建产物与 canonical 字节一致）：
+ *   - /api/geo-picker-1.1.7.js（当前版对外固定路径）
+ *   - /api/geo-picker-1.1.6.js（上一版对外固定路径）
+ * 旧的 1.1.3 / 1.1.4 已下线，引用方请升级到 /api/geo-picker.js 或 /api/geo-picker-1.1.7.js。
  */
 (function (global) {
   'use strict';
 
   const MAX_LEVEL = 5;
   const STYLE_ID = 'platform-geo-picker-style';
-  const PICKER_VERSION = '1.1.4';
-  const LEVEL_LABELS = {
-    1: 'L1国家',
-    2: 'L2省份',
-    3: 'L3城市',
-    4: 'L4区/坊',
-    5: 'L5街道'
-  };
+  const PICKER_VERSION = '1.1.7';
 
   const REPORT_PASS = {
     AUTO_CREATED: true,
@@ -80,10 +80,6 @@
 .pgp-modal-msg.pgp-show{display:block}
 .pgp-modal-msg.pgp-ok{color:#389e0d;background:#f6ffed;border:1px solid #b7eb8f;padding:8px 10px;border-radius:6px}
 .pgp-modal-msg.pgp-fail{color:#cf1322;background:#fff2f0;border:1px solid #ffccc7;padding:8px 10px;border-radius:6px}
-.pgp-detail-box{width:100%;max-width:420px;max-height:min(80vh,640px);overflow:auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);box-sizing:border-box}
-.pgp-detail-box h3{margin:0 0 10px;font-size:16px;color:#333}
-.pgp-detail-pre{margin:0;padding:10px;background:#f7f8fa;border:1px solid #eee;border-radius:6px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all;color:#333;max-height:48vh;overflow:auto}
-.pgp-detail-hint{margin:8px 0 0;font-size:12px;color:#999}
 `;
     const el = document.createElement('style');
     el.id = STYLE_ID;
@@ -105,7 +101,9 @@
       .replace(/"/g, '&quot;');
   }
 
-  async function ensureToken(apiBase, clientCode, clientName, issueSecret) {
+  async function ensureToken(apiBase, clientCode, clientName, issueSecret, externalToken) {
+    // 外部注入 token 优先（管理端代签/宿主传入），不自动签发
+    if (externalToken) return externalToken;
     const key = tokenStorageKey(clientCode);
     try {
       const cached = sessionStorage.getItem(key);
@@ -135,21 +133,48 @@
     return token;
   }
 
-  function createApi(apiBase, token, lang) {
+  function createApi(apiBase, token, lang, onTokenInvalid) {
     async function request(path, options) {
       options = options || {};
-      const sep = path.indexOf('?') >= 0 ? '&' : '?';
-      const url = apiBase + path + sep + 'lang=' + encodeURIComponent(lang || '');
+      // 自动模式（lang 空）不拼 lang=，后端走本地名
+      var url = apiBase + path;
+      if (lang) {
+        const sep = path.indexOf('?') >= 0 ? '&' : '?';
+        url = url + sep + 'lang=' + encodeURIComponent(lang);
+      }
       const headers = Object.assign(
         { Accept: 'application/json', 'X-Platform-Token': token },
         options.headers || {}
       );
       const res = await fetch(url, Object.assign({}, options, { headers: headers }));
-      const json = await res.json();
-      if (!res.ok || (json.code !== undefined && json.code !== 0)) {
-        throw new Error(json.message || 'HTTP ' + res.status);
+      let json = null;
+      try {
+        json = await res.json();
+      } catch (e) { /* 非 JSON 响应 */ }
+      // Token 失效（401 / 40101）：清缓存并通知宿主（宿主可重新代签后刷新），SDK 侧自动重签一次重试
+      if (res.status === 401 || (json && json.code === 40101)) {
+        try { sessionStorage.removeItem(tokenStorageKey(options.__clientCode || '')); } catch (e) {}
+        if (typeof onTokenInvalid === 'function') {
+          const newToken = await onTokenInvalid();
+          if (newToken) {
+            token = newToken;
+            const retryRes = await fetch(url, Object.assign({}, options, {
+              headers: Object.assign(headers, { 'X-Platform-Token': newToken })
+            }));
+            let retryJson = null;
+            try { retryJson = await retryRes.json(); } catch (e) {}
+            if (!retryRes.ok || (retryJson && retryJson.code !== undefined && retryJson.code !== 0)) {
+              throw new Error((retryJson && retryJson.message) || 'HTTP ' + retryRes.status);
+            }
+            return retryJson && retryJson.data !== undefined ? retryJson.data : retryJson;
+          }
+        }
+        throw new Error((json && json.message) || 'HTTP ' + res.status);
       }
-      return json.data !== undefined ? json.data : json;
+      if (!res.ok || (json && json.code !== undefined && json.code !== 0)) {
+        throw new Error((json && json.message) || 'HTTP ' + res.status);
+      }
+      return json && json.data !== undefined ? json.data : json;
     }
     return {
       countries: function () { return request('/api/geo/v1/countries'); },
@@ -186,7 +211,7 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  /** 组装末级地址详情（含用户要求的中文键） */
+  /** 组装末级地址详情（英文字段，避免中英键重复） */
   function buildAddressDetail(stack, pathNodes) {
     const byLevel = {};
     const chain = (pathNodes && pathNodes.length)
@@ -208,47 +233,38 @@
     const l4 = nodeName(byLevel[4]);
     const l5 = nodeName(byLevel[5]);
     const fullName = [l1, l2, l3, l4, l5].filter(function (x) { return !!x; }).join('/');
-    const path = (leaf && leaf.path) || '';
-    const detail = {};
-    detail[LEVEL_LABELS[1]] = l1 || '';
-    detail[LEVEL_LABELS[2]] = l2 || '';
-    detail[LEVEL_LABELS[3]] = l3 || '';
-    detail[LEVEL_LABELS[4]] = l4 || '';
-    detail[LEVEL_LABELS[5]] = l5 || '';
-    detail.path = path;
-    detail['全名称'] = fullName;
-    detail['名称'] = leaf ? nodeName(leaf) : '';
-    detail.code = (leaf && (leaf.code || leaf.iso2)) || '';
-    detail['经度'] = numOrNull(leaf && leaf.longitude);
-    detail['纬度'] = numOrNull(leaf && leaf.latitude);
-    // 兼容英文键，便于接入方取值
-    detail.l1Country = detail[LEVEL_LABELS[1]];
-    detail.l2Province = detail[LEVEL_LABELS[2]];
-    detail.l3City = detail[LEVEL_LABELS[3]];
-    detail.l4District = detail[LEVEL_LABELS[4]];
-    detail.l5Street = detail[LEVEL_LABELS[5]];
-    detail.fullName = fullName;
-    detail.name = detail['名称'];
-    detail.longitude = detail['经度'];
-    detail.latitude = detail['纬度'];
-    detail.id = leaf && leaf.id != null ? leaf.id : null;
-    detail.countryCode = (leaf && leaf.countryCode) || (byLevel[1] && (byLevel[1].countryCode || byLevel[1].iso2)) || '';
-    return detail;
+    return {
+      path: (leaf && leaf.path) || '',
+      code: (leaf && (leaf.code || leaf.iso2)) || '',
+      l1Country: l1 || '',
+      l2Province: l2 || '',
+      l3City: l3 || '',
+      l4District: l4 || '',
+      l5Street: l5 || '',
+      fullName: fullName,
+      name: leaf ? nodeName(leaf) : '',
+      longitude: numOrNull(leaf && leaf.longitude),
+      latitude: numOrNull(leaf && leaf.latitude),
+      id: leaf && leaf.id != null ? leaf.id : null,
+      countryCode: (leaf && leaf.countryCode) || (byLevel[1] && (byLevel[1].countryCode || byLevel[1].iso2)) || ''
+    };
   }
 
   function formatDetailText(detail) {
     return [
-      LEVEL_LABELS[1] + ': ' + (detail[LEVEL_LABELS[1]] || ''),
-      LEVEL_LABELS[2] + ': ' + (detail[LEVEL_LABELS[2]] || ''),
-      LEVEL_LABELS[3] + ': ' + (detail[LEVEL_LABELS[3]] || ''),
-      LEVEL_LABELS[4] + ': ' + (detail[LEVEL_LABELS[4]] || ''),
-      LEVEL_LABELS[5] + ': ' + (detail[LEVEL_LABELS[5]] || ''),
+      'l1Country: ' + (detail.l1Country || ''),
+      'l2Province: ' + (detail.l2Province || ''),
+      'l3City: ' + (detail.l3City || ''),
+      'l4District: ' + (detail.l4District || ''),
+      'l5Street: ' + (detail.l5Street || ''),
       'path: ' + (detail.path || ''),
-      '全名称: ' + (detail['全名称'] || ''),
-      '名称: ' + (detail['名称'] || ''),
+      'fullName: ' + (detail.fullName || ''),
+      'name: ' + (detail.name || ''),
       'code: ' + (detail.code || ''),
-      '经度: ' + (detail['经度'] == null ? '' : detail['经度']),
-      '纬度: ' + (detail['纬度'] == null ? '' : detail['纬度'])
+      'longitude: ' + (detail.longitude == null ? '' : detail.longitude),
+      'latitude: ' + (detail.latitude == null ? '' : detail.latitude),
+      'id: ' + (detail.id == null ? '' : detail.id),
+      'countryCode: ' + (detail.countryCode || '')
     ].join('\n');
   }
 
@@ -257,7 +273,7 @@
     const leaf = stack[stack.length - 1];
     return {
       text: text,
-      fullPathName: (detail && detail['全名称']) || text,
+      fullPathName: (detail && detail.fullName) || text,
       selections: stack.map(function (s) { return s.node; }),
       leaf: leaf ? leaf.node : null,
       detail: detail || null,
@@ -266,35 +282,16 @@
     };
   }
 
-  function copyText(text) {
-    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
-    return new Promise(function (resolve, reject) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        resolve();
-      } catch (e) {
-        reject(e);
-      }
-    });
-  }
-
   function open(config) {
     config = config || {};
     const clientCode = (config.clientCode || 'embed').trim();
     const clientName = (config.clientName || clientCode).trim();
-    const lang = config.lang || 'en';
+    // 空字符串 / null = 自动，不传 lang；仅显式 en/zh/local 才带参
+    const lang = (config.lang == null ? '' : String(config.lang)).trim();
     const apiBase = (config.apiBase != null ? config.apiBase : '').replace(/\/$/, '');
     const primary = config.primaryColor || '#e1251b';
     const issueSecret = config.issueSecret || '';
+    const externalToken = config.token || '';
 
     injectStyles();
 
@@ -324,16 +321,6 @@
       '<button type="button" class="pgp-btn" id="pgp-report-cancel">取消</button>' +
       '<button type="button" class="pgp-btn pgp-btn-primary" id="pgp-report-back" style="display:none">返回上级重新选择</button>' +
       '<button type="button" class="pgp-btn pgp-btn-primary" id="pgp-report-submit">提交</button>' +
-      '</div></div></div>' +
-      '<div class="pgp-modal" id="pgp-detail-modal">' +
-      '<div class="pgp-detail-box">' +
-      '<h3>地址详情</h3>' +
-      '<pre class="pgp-detail-pre" id="pgp-detail-pre"></pre>' +
-      '<div class="pgp-detail-hint" id="pgp-detail-hint">可复制下方 JSON 到剪贴板</div>' +
-      '<div class="pgp-modal-actions">' +
-      '<button type="button" class="pgp-btn" id="pgp-detail-close">关闭</button>' +
-      '<button type="button" class="pgp-btn" id="pgp-detail-copy-text">复制文本</button>' +
-      '<button type="button" class="pgp-btn pgp-btn-primary" id="pgp-detail-copy-json">复制 JSON</button>' +
       '</div></div></div></div>';
     document.body.appendChild(root);
 
@@ -352,12 +339,6 @@
     const reportSubmitBtn = root.querySelector('#pgp-report-submit');
     const reportCancelBtn = root.querySelector('#pgp-report-cancel');
     const reportBackBtn = root.querySelector('#pgp-report-back');
-    const detailModal = root.querySelector('#pgp-detail-modal');
-    const detailPre = root.querySelector('#pgp-detail-pre');
-    const detailHint = root.querySelector('#pgp-detail-hint');
-    const detailCloseBtn = root.querySelector('#pgp-detail-close');
-    const detailCopyTextBtn = root.querySelector('#pgp-detail-copy-text');
-    const detailCopyJsonBtn = root.querySelector('#pgp-detail-copy-json');
 
     let stack = [];
     let viewIndex = 0;
@@ -366,8 +347,6 @@
     let currentRows = [];
     let searchKeyword = '';
     let searchByLevel = {};
-    let lastDetail = null;
-    let lastResult = null;
 
     function setStatus(msg) {
       statusEl.textContent = msg || '';
@@ -375,24 +354,9 @@
 
     function close() {
       hideReportModal();
-      hideDetailModal();
       root.classList.remove('pgp-open');
       if (typeof config.onCancel === 'function') config.onCancel();
       postToParent('cancel', null);
-    }
-
-    function hideDetailModal() {
-      detailModal.classList.remove('pgp-show');
-      detailHint.textContent = '可复制下方 JSON 到剪贴板';
-      detailHint.style.color = '#999';
-    }
-
-    function showDetailModal(detail) {
-      lastDetail = detail;
-      detailPre.textContent = JSON.stringify(detail, null, 2);
-      detailHint.textContent = '可复制下方 JSON 到剪贴板';
-      detailHint.style.color = '#999';
-      detailModal.classList.add('pgp-show');
     }
 
     async function confirmLeaf() {
@@ -406,17 +370,17 @@
           pathNodes = await api.path(leafId);
         }
       } catch (e) {
-        // path 失败时仍用本地 stack 组装
         pathNodes = null;
       }
       const detail = buildAddressDetail(stack, pathNodes);
       const result = buildResult(stack, detail);
-      lastResult = result;
-      lastDetail = detail;
-      showDetailModal(detail);
-      setStatus(clientCode + ' · v' + PICKER_VERSION);
+      setStatus(clientCode + ' · v' + PICKER_VERSION + ' · 已选中，见右侧结果');
       if (!config.keepOpen) {
-        // 非预览：展示详情后由用户点关闭再真正收起；先回调结果
+        root.classList.remove('pgp-open');
+      } else {
+        // 预览模式：保持弹层，高亮当前选中项
+        renderTabs();
+        renderList();
       }
       if (typeof config.onConfirm === 'function') config.onConfirm(result);
       postToParent('confirm', result);
@@ -428,39 +392,6 @@
 
     root.querySelector('.pgp-mask').onclick = close;
     root.querySelector('.pgp-close').onclick = close;
-
-    detailCloseBtn.addEventListener('click', function () {
-      hideDetailModal();
-      if (!config.keepOpen) {
-        root.classList.remove('pgp-open');
-      }
-    });
-    detailModal.addEventListener('click', function (e) {
-      if (e.target === detailModal) {
-        hideDetailModal();
-        if (!config.keepOpen) root.classList.remove('pgp-open');
-      }
-    });
-    detailCopyTextBtn.addEventListener('click', function () {
-      const text = lastDetail ? formatDetailText(lastDetail) : (detailPre.textContent || '');
-      copyText(text).then(function () {
-        detailHint.textContent = '文本已复制到剪贴板';
-        detailHint.style.color = '#389e0d';
-      }).catch(function () {
-        detailHint.textContent = '复制失败，请手动选择复制';
-        detailHint.style.color = '#cf1322';
-      });
-    });
-    detailCopyJsonBtn.addEventListener('click', function () {
-      const text = lastDetail ? JSON.stringify(lastDetail, null, 2) : (detailPre.textContent || '');
-      copyText(text).then(function () {
-        detailHint.textContent = 'JSON 已复制到剪贴板';
-        detailHint.style.color = '#389e0d';
-      }).catch(function () {
-        detailHint.textContent = '复制失败，请手动选择复制';
-        detailHint.style.color = '#cf1322';
-      });
-    });
 
     function listLevel(index) {
       if (index <= 0) return 1;
@@ -719,14 +650,30 @@
       searchByLevel = {};
       searchEl.value = '';
       hideReportModal();
-      hideDetailModal();
       setStatus(clientCode + ' · v' + PICKER_VERSION + ' · 正在连接…');
       showLoading();
       renderTabs();
       updateReportBar();
       try {
-        const token = await ensureToken(apiBase, clientCode, clientName, issueSecret);
-        api = createApi(apiBase, token, lang);
+        // 外部注入 token 优先；失效时：有 issueSecret 则自动重签，否则通知宿主重新代签
+        const onTokenInvalid = async function () {
+          try { sessionStorage.removeItem(tokenStorageKey(clientCode)); } catch (e) {}
+          if (issueSecret) {
+            try {
+              const fresh = await ensureToken(apiBase, clientCode, clientName, issueSecret, null);
+              try { sessionStorage.setItem(tokenStorageKey(clientCode), fresh); } catch (e) {}
+              postToParent('token-invalid', { auto: true, refreshed: true });
+              return fresh;
+            } catch (e) {
+              postToParent('token-invalid', { auto: false, message: e.message || String(e) });
+              return null;
+            }
+          }
+          postToParent('token-invalid', { auto: false, message: 'Token 已失效，请宿主重新代签' });
+          return null;
+        };
+        const token = await ensureToken(apiBase, clientCode, clientName, issueSecret, externalToken);
+        api = createApi(apiBase, token, lang, onTokenInvalid);
         setStatus(clientCode + ' · v' + PICKER_VERSION);
         await renderList();
       } catch (e) {

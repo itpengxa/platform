@@ -5,6 +5,7 @@ import com.caopan.platform.geo.cache.GeoCacheProperties;
 import com.caopan.platform.geo.config.GeoAccessLogProperties;
 import com.caopan.platform.geo.config.GeoAdminProperties;
 import com.caopan.platform.geo.config.GeoAuthProperties;
+import com.caopan.platform.geo.config.GeoIpProperties;
 import com.caopan.platform.geo.config.GeoReportProperties;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -25,7 +26,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
         GeoAccessLogProperties.class,
         GeoRateLimitProperties.class,
         GeoAdminProperties.class,
-        GeoReportProperties.class
+        GeoReportProperties.class,
+        GeoIpProperties.class
 })
 public class PlatformApplication {
 

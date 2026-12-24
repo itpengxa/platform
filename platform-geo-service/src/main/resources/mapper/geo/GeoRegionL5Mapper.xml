@@ -89,8 +89,4 @@
         </if>
     </select>
 
-    <select id="nextId" resultType="long">
-        SELECT COALESCE(MAX(id), 499999999) + 1
-        FROM geo_region_l5
-    </select>
 </mapper>

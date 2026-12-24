@@ -1,0 +1,25 @@
+name: geo-data-audit
+
+# 真实库巡检（仓库不含数据；需带 geo-data 标签的 self-hosted runner 才能访问数据库）。
+# 配置 secrets：MYSQL_HOST / MYSQL_PORT / MYSQL_DB / MYSQL_USER / MYSQL_PASSWORD（只读账号）。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 1 * * 1"
+jobs:
+  audit:
+    runs-on: [self-hosted, linux, geo-data]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install python deps
+        run: python3 -m pip install --user pymysql
+      - name: Data quality audit (31_geo_data_audit.py)
+        env:
+          MYSQL_HOST: ${{ secrets.MYSQL_HOST }}
+          MYSQL_PORT: ${{ secrets.MYSQL_PORT }}
+          MYSQL_DB: ${{ secrets.MYSQL_DB }}
+          MYSQL_USER: ${{ secrets.MYSQL_USER }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          GEO_VN_CSV: ${{ vars.GEO_VN_CSV }}
+          PYTHON: python3
+        run: scripts/ci/geo_data_gate.sh --all

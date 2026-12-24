@@ -25,6 +25,10 @@ public enum ErrorCode {
     REGION_DUPLICATE(40012, "error.region_duplicate", "Region already exists under parent"),
     /** 父节点不合法（停用/层级已满等） */
     PARENT_INVALID(40013, "error.parent_invalid", "Parent region invalid"),
+    /** IP 地址非法、为私网/保留地址或无法定位 */
+    IP_INVALID(40004, "error.ip_invalid", "Invalid or non-public IP address"),
+    /** IP 定位上游服务失败/超时 */
+    IP_LOCATE_FAILED(50201, "error.ip_locate_failed", "IP geolocation service unavailable"),
     /** 上报频控 */
     REPORT_RATE_LIMITED(40014, "error.report_rate_limited", "Report rate limited"),
     /** 内部 Token 鉴权失败（HTTP 401） */

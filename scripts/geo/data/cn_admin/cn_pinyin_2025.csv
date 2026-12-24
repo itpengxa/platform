@@ -1,0 +1,3251 @@
+﻿id,deep,name,pinyin
+11,0,北京市,bei jing
+12,0,天津市,tian jin
+13,0,河北省,he bei
+14,0,山西省,shan xi
+15,0,内蒙古自治区,nei meng gu
+21,0,辽宁省,liao ning
+22,0,吉林省,ji lin
+23,0,黑龙江省,hei long jiang
+31,0,上海市,shang hai
+32,0,江苏省,jiang su
+33,0,浙江省,zhe jiang
+34,0,安徽省,an hui
+35,0,福建省,fu jian
+36,0,江西省,jiang xi
+37,0,山东省,shan dong
+41,0,河南省,he nan
+42,0,湖北省,hu bei
+43,0,湖南省,hu nan
+44,0,广东省,guang dong
+45,0,广西壮族自治区,guang xi
+46,0,海南省,hai nan
+50,0,重庆市,chong qing
+51,0,四川省,si chuan
+52,0,贵州省,gui zhou
+53,0,云南省,yun nan
+54,0,西藏自治区,xi zang
+61,0,陕西省,shan xi
+62,0,甘肃省,gan su
+63,0,青海省,qing hai
+64,0,宁夏回族自治区,ning xia
+65,0,新疆维吾尔自治区,xin jiang
+1101,1,北京市,bei jing
+1201,1,天津市,tian jin
+1301,1,石家庄市,shi jia zhuang
+1302,1,唐山市,tang shan
+1303,1,秦皇岛市,qin huang dao
+1304,1,邯郸市,han dan
+1305,1,邢台市,xing tai
+1306,1,保定市,bao ding
+1307,1,张家口市,zhang jia kou
+1308,1,承德市,cheng de
+1309,1,沧州市,cang zhou
+1310,1,廊坊市,lang fang
+1311,1,衡水市,heng shui
+1401,1,太原市,tai yuan
+1402,1,大同市,da tong
+1403,1,阳泉市,yang quan
+1404,1,长治市,chang zhi
+1405,1,晋城市,jin cheng
+1406,1,朔州市,shuo zhou
+1407,1,晋中市,jin zhong
+1408,1,运城市,yun cheng
+1409,1,忻州市,xin zhou
+1410,1,临汾市,lin fen
+1411,1,吕梁市,lv liang
+1501,1,呼和浩特市,hu he hao te
+1502,1,包头市,bao tou
+1503,1,乌海市,wu hai
+1504,1,赤峰市,chi feng
+1505,1,通辽市,tong liao
+1506,1,鄂尔多斯市,e er duo si
+1507,1,呼伦贝尔市,hu lun bei er
+1508,1,巴彦淖尔市,ba yan nao er
+1509,1,乌兰察布市,wu lan cha bu
+1522,1,兴安盟,xing an
+1525,1,锡林郭勒盟,xi lin guo le
+1529,1,阿拉善盟,a la shan
+2101,1,沈阳市,shen yang
+2102,1,大连市,da lian
+2103,1,鞍山市,an shan
+2104,1,抚顺市,fu shun
+2105,1,本溪市,ben xi
+2106,1,丹东市,dan dong
+2107,1,锦州市,jin zhou
+2108,1,营口市,ying kou
+2109,1,阜新市,fu xin
+2110,1,辽阳市,liao yang
+2111,1,盘锦市,pan jin
+2112,1,铁岭市,tie ling
+2113,1,朝阳市,chao yang
+2114,1,葫芦岛市,hu lu dao
+2201,1,长春市,chang chun
+2202,1,吉林市,ji lin shi
+2203,1,四平市,si ping
+2204,1,辽源市,liao yuan
+2205,1,通化市,tong hua
+2206,1,白山市,bai shan
+2207,1,松原市,song yuan
+2208,1,白城市,bai cheng
+2224,1,延边朝鲜族自治州,yan bian
+2301,1,哈尔滨市,ha er bin
+2302,1,齐齐哈尔市,qi qi ha er
+2303,1,鸡西市,ji xi
+2304,1,鹤岗市,he gang
+2305,1,双鸭山市,shuang ya shan
+2306,1,大庆市,da qing
+2307,1,伊春市,yi chun
+2308,1,佳木斯市,jia mu si
+2309,1,七台河市,qi tai he
+2310,1,牡丹江市,mu dan jiang
+2311,1,黑河市,hei he
+2312,1,绥化市,sui hua
+2327,1,大兴安岭地区,da xing an ling
+3101,1,上海市,shang hai
+3201,1,南京市,nan jing
+3202,1,无锡市,wu xi
+3203,1,徐州市,xu zhou
+3204,1,常州市,chang zhou
+3205,1,苏州市,su zhou
+3206,1,南通市,nan tong
+3207,1,连云港市,lian yun gang
+3208,1,淮安市,huai an
+3209,1,盐城市,yan cheng
+3210,1,扬州市,yang zhou
+3211,1,镇江市,zhen jiang
+3212,1,泰州市,tai zhou
+3213,1,宿迁市,su qian
+3301,1,杭州市,hang zhou
+3302,1,宁波市,ning bo
+3303,1,温州市,wen zhou
+3304,1,嘉兴市,jia xing
+3305,1,湖州市,hu zhou
+3306,1,绍兴市,shao xing
+3307,1,金华市,jin hua
+3308,1,衢州市,qu zhou
+3309,1,舟山市,zhou shan
+3310,1,台州市,tai zhou
+3311,1,丽水市,li shui
+3401,1,合肥市,he fei
+3402,1,芜湖市,wu hu
+3403,1,蚌埠市,beng bu
+3404,1,淮南市,huai nan
+3405,1,马鞍山市,ma an shan
+3406,1,淮北市,huai bei
+3407,1,铜陵市,tong ling
+3408,1,安庆市,an qing
+3410,1,黄山市,huang shan
+3411,1,滁州市,chu zhou
+3412,1,阜阳市,fu yang
+3413,1,宿州市,su zhou
+3415,1,六安市,lu an
+3416,1,亳州市,bo zhou
+3417,1,池州市,chi zhou
+3418,1,宣城市,xuan cheng
+3501,1,福州市,fu zhou
+3502,1,厦门市,xia men
+3503,1,莆田市,pu tian
+3504,1,三明市,san ming
+3505,1,泉州市,quan zhou
+3506,1,漳州市,zhang zhou
+3507,1,南平市,nan ping
+3508,1,龙岩市,long yan
+3509,1,宁德市,ning de
+3601,1,南昌市,nan chang
+3602,1,景德镇市,jing de zhen
+3603,1,萍乡市,ping xiang
+3604,1,九江市,jiu jiang
+3605,1,新余市,xin yu
+3606,1,鹰潭市,ying tan
+3607,1,赣州市,gan zhou
+3608,1,吉安市,ji an
+3609,1,宜春市,yi chun
+3610,1,抚州市,fu zhou
+3611,1,上饶市,shang rao
+3701,1,济南市,ji nan
+3702,1,青岛市,qing dao
+3703,1,淄博市,zi bo
+3704,1,枣庄市,zao zhuang
+3705,1,东营市,dong ying
+3706,1,烟台市,yan tai
+3707,1,潍坊市,wei fang
+3708,1,济宁市,ji ning
+3709,1,泰安市,tai an
+3710,1,威海市,wei hai
+3711,1,日照市,ri zhao
+3713,1,临沂市,lin yi
+3714,1,德州市,de zhou
+3715,1,聊城市,liao cheng
+3716,1,滨州市,bin zhou
+3717,1,菏泽市,he ze
+4101,1,郑州市,zheng zhou
+4102,1,开封市,kai feng
+4103,1,洛阳市,luo yang
+4104,1,平顶山市,ping ding shan
+4105,1,安阳市,an yang
+4106,1,鹤壁市,he bi
+4107,1,新乡市,xin xiang
+4108,1,焦作市,jiao zuo
+4109,1,濮阳市,pu yang
+4110,1,许昌市,xu chang
+4111,1,漯河市,luo he
+4112,1,三门峡市,san men xia
+4113,1,南阳市,nan yang
+4114,1,商丘市,shang qiu
+4115,1,信阳市,xin yang
+4116,1,周口市,zhou kou
+4117,1,驻马店市,zhu ma dian
+419001,1,济源市,ji yuan
+4201,1,武汉市,wu han
+4202,1,黄石市,huang shi
+4203,1,十堰市,shi yan
+4205,1,宜昌市,yi chang
+4206,1,襄阳市,xiang yang
+4207,1,鄂州市,e zhou
+4208,1,荆门市,jing men
+4209,1,孝感市,xiao gan
+4210,1,荆州市,jing zhou
+4211,1,黄冈市,huang gang
+4212,1,咸宁市,xian ning
+4213,1,随州市,sui zhou
+4228,1,恩施土家族苗族自治州,en shi
+429004,1,仙桃市,xian tao
+429005,1,潜江市,qian jiang
+429006,1,天门市,tian men
+429021,1,神农架林区,shen nong jia
+4301,1,长沙市,chang sha
+4302,1,株洲市,zhu zhou
+4303,1,湘潭市,xiang tan
+4304,1,衡阳市,heng yang
+4305,1,邵阳市,shao yang
+4306,1,岳阳市,yue yang
+4307,1,常德市,chang de
+4308,1,张家界市,zhang jia jie
+4309,1,益阳市,yi yang
+4310,1,郴州市,chen zhou
+4311,1,永州市,yong zhou
+4312,1,怀化市,huai hua
+4313,1,娄底市,lou di
+4331,1,湘西土家族苗族自治州,xiang xi
+4401,1,广州市,guang zhou
+4402,1,韶关市,shao guan
+4403,1,深圳市,shen zhen
+4404,1,珠海市,zhu hai
+4405,1,汕头市,shan tou
+4406,1,佛山市,fo shan
+4407,1,江门市,jiang men
+4408,1,湛江市,zhan jiang
+4409,1,茂名市,mao ming
+4412,1,肇庆市,zhao qing
+4413,1,惠州市,hui zhou
+4414,1,梅州市,mei zhou
+4415,1,汕尾市,shan wei
+4416,1,河源市,he yuan
+4417,1,阳江市,yang jiang
+4418,1,清远市,qing yuan
+4419,1,东莞市,dong guan
+4420,1,中山市,zhong shan
+4451,1,潮州市,chao zhou
+4452,1,揭阳市,jie yang
+4453,1,云浮市,yun fu
+4501,1,南宁市,nan ning
+4502,1,柳州市,liu zhou
+4503,1,桂林市,gui lin
+4504,1,梧州市,wu zhou
+4505,1,北海市,bei hai
+4506,1,防城港市,fang cheng gang
+4507,1,钦州市,qin zhou
+4508,1,贵港市,gui gang
+4509,1,玉林市,yu lin
+4510,1,百色市,bai se
+4511,1,贺州市,he zhou
+4512,1,河池市,he chi
+4513,1,来宾市,lai bin
+4514,1,崇左市,chong zuo
+4601,1,海口市,hai kou
+4602,1,三亚市,san ya
+4603,1,三沙市,san sha
+4604,1,儋州市,dan zhou
+469001,1,五指山市,wu zhi shan
+469002,1,琼海市,qiong hai
+469005,1,文昌市,wen chang
+469006,1,万宁市,wan ning
+469007,1,东方市,dong fang
+469021,1,定安县,ding an
+469022,1,屯昌县,tun chang
+469023,1,澄迈县,cheng mai
+469024,1,临高县,lin gao
+469025,1,白沙黎族自治县,bai sha
+469026,1,昌江黎族自治县,chang jiang
+469027,1,乐东黎族自治县,le dong
+469028,1,陵水黎族自治县,ling shui
+469029,1,保亭黎族苗族自治县,bao ting
+469030,1,琼中黎族苗族自治县,qiong zhong
+5001,1,重庆城区,chong qing cheng qu
+5002,1,重庆郊县,chong qing jiao xian
+5101,1,成都市,cheng du
+5103,1,自贡市,zi gong
+5104,1,攀枝花市,pan zhi hua
+5105,1,泸州市,lu zhou
+5106,1,德阳市,de yang
+5107,1,绵阳市,mian yang
+5108,1,广元市,guang yuan
+5109,1,遂宁市,sui ning
+5110,1,内江市,nei jiang
+5111,1,乐山市,le shan
+5113,1,南充市,nan chong
+5114,1,眉山市,mei shan
+5115,1,宜宾市,yi bin
+5116,1,广安市,guang an
+5117,1,达州市,da zhou
+5118,1,雅安市,ya an
+5119,1,巴中市,ba zhong
+5120,1,资阳市,zi yang
+5132,1,阿坝藏族羌族自治州,a ba
+5133,1,甘孜藏族自治州,gan zi
+5134,1,凉山彝族自治州,liang shan
+5201,1,贵阳市,gui yang
+5202,1,六盘水市,liu pan shui
+5203,1,遵义市,zun yi
+5204,1,安顺市,an shun
+5205,1,毕节市,bi jie
+5206,1,铜仁市,tong ren
+5223,1,黔西南布依族苗族自治州,qian xi nan
+5226,1,黔东南苗族侗族自治州,qian dong nan
+5227,1,黔南布依族苗族自治州,qian nan
+5301,1,昆明市,kun ming
+5303,1,曲靖市,qu jing
+5304,1,玉溪市,yu xi
+5305,1,保山市,bao shan
+5306,1,昭通市,zhao tong
+5307,1,丽江市,li jiang
+5308,1,普洱市,pu er
+5309,1,临沧市,lin cang
+5323,1,楚雄彝族自治州,chu xiong
+5325,1,红河哈尼族彝族自治州,hong he
+5326,1,文山壮族苗族自治州,wen shan
+5328,1,西双版纳傣族自治州,xi shuang ban na
+5329,1,大理白族自治州,da li
+5331,1,德宏傣族景颇族自治州,de hong
+5333,1,怒江傈僳族自治州,nu jiang
+5334,1,迪庆藏族自治州,di qing
+5401,1,拉萨市,la sa
+5402,1,日喀则市,ri ka ze
+5403,1,昌都市,chang du
+5404,1,林芝市,lin zhi
+5405,1,山南市,shan nan
+5406,1,那曲市,na qu
+5425,1,阿里地区,a li
+6101,1,西安市,xi an
+6102,1,铜川市,tong chuan
+6103,1,宝鸡市,bao ji
+6104,1,咸阳市,xian yang
+6105,1,渭南市,wei nan
+6106,1,延安市,yan an
+6107,1,汉中市,han zhong
+6108,1,榆林市,yu lin
+6109,1,安康市,an kang
+6110,1,商洛市,shang luo
+6201,1,兰州市,lan zhou
+6202,1,嘉峪关市,jia yu guan
+6203,1,金昌市,jin chang
+6204,1,白银市,bai yin
+6205,1,天水市,tian shui
+6206,1,武威市,wu wei
+6207,1,张掖市,zhang ye
+6208,1,平凉市,ping liang
+6209,1,酒泉市,jiu quan
+6210,1,庆阳市,qing yang
+6211,1,定西市,ding xi
+6212,1,陇南市,long nan
+6229,1,临夏回族自治州,lin xia
+6230,1,甘南藏族自治州,gan nan
+6301,1,西宁市,xi ning
+6302,1,海东市,hai dong
+6322,1,海北藏族自治州,hai bei
+6323,1,黄南藏族自治州,huang nan
+6325,1,海南藏族自治州,hai nan
+6326,1,果洛藏族自治州,guo luo
+6327,1,玉树藏族自治州,yu shu
+6328,1,海西蒙古族藏族自治州,hai xi
+6401,1,银川市,yin chuan
+6402,1,石嘴山市,shi zui shan
+6403,1,吴忠市,wu zhong
+6404,1,固原市,gu yuan
+6405,1,中卫市,zhong wei
+6501,1,乌鲁木齐市,wu lu mu qi
+6502,1,克拉玛依市,ke la ma yi
+6504,1,吐鲁番市,tu lu fan
+6505,1,哈密市,ha mi
+6523,1,昌吉回族自治州,chang ji
+6527,1,博尔塔拉蒙古自治州,bo er ta la
+6528,1,巴音郭楞蒙古自治州,ba yin guo leng
+6529,1,阿克苏地区,a ke su
+6530,1,克孜勒苏柯尔克孜自治州,ke zi le su
+6531,1,喀什地区,ka shi
+6532,1,和田地区,he tian
+6540,1,伊犁哈萨克自治州,yi li
+6542,1,塔城地区,ta cheng
+6543,1,阿勒泰地区,a le tai
+659001,1,石河子市,shi he zi
+659002,1,阿拉尔市,a la er
+659003,1,图木舒克市,tu mu shu ke
+659004,1,五家渠市,wu jia qu
+659005,1,北屯市,bei tun
+659006,1,铁门关市,tie men guan
+659007,1,双河市,shuang he
+659008,1,可克达拉市,ke ke da la
+659009,1,昆玉市,kun yu
+659010,1,胡杨河市,hu yang he
+659011,1,新星市,xin xing
+659012,1,白杨市,bai yang
+110101,2,东城区,dong cheng
+110102,2,西城区,xi cheng
+110105,2,朝阳区,chao yang
+110106,2,丰台区,feng tai
+110107,2,石景山区,shi jing shan
+110108,2,海淀区,hai dian
+110109,2,门头沟区,men tou gou
+110111,2,房山区,fang shan
+110112,2,通州区,tong zhou
+110113,2,顺义区,shun yi
+110114,2,昌平区,chang ping
+110115,2,大兴区,da xing
+110116,2,怀柔区,huai rou
+110117,2,平谷区,ping gu
+110118,2,密云区,mi yun
+110119,2,延庆区,yan qing
+120101,2,和平区,he ping
+120102,2,河东区,he dong
+120103,2,河西区,he xi
+120104,2,南开区,nan kai
+120105,2,河北区,he bei
+120106,2,红桥区,hong qiao
+120110,2,东丽区,dong li
+120111,2,西青区,xi qing
+120112,2,津南区,jin nan
+120113,2,北辰区,bei chen
+120114,2,武清区,wu qing
+120115,2,宝坻区,bao di
+120116,2,滨海新区,bin hai xin qu
+120117,2,宁河区,ning he
+120118,2,静海区,jing hai
+120119,2,蓟州区,ji zhou
+130102,2,长安区,chang an
+130104,2,桥西区,qiao xi
+130105,2,新华区,xin hua
+130107,2,井陉矿区,jing xing kuang qu
+130108,2,裕华区,yu hua
+130109,2,藁城区,gao cheng
+130110,2,鹿泉区,lu quan
+130111,2,栾城区,luan cheng
+130121,2,井陉县,jing xing
+130123,2,正定县,zheng ding
+130125,2,行唐县,xing tang
+130126,2,灵寿县,ling shou
+130127,2,高邑县,gao yi
+130128,2,深泽县,shen ze
+130129,2,赞皇县,zan huang
+130130,2,无极县,wu ji
+130131,2,平山县,ping shan
+130132,2,元氏县,yuan shi
+130133,2,赵县,zhao xian
+130181,2,辛集市,xin ji
+130183,2,晋州市,jin zhou
+130184,2,新乐市,xin le
+130202,2,路南区,lu nan
+130203,2,路北区,lu bei
+130204,2,古冶区,gu ye
+130205,2,开平区,kai ping
+130207,2,丰南区,feng nan
+130208,2,丰润区,feng run
+130209,2,曹妃甸区,cao fei dian
+130224,2,滦南县,luan nan
+130225,2,乐亭县,lao ting
+130227,2,迁西县,qian xi
+130229,2,玉田县,yu tian
+130281,2,遵化市,zun hua
+130283,2,迁安市,qian an
+130284,2,滦州市,luan zhou
+130302,2,海港区,hai gang
+130303,2,山海关区,shan hai guan
+130304,2,北戴河区,bei dai he
+130306,2,抚宁区,fu ning
+130321,2,青龙满族自治县,qing long
+130322,2,昌黎县,chang li
+130324,2,卢龙县,lu long
+130402,2,邯山区,han shan
+130403,2,丛台区,cong tai
+130404,2,复兴区,fu xing
+130406,2,峰峰矿区,feng feng kuang qu
+130407,2,肥乡区,fei xiang
+130408,2,永年区,yong nian
+130423,2,临漳县,lin zhang
+130424,2,成安县,cheng an
+130425,2,大名县,da ming
+130426,2,涉县,she xian
+130427,2,磁县,ci xian
+130430,2,邱县,qiu xian
+130431,2,鸡泽县,ji ze
+130432,2,广平县,guang ping
+130433,2,馆陶县,guan tao
+130434,2,魏县,wei xian
+130435,2,曲周县,qu zhou
+130481,2,武安市,wu an
+130502,2,襄都区,xiang du
+130503,2,信都区,xin du
+130505,2,任泽区,ren ze
+130506,2,南和区,nan he
+130522,2,临城县,lin cheng
+130523,2,内丘县,nei qiu
+130524,2,柏乡县,bai xiang
+130525,2,隆尧县,long yao
+130528,2,宁晋县,ning jin
+130529,2,巨鹿县,ju lu
+130530,2,新河县,xin he
+130531,2,广宗县,guang zong
+130532,2,平乡县,ping xiang
+130533,2,威县,wei xian
+130534,2,清河县,qing he
+130535,2,临西县,lin xi
+130581,2,南宫市,nan gong
+130582,2,沙河市,sha he
+130602,2,竞秀区,jing xiu
+130606,2,莲池区,lian chi
+130607,2,满城区,man cheng
+130608,2,清苑区,qing yuan
+130609,2,徐水区,xu shui
+130623,2,涞水县,lai shui
+130624,2,阜平县,fu ping
+130626,2,定兴县,ding xing
+130627,2,唐县,tang xian
+130628,2,高阳县,gao yang
+130629,2,容城县,rong cheng
+130630,2,涞源县,lai yuan
+130631,2,望都县,wang du
+130632,2,安新县,an xin
+130633,2,易县,yi xian
+130634,2,曲阳县,qu yang
+130635,2,蠡县,li xian
+130636,2,顺平县,shun ping
+130637,2,博野县,bo ye
+130638,2,雄县,xiong xian
+130681,2,涿州市,zhuo zhou
+130682,2,定州市,ding zhou
+130683,2,安国市,an guo
+130684,2,高碑店市,gao bei dian
+130702,2,桥东区,qiao dong
+130703,2,桥西区,qiao xi
+130705,2,宣化区,xuan hua
+130706,2,下花园区,xia hua yuan
+130708,2,万全区,wan quan
+130709,2,崇礼区,chong li
+130722,2,张北县,zhang bei
+130723,2,康保县,kang bao
+130724,2,沽源县,gu yuan
+130725,2,尚义县,shang yi
+130726,2,蔚县,yu xian
+130727,2,阳原县,yang yuan
+130728,2,怀安县,huai an
+130730,2,怀来县,huai lai
+130731,2,涿鹿县,zhuo lu
+130732,2,赤城县,chi cheng
+130802,2,双桥区,shuang qiao
+130803,2,双滦区,shuang luan
+130804,2,鹰手营子矿区,ying shou ying zi kuang qu
+130821,2,承德县,cheng de xian
+130822,2,兴隆县,xing long
+130824,2,滦平县,luan ping
+130825,2,隆化县,long hua
+130826,2,丰宁满族自治县,feng ning
+130827,2,宽城满族自治县,kuan cheng
+130828,2,围场满族蒙古族自治县,wei chang
+130881,2,平泉市,ping quan
+130902,2,新华区,xin hua
+130903,2,运河区,yun he
+130921,2,沧县,cang xian
+130922,2,青县,qing xian
+130923,2,东光县,dong guang
+130924,2,海兴县,hai xing
+130925,2,盐山县,yan shan
+130926,2,肃宁县,su ning
+130927,2,南皮县,nan pi
+130928,2,吴桥县,wu qiao
+130929,2,献县,xian xian
+130930,2,孟村回族自治县,meng cun
+130981,2,泊头市,bo tou
+130982,2,任丘市,ren qiu
+130983,2,黄骅市,huang hua
+130984,2,河间市,he jian
+131002,2,安次区,an ci
+131003,2,广阳区,guang yang
+131022,2,固安县,gu an
+131023,2,永清县,yong qing
+131024,2,香河县,xiang he
+131025,2,大城县,da cheng
+131026,2,文安县,wen an
+131028,2,大厂回族自治县,da chang
+131081,2,霸州市,ba zhou
+131082,2,三河市,san he
+131102,2,桃城区,tao cheng
+131103,2,冀州区,ji zhou
+131121,2,枣强县,zao qiang
+131122,2,武邑县,wu yi
+131123,2,武强县,wu qiang
+131124,2,饶阳县,rao yang
+131125,2,安平县,an ping
+131126,2,故城县,gu cheng
+131127,2,景县,jing xian
+131128,2,阜城县,fu cheng
+131182,2,深州市,shen zhou
+140105,2,小店区,xiao dian
+140106,2,迎泽区,ying ze
+140107,2,杏花岭区,xing hua ling
+140108,2,尖草坪区,jian cao ping
+140109,2,万柏林区,wan bai lin
+140110,2,晋源区,jin yuan
+140121,2,清徐县,qing xu
+140122,2,阳曲县,yang qu
+140123,2,娄烦县,lou fan
+140181,2,古交市,gu jiao
+140212,2,新荣区,xin rong
+140213,2,平城区,ping cheng
+140214,2,云冈区,yun gang
+140215,2,云州区,yun zhou
+140221,2,阳高县,yang gao
+140222,2,天镇县,tian zhen
+140223,2,广灵县,guang ling
+140224,2,灵丘县,ling qiu
+140225,2,浑源县,hun yuan
+140226,2,左云县,zuo yun
+140302,2,城区,cheng qu
+140303,2,矿区,kuang qu
+140311,2,郊区,jiao qu
+140321,2,平定县,ping ding
+140322,2,盂县,yu xian
+140403,2,潞州区,lu zhou
+140404,2,上党区,shang dang
+140405,2,屯留区,tun liu
+140406,2,潞城区,lu cheng
+140423,2,襄垣县,xiang yuan
+140425,2,平顺县,ping shun
+140426,2,黎城县,li cheng
+140427,2,壶关县,hu guan
+140428,2,长子县,zhang zi
+140429,2,武乡县,wu xiang
+140430,2,沁县,qin xian
+140431,2,沁源县,qin yuan
+140502,2,城区,cheng qu
+140521,2,沁水县,qin shui
+140522,2,阳城县,yang cheng
+140524,2,陵川县,ling chuan
+140525,2,泽州县,ze zhou
+140581,2,高平市,gao ping
+140602,2,朔城区,shuo cheng
+140603,2,平鲁区,ping lu
+140621,2,山阴县,shan yin
+140622,2,应县,ying xian
+140623,2,右玉县,you yu
+140681,2,怀仁市,huai ren
+140702,2,榆次区,yu ci
+140703,2,太谷区,tai gu
+140721,2,榆社县,yu she
+140722,2,左权县,zuo quan
+140723,2,和顺县,he shun
+140724,2,昔阳县,xi yang
+140725,2,寿阳县,shou yang
+140727,2,祁县,qi xian
+140728,2,平遥县,ping yao
+140729,2,灵石县,ling shi
+140781,2,介休市,jie xiu
+140802,2,盐湖区,yan hu
+140821,2,临猗县,lin yi
+140822,2,万荣县,wan rong
+140823,2,闻喜县,wen xi
+140824,2,稷山县,ji shan
+140825,2,新绛县,xin jiang
+140826,2,绛县,jiang xian
+140827,2,垣曲县,yuan qu
+140828,2,夏县,xia xian
+140829,2,平陆县,ping lu
+140830,2,芮城县,rui cheng
+140881,2,永济市,yong ji
+140882,2,河津市,he jin
+140902,2,忻府区,xin fu
+140921,2,定襄县,ding xiang
+140922,2,五台县,wu tai
+140923,2,代县,dai xian
+140924,2,繁峙县,fan shi
+140925,2,宁武县,ning wu
+140926,2,静乐县,jing le
+140927,2,神池县,shen chi
+140928,2,五寨县,wu zhai
+140929,2,岢岚县,ke lan
+140930,2,河曲县,he qu
+140931,2,保德县,bao de
+140932,2,偏关县,pian guan
+140981,2,原平市,yuan ping
+141002,2,尧都区,yao du
+141021,2,曲沃县,qu wo
+141022,2,翼城县,yi cheng
+141023,2,襄汾县,xiang fen
+141024,2,洪洞县,hong tong
+141025,2,古县,gu xian
+141026,2,安泽县,an ze
+141027,2,浮山县,fu shan
+141028,2,吉县,ji xian
+141029,2,乡宁县,xiang ning
+141030,2,大宁县,da ning
+141031,2,隰县,xi xian
+141032,2,永和县,yong he
+141033,2,蒲县,pu xian
+141034,2,汾西县,fen xi
+141081,2,侯马市,hou ma
+141082,2,霍州市,huo zhou
+141102,2,离石区,li shi
+141121,2,文水县,wen shui
+141122,2,交城县,jiao cheng
+141123,2,兴县,xing xian
+141124,2,临县,lin xian
+141125,2,柳林县,liu lin
+141126,2,石楼县,shi lou
+141127,2,岚县,lan xian
+141128,2,方山县,fang shan
+141129,2,中阳县,zhong yang
+141130,2,交口县,jiao kou
+141181,2,孝义市,xiao yi
+141182,2,汾阳市,fen yang
+150102,2,新城区,xin cheng
+150103,2,回民区,hui min
+150104,2,玉泉区,yu quan
+150105,2,赛罕区,sai han
+150121,2,土默特左旗,tu mo te zuo qi
+150122,2,托克托县,tuo ke tuo
+150123,2,和林格尔县,he lin ge er
+150124,2,清水河县,qing shui he
+150125,2,武川县,wu chuan
+150202,2,东河区,dong he
+150203,2,昆都仑区,kun du lun
+150204,2,青山区,qing shan
+150205,2,石拐区,shi guai
+150206,2,白云鄂博矿区,bai yun e bo kuang qu
+150207,2,九原区,jiu yuan
+150221,2,土默特右旗,tu mo te you qi
+150222,2,固阳县,gu yang
+150223,2,达尔罕茂明安联合旗,da er han mao ming an lian he qi
+150302,2,海勃湾区,hai bo wan
+150303,2,海南区,hai nan
+150304,2,乌达区,wu da
+150402,2,红山区,hong shan
+150403,2,元宝山区,yuan bao shan
+150404,2,松山区,song shan
+150421,2,阿鲁科尔沁旗,a lu ke er qin qi
+150422,2,巴林左旗,ba lin zuo qi
+150423,2,巴林右旗,ba lin you qi
+150424,2,林西县,lin xi
+150425,2,克什克腾旗,ke shi ke teng qi
+150426,2,翁牛特旗,weng niu te qi
+150428,2,喀喇沁旗,ka la qin qi
+150429,2,宁城县,ning cheng
+150430,2,敖汉旗,ao han qi
+150502,2,科尔沁区,ke er qin
+150521,2,科尔沁左翼中旗,ke er qin zuo yi zhong qi
+150522,2,科尔沁左翼后旗,ke er qin zuo yi hou qi
+150523,2,开鲁县,kai lu
+150524,2,库伦旗,ku lun qi
+150525,2,奈曼旗,nai man qi
+150526,2,扎鲁特旗,zha lu te qi
+150581,2,霍林郭勒市,huo lin guo le
+150602,2,东胜区,dong sheng
+150603,2,康巴什区,kang ba shi
+150621,2,达拉特旗,da la te qi
+150622,2,准格尔旗,zhun ge er qi
+150623,2,鄂托克前旗,e tuo ke qian qi
+150624,2,鄂托克旗,e tuo ke qi
+150625,2,杭锦旗,hang jin qi
+150626,2,乌审旗,wu shen qi
+150627,2,伊金霍洛旗,yi jin huo luo qi
+150702,2,海拉尔区,hai la er
+150703,2,扎赉诺尔区,zha lai nuo er qu
+150721,2,阿荣旗,a rong qi
+150722,2,莫力达瓦达斡尔族自治旗,mo li da wa
+150723,2,鄂伦春自治旗,e lun chun zi zhi qi
+150724,2,鄂温克族自治旗,e wen ke zu zi zhi qi
+150725,2,陈巴尔虎旗,chen ba er hu qi
+150726,2,新巴尔虎左旗,xin ba er hu zuo qi
+150727,2,新巴尔虎右旗,xin ba er hu you qi
+150781,2,满洲里市,man zhou li
+150782,2,牙克石市,ya ke shi
+150783,2,扎兰屯市,zha lan tun
+150784,2,额尔古纳市,e er gu na
+150785,2,根河市,gen he
+150802,2,临河区,lin he
+150821,2,五原县,wu yuan
+150822,2,磴口县,deng kou
+150823,2,乌拉特前旗,wu la te qian qi
+150824,2,乌拉特中旗,wu la te zhong qi
+150825,2,乌拉特后旗,wu la te hou qi
+150826,2,杭锦后旗,hang jin hou qi
+150902,2,集宁区,ji ning
+150921,2,卓资县,zhuo zi
+150922,2,化德县,hua de
+150923,2,商都县,shang du
+150924,2,兴和县,xing he
+150925,2,凉城县,liang cheng
+150926,2,察哈尔右翼前旗,cha ha er you yi qian qi
+150927,2,察哈尔右翼中旗,cha ha er you yi zhong qi
+150928,2,察哈尔右翼后旗,cha ha er you yi hou qi
+150929,2,四子王旗,si zi wang qi
+150981,2,丰镇市,feng zhen
+152201,2,乌兰浩特市,wu lan hao te
+152202,2,阿尔山市,a er shan
+152221,2,科尔沁右翼前旗,ke er qin you yi qian qi
+152222,2,科尔沁右翼中旗,ke er qin you yi zhong qi
+152223,2,扎赉特旗,zha lai te qi
+152224,2,突泉县,tu quan
+152501,2,二连浩特市,er lian hao te
+152502,2,锡林浩特市,xi lin hao te
+152522,2,阿巴嘎旗,a ba ga qi
+152523,2,苏尼特左旗,su ni te zuo qi
+152524,2,苏尼特右旗,su ni te you qi
+152525,2,东乌珠穆沁旗,dong wu zhu mu qin qi
+152526,2,西乌珠穆沁旗,xi wu zhu mu qin qi
+152527,2,太仆寺旗,tai pu si qi
+152528,2,镶黄旗,xiang huang qi
+152529,2,正镶白旗,zheng xiang bai qi
+152530,2,正蓝旗,zheng lan qi
+152531,2,多伦县,duo lun
+152921,2,阿拉善左旗,a la shan zuo qi
+152922,2,阿拉善右旗,a la shan you qi
+152923,2,额济纳旗,e ji na qi
+210102,2,和平区,he ping
+210103,2,沈河区,shen he
+210104,2,大东区,da dong
+210105,2,皇姑区,huang gu
+210106,2,铁西区,tie xi
+210111,2,苏家屯区,su jia tun
+210112,2,浑南区,hun nan
+210113,2,沈北新区,shen bei xin qu
+210114,2,于洪区,yu hong
+210115,2,辽中区,liao zhong
+210123,2,康平县,kang ping
+210124,2,法库县,fa ku
+210181,2,新民市,xin min
+210202,2,中山区,zhong shan
+210203,2,西岗区,xi gang
+210204,2,沙河口区,sha he kou
+210211,2,甘井子区,gan jing zi
+210212,2,旅顺口区,lv shun kou
+210213,2,金州区,jin zhou
+210214,2,普兰店区,pu lan dian
+210224,2,长海县,chang hai
+210281,2,瓦房店市,wa fang dian
+210283,2,庄河市,zhuang he
+210302,2,铁东区,tie dong
+210303,2,铁西区,tie xi
+210304,2,立山区,li shan
+210311,2,千山区,qian shan
+210321,2,台安县,tai an
+210323,2,岫岩满族自治县,xiu yan
+210381,2,海城市,hai cheng
+210402,2,新抚区,xin fu
+210403,2,东洲区,dong zhou
+210404,2,望花区,wang hua
+210411,2,顺城区,shun cheng
+210421,2,抚顺县,fu shun xian
+210422,2,新宾满族自治县,xin bin
+210423,2,清原满族自治县,qing yuan
+210502,2,平山区,ping shan
+210503,2,溪湖区,xi hu
+210504,2,明山区,ming shan
+210505,2,南芬区,nan fen
+210521,2,本溪满族自治县,ben xi man zu zi zhi xian
+210522,2,桓仁满族自治县,huan ren
+210602,2,元宝区,yuan bao
+210603,2,振兴区,zhen xing
+210604,2,振安区,zhen an
+210624,2,宽甸满族自治县,kuan dian
+210681,2,东港市,dong gang
+210682,2,凤城市,feng cheng
+210702,2,古塔区,gu ta
+210703,2,凌河区,ling he
+210711,2,太和区,tai he
+210726,2,黑山县,hei shan
+210727,2,义县,yi xian
+210781,2,凌海市,ling hai
+210782,2,北镇市,bei zhen
+210802,2,站前区,zhan qian
+210803,2,西市区,xi shi
+210804,2,鲅鱼圈区,ba yu quan
+210811,2,老边区,lao bian
+210881,2,盖州市,gai zhou
+210882,2,大石桥市,da shi qiao
+210902,2,海州区,hai zhou
+210903,2,新邱区,xin qiu
+210904,2,太平区,tai ping
+210905,2,清河门区,qing he men
+210911,2,细河区,xi he
+210921,2,阜新蒙古族自治县,fu xin meng gu zu zi zhi xian
+210922,2,彰武县,zhang wu
+211002,2,白塔区,bai ta
+211003,2,文圣区,wen sheng
+211004,2,宏伟区,hong wei
+211005,2,弓长岭区,gong chang ling
+211011,2,太子河区,tai zi he
+211021,2,辽阳县,liao yang xian
+211081,2,灯塔市,deng ta
+211102,2,双台子区,shuang tai zi
+211103,2,兴隆台区,xing long tai
+211104,2,大洼区,da wa
+211122,2,盘山县,pan shan
+211202,2,银州区,yin zhou
+211204,2,清河区,qing he
+211221,2,铁岭县,tie ling xian
+211223,2,西丰县,xi feng
+211224,2,昌图县,chang tu
+211281,2,调兵山市,diao bing shan
+211282,2,开原市,kai yuan
+211302,2,双塔区,shuang ta
+211303,2,龙城区,long cheng
+211321,2,朝阳县,chao yang xian
+211322,2,建平县,jian ping
+211324,2,喀喇沁左翼蒙古族自治县,ka la qin zuo yi
+211381,2,北票市,bei piao
+211382,2,凌源市,ling yuan
+211402,2,连山区,lian shan
+211403,2,龙港区,long gang
+211404,2,南票区,nan piao
+211421,2,绥中县,sui zhong
+211422,2,建昌县,jian chang
+211481,2,兴城市,xing cheng
+220102,2,南关区,nan guan
+220103,2,宽城区,kuan cheng
+220104,2,朝阳区,chao yang
+220105,2,二道区,er dao
+220106,2,绿园区,lv yuan
+220112,2,双阳区,shuang yang
+220113,2,九台区,jiu tai
+220122,2,农安县,nong an
+220182,2,榆树市,yu shu
+220183,2,德惠市,de hui
+220184,2,公主岭市,gong zhu ling
+220202,2,昌邑区,chang yi
+220203,2,龙潭区,long tan
+220204,2,船营区,chuan ying
+220211,2,丰满区,feng man
+220221,2,永吉县,yong ji
+220281,2,蛟河市,jiao he
+220282,2,桦甸市,hua dian
+220283,2,舒兰市,shu lan
+220284,2,磐石市,pan shi
+220302,2,铁西区,tie xi
+220303,2,铁东区,tie dong
+220322,2,梨树县,li shu
+220323,2,伊通满族自治县,yi tong
+220382,2,双辽市,shuang liao
+220402,2,龙山区,long shan
+220403,2,西安区,xi an
+220421,2,东丰县,dong feng
+220422,2,东辽县,dong liao
+220502,2,东昌区,dong chang
+220503,2,二道江区,er dao jiang
+220521,2,通化县,tong hua xian
+220523,2,辉南县,hui nan
+220524,2,柳河县,liu he
+220581,2,梅河口市,mei he kou
+220582,2,集安市,ji an
+220602,2,浑江区,hun jiang
+220605,2,江源区,jiang yuan
+220621,2,抚松县,fu song
+220622,2,靖宇县,jing yu
+220623,2,长白朝鲜族自治县,chang bai
+220681,2,临江市,lin jiang
+220702,2,宁江区,ning jiang
+220721,2,前郭尔罗斯蒙古族自治县,qian guo er luo si
+220722,2,长岭县,chang ling
+220723,2,乾安县,qian an
+220781,2,扶余市,fu yu
+220802,2,洮北区,tao bei
+220821,2,镇赉县,zhen lai
+220822,2,通榆县,tong yu
+220881,2,洮南市,tao nan
+220882,2,大安市,da an
+222401,2,延吉市,yan ji
+222402,2,图们市,tu men
+222403,2,敦化市,dun hua
+222404,2,珲春市,hun chun
+222405,2,龙井市,long jing
+222406,2,和龙市,he long
+222424,2,汪清县,wang qing
+222426,2,安图县,an tu
+230102,2,道里区,dao li
+230103,2,南岗区,nan gang
+230104,2,道外区,dao wai
+230108,2,平房区,ping fang
+230109,2,松北区,song bei
+230110,2,香坊区,xiang fang
+230111,2,呼兰区,hu lan
+230112,2,阿城区,a cheng
+230113,2,双城区,shuang cheng
+230123,2,依兰县,yi lan
+230124,2,方正县,fang zheng
+230125,2,宾县,bin xian
+230126,2,巴彦县,ba yan
+230127,2,木兰县,mu lan
+230128,2,通河县,tong he
+230129,2,延寿县,yan shou
+230183,2,尚志市,shang zhi
+230184,2,五常市,wu chang
+230202,2,龙沙区,long sha
+230203,2,建华区,jian hua
+230204,2,铁锋区,tie feng
+230205,2,昂昂溪区,ang ang xi
+230206,2,富拉尔基区,fu la er ji qu
+230207,2,碾子山区,nian zi shan
+230208,2,梅里斯达斡尔族区,mei li si
+230221,2,龙江县,long jiang
+230223,2,依安县,yi an
+230224,2,泰来县,tai lai
+230225,2,甘南县,gan nan
+230227,2,富裕县,fu yu
+230229,2,克山县,ke shan
+230230,2,克东县,ke dong
+230231,2,拜泉县,bai quan
+230281,2,讷河市,ne he
+230302,2,鸡冠区,ji guan
+230303,2,恒山区,heng shan
+230304,2,滴道区,di dao
+230305,2,梨树区,li shu
+230306,2,城子河区,cheng zi he
+230307,2,麻山区,ma shan
+230321,2,鸡东县,ji dong
+230381,2,虎林市,hu lin
+230382,2,密山市,mi shan
+230402,2,向阳区,xiang yang
+230403,2,工农区,gong nong
+230404,2,南山区,nan shan
+230405,2,兴安区,xing an
+230406,2,东山区,dong shan
+230407,2,兴山区,xing shan
+230421,2,萝北县,luo bei
+230422,2,绥滨县,sui bin
+230502,2,尖山区,jian shan
+230503,2,岭东区,ling dong
+230505,2,四方台区,si fang tai
+230506,2,宝山区,bao shan
+230521,2,集贤县,ji xian
+230522,2,友谊县,you yi
+230523,2,宝清县,bao qing
+230524,2,饶河县,rao he
+230602,2,萨尔图区,sa er tu
+230603,2,龙凤区,long feng
+230604,2,让胡路区,rang hu lu
+230605,2,红岗区,hong gang
+230606,2,大同区,da tong
+230621,2,肇州县,zhao zhou
+230622,2,肇源县,zhao yuan
+230623,2,林甸县,lin dian
+230624,2,杜尔伯特蒙古族自治县,du er bo te
+230717,2,伊美区,yi mei
+230718,2,乌翠区,wu cui
+230719,2,友好区,you hao
+230722,2,嘉荫县,jia yin
+230723,2,汤旺县,tang wang
+230724,2,丰林县,feng lin
+230725,2,大箐山县,da qing shan
+230726,2,南岔县,nan cha
+230751,2,金林区,jin lin
+230781,2,铁力市,tie li
+230803,2,向阳区,xiang yang
+230804,2,前进区,qian jin
+230805,2,东风区,dong feng
+230811,2,郊区,jiao qu
+230822,2,桦南县,hua nan
+230826,2,桦川县,hua chuan
+230828,2,汤原县,tang yuan
+230881,2,同江市,tong jiang
+230882,2,富锦市,fu jin
+230883,2,抚远市,fu yuan
+230902,2,新兴区,xin xing
+230903,2,桃山区,tao shan
+230904,2,茄子河区,qie zi he
+230921,2,勃利县,bo li
+231002,2,东安区,dong an
+231003,2,阳明区,yang ming
+231004,2,爱民区,ai min
+231005,2,西安区,xi an
+231025,2,林口县,lin kou
+231081,2,绥芬河市,sui fen he
+231083,2,海林市,hai lin
+231084,2,宁安市,ning an
+231085,2,穆棱市,mu ling
+231086,2,东宁市,dong ning
+231102,2,爱辉区,ai hui
+231123,2,逊克县,xun ke
+231124,2,孙吴县,sun wu
+231181,2,北安市,bei an
+231182,2,五大连池市,wu da lian chi
+231183,2,嫩江市,nen jiang
+231202,2,北林区,bei lin
+231221,2,望奎县,wang kui
+231222,2,兰西县,lan xi
+231223,2,青冈县,qing gang
+231224,2,庆安县,qing an
+231225,2,明水县,ming shui
+231226,2,绥棱县,sui ling
+231281,2,安达市,an da
+231282,2,肇东市,zhao dong
+231283,2,海伦市,hai lun
+232701,2,漠河市,mo he
+232721,2,呼玛县,hu ma
+232722,2,塔河县,ta he
+232761,2,加格达奇区,jia ge da qi qu
+310101,2,黄浦区,huang pu
+310104,2,徐汇区,xu hui
+310105,2,长宁区,chang ning
+310106,2,静安区,jing an
+310107,2,普陀区,pu tuo
+310109,2,虹口区,hong kou
+310110,2,杨浦区,yang pu
+310112,2,闵行区,min hang
+310113,2,宝山区,bao shan
+310114,2,嘉定区,jia ding
+310115,2,浦东新区,pu dong xin qu
+310116,2,金山区,jin shan
+310117,2,松江区,song jiang
+310118,2,青浦区,qing pu
+310120,2,奉贤区,feng xian
+310151,2,崇明区,chong ming
+320102,2,玄武区,xuan wu
+320104,2,秦淮区,qin huai
+320105,2,建邺区,jian ye
+320106,2,鼓楼区,gu lou
+320111,2,浦口区,pu kou
+320113,2,栖霞区,qi xia
+320114,2,雨花台区,yu hua tai
+320115,2,江宁区,jiang ning
+320116,2,六合区,lu he
+320117,2,溧水区,li shui
+320118,2,高淳区,gao chun
+320205,2,锡山区,xi shan
+320206,2,惠山区,hui shan
+320211,2,滨湖区,bin hu
+320213,2,梁溪区,liang xi
+320214,2,新吴区,xin wu
+320281,2,江阴市,jiang yin
+320282,2,宜兴市,yi xing
+320302,2,鼓楼区,gu lou
+320303,2,云龙区,yun long
+320305,2,贾汪区,jia wang
+320311,2,泉山区,quan shan
+320312,2,铜山区,tong shan
+320321,2,丰县,feng xian
+320322,2,沛县,pei xian
+320324,2,睢宁县,sui ning
+320381,2,新沂市,xin yi
+320382,2,邳州市,pi zhou
+320402,2,天宁区,tian ning
+320404,2,钟楼区,zhong lou
+320411,2,新北区,xin bei
+320412,2,武进区,wu jin
+320413,2,金坛区,jin tan
+320481,2,溧阳市,li yang
+320505,2,虎丘区,hu qiu
+320506,2,吴中区,wu zhong
+320507,2,相城区,xiang cheng
+320508,2,姑苏区,gu su
+320509,2,吴江区,wu jiang
+320581,2,常熟市,chang shu
+320582,2,张家港市,zhang jia gang
+320583,2,昆山市,kun shan
+320585,2,太仓市,tai cang
+320612,2,通州区,tong zhou
+320613,2,崇川区,chong chuan
+320614,2,海门区,hai men
+320623,2,如东县,ru dong
+320681,2,启东市,qi dong
+320682,2,如皋市,ru gao
+320685,2,海安市,hai an
+320703,2,连云区,lian yun
+320706,2,海州区,hai zhou
+320707,2,赣榆区,gan yu
+320722,2,东海县,dong hai
+320723,2,灌云县,guan yun
+320724,2,灌南县,guan nan
+320803,2,淮安区,huai an qu
+320804,2,淮阴区,huai yin
+320812,2,清江浦区,qing jiang pu
+320813,2,洪泽区,hong ze
+320826,2,涟水县,lian shui
+320830,2,盱眙县,xu yi
+320831,2,金湖县,jin hu
+320902,2,亭湖区,ting hu
+320903,2,盐都区,yan du
+320904,2,大丰区,da feng
+320921,2,响水县,xiang shui
+320922,2,滨海县,bin hai
+320923,2,阜宁县,fu ning
+320924,2,射阳县,she yang
+320925,2,建湖县,jian hu
+320981,2,东台市,dong tai
+321002,2,广陵区,guang ling
+321003,2,邗江区,han jiang
+321012,2,江都区,jiang du
+321023,2,宝应县,bao ying
+321081,2,仪征市,yi zheng
+321084,2,高邮市,gao you
+321102,2,京口区,jing kou
+321111,2,润州区,run zhou
+321112,2,丹徒区,dan tu
+321181,2,丹阳市,dan yang
+321182,2,扬中市,yang zhong
+321183,2,句容市,ju rong
+321202,2,海陵区,hai ling
+321203,2,高港区,gao gang
+321204,2,姜堰区,jiang yan
+321281,2,兴化市,xing hua
+321282,2,靖江市,jing jiang
+321283,2,泰兴市,tai xing
+321302,2,宿城区,su cheng
+321311,2,宿豫区,su yu
+321322,2,沭阳县,shu yang
+321323,2,泗阳县,si yang
+321324,2,泗洪县,si hong
+330102,2,上城区,shang cheng
+330105,2,拱墅区,gong shu
+330106,2,西湖区,xi hu
+330108,2,滨江区,bin jiang
+330109,2,萧山区,xiao shan
+330110,2,余杭区,yu hang
+330111,2,富阳区,fu yang
+330112,2,临安区,lin an
+330113,2,临平区,lin ping
+330114,2,钱塘区,qian tang
+330122,2,桐庐县,tong lu
+330127,2,淳安县,chun an
+330182,2,建德市,jian de
+330203,2,海曙区,hai shu
+330205,2,江北区,jiang bei
+330206,2,北仑区,bei lun
+330211,2,镇海区,zhen hai
+330212,2,鄞州区,yin zhou
+330213,2,奉化区,feng hua
+330225,2,象山县,xiang shan
+330226,2,宁海县,ning hai
+330281,2,余姚市,yu yao
+330282,2,慈溪市,ci xi
+330302,2,鹿城区,lu cheng
+330303,2,龙湾区,long wan
+330304,2,瓯海区,ou hai
+330305,2,洞头区,dong tou
+330324,2,永嘉县,yong jia
+330326,2,平阳县,ping yang
+330327,2,苍南县,cang nan
+330328,2,文成县,wen cheng
+330329,2,泰顺县,tai shun
+330381,2,瑞安市,rui an
+330382,2,乐清市,yue qing
+330383,2,龙港市,long gang
+330402,2,南湖区,nan hu
+330411,2,秀洲区,xiu zhou
+330421,2,嘉善县,jia shan
+330424,2,海盐县,hai yan
+330481,2,海宁市,hai ning
+330482,2,平湖市,ping hu
+330483,2,桐乡市,tong xiang
+330502,2,吴兴区,wu xing
+330503,2,南浔区,nan xun
+330521,2,德清县,de qing
+330522,2,长兴县,chang xing
+330523,2,安吉县,an ji
+330602,2,越城区,yue cheng
+330603,2,柯桥区,ke qiao
+330604,2,上虞区,shang yu
+330624,2,新昌县,xin chang
+330681,2,诸暨市,zhu ji
+330683,2,嵊州市,sheng zhou
+330702,2,婺城区,wu cheng
+330703,2,金东区,jin dong
+330723,2,武义县,wu yi
+330726,2,浦江县,pu jiang
+330727,2,磐安县,pan an
+330781,2,兰溪市,lan xi
+330782,2,义乌市,yi wu
+330783,2,东阳市,dong yang
+330784,2,永康市,yong kang
+330802,2,柯城区,ke cheng
+330803,2,衢江区,qu jiang
+330822,2,常山县,chang shan
+330824,2,开化县,kai hua
+330825,2,龙游县,long you
+330881,2,江山市,jiang shan
+330902,2,定海区,ding hai
+330903,2,普陀区,pu tuo
+330921,2,岱山县,dai shan
+330922,2,嵊泗县,sheng si
+331002,2,椒江区,jiao jiang
+331003,2,黄岩区,huang yan
+331004,2,路桥区,lu qiao
+331022,2,三门县,san men
+331023,2,天台县,tian tai
+331024,2,仙居县,xian ju
+331081,2,温岭市,wen ling
+331082,2,临海市,lin hai
+331083,2,玉环市,yu huan
+331102,2,莲都区,lian du
+331121,2,青田县,qing tian
+331122,2,缙云县,jin yun
+331123,2,遂昌县,sui chang
+331124,2,松阳县,song yang
+331125,2,云和县,yun he
+331126,2,庆元县,qing yuan
+331127,2,景宁畲族自治县,jing ning
+331181,2,龙泉市,long quan
+340102,2,瑶海区,yao hai
+340103,2,庐阳区,lu yang
+340104,2,蜀山区,shu shan
+340111,2,包河区,bao he
+340121,2,长丰县,chang feng
+340122,2,肥东县,fei dong
+340123,2,肥西县,fei xi
+340124,2,庐江县,lu jiang
+340181,2,巢湖市,chao hu
+340202,2,镜湖区,jing hu
+340207,2,鸠江区,jiu jiang
+340209,2,弋江区,yi jiang
+340210,2,湾沚区,wan zhi
+340212,2,繁昌区,fan chang
+340223,2,南陵县,nan ling
+340281,2,无为市,wu wei
+340302,2,龙子湖区,long zi hu
+340303,2,蚌山区,beng shan
+340304,2,禹会区,yu hui
+340311,2,淮上区,huai shang
+340321,2,怀远县,huai yuan
+340322,2,五河县,wu he
+340323,2,固镇县,gu zhen
+340402,2,大通区,da tong
+340403,2,田家庵区,tian jia an
+340404,2,谢家集区,xie jia ji
+340405,2,八公山区,ba gong shan
+340406,2,潘集区,pan ji
+340421,2,凤台县,feng tai
+340422,2,寿县,shou xian
+340503,2,花山区,hua shan
+340504,2,雨山区,yu shan
+340506,2,博望区,bo wang
+340521,2,当涂县,dang tu
+340522,2,含山县,han shan
+340523,2,和县,he xian
+340602,2,杜集区,du ji
+340603,2,相山区,xiang shan
+340604,2,烈山区,lie shan
+340621,2,濉溪县,sui xi
+340705,2,铜官区,tong guan
+340706,2,义安区,yi an
+340711,2,郊区,jiao qu
+340722,2,枞阳县,zong yang
+340802,2,迎江区,ying jiang
+340803,2,大观区,da guan
+340811,2,宜秀区,yi xiu
+340822,2,怀宁县,huai ning
+340825,2,太湖县,tai hu
+340826,2,宿松县,su song
+340827,2,望江县,wang jiang
+340828,2,岳西县,yue xi
+340881,2,桐城市,tong cheng
+340882,2,潜山市,qian shan
+341002,2,屯溪区,tun xi
+341003,2,黄山区,huang shan qu
+341004,2,徽州区,hui zhou
+341021,2,歙县,she xian
+341022,2,休宁县,xiu ning
+341023,2,黟县,yi xian
+341024,2,祁门县,qi men
+341102,2,琅琊区,lang ya
+341103,2,南谯区,nan qiao
+341122,2,来安县,lai an
+341124,2,全椒县,quan jiao
+341125,2,定远县,ding yuan
+341126,2,凤阳县,feng yang
+341181,2,天长市,tian chang
+341182,2,明光市,ming guang
+341202,2,颍州区,ying zhou
+341203,2,颍东区,ying dong
+341204,2,颍泉区,ying quan
+341221,2,临泉县,lin quan
+341222,2,太和县,tai he
+341225,2,阜南县,fu nan
+341226,2,颍上县,ying shang
+341282,2,界首市,jie shou
+341302,2,埇桥区,yong qiao
+341321,2,砀山县,dang shan
+341322,2,萧县,xiao xian
+341323,2,灵璧县,ling bi
+341324,2,泗县,si xian
+341502,2,金安区,jin an
+341503,2,裕安区,yu an
+341504,2,叶集区,ye ji
+341522,2,霍邱县,huo qiu
+341523,2,舒城县,shu cheng
+341524,2,金寨县,jin zhai
+341525,2,霍山县,huo shan
+341602,2,谯城区,qiao cheng
+341621,2,涡阳县,guo yang
+341622,2,蒙城县,meng cheng
+341623,2,利辛县,li xin
+341702,2,贵池区,gui chi
+341721,2,东至县,dong zhi
+341722,2,石台县,shi tai
+341723,2,青阳县,qing yang
+341802,2,宣州区,xuan zhou
+341821,2,郎溪县,lang xi
+341823,2,泾县,jing xian
+341824,2,绩溪县,ji xi
+341825,2,旌德县,jing de
+341881,2,宁国市,ning guo
+341882,2,广德市,guang de
+350102,2,鼓楼区,gu lou
+350103,2,台江区,tai jiang
+350104,2,仓山区,cang shan
+350105,2,马尾区,ma wei
+350111,2,晋安区,jin an
+350112,2,长乐区,chang le
+350121,2,闽侯县,min hou
+350122,2,连江县,lian jiang
+350123,2,罗源县,luo yuan
+350124,2,闽清县,min qing
+350125,2,永泰县,yong tai
+350128,2,平潭县,ping tan
+350181,2,福清市,fu qing
+350203,2,思明区,si ming
+350205,2,海沧区,hai cang
+350206,2,湖里区,hu li
+350211,2,集美区,ji mei
+350212,2,同安区,tong an
+350213,2,翔安区,xiang an
+350302,2,城厢区,cheng xiang
+350303,2,涵江区,han jiang
+350304,2,荔城区,li cheng
+350305,2,秀屿区,xiu yu
+350322,2,仙游县,xian you
+350404,2,三元区,san yuan
+350405,2,沙县区,sha xian
+350421,2,明溪县,ming xi
+350423,2,清流县,qing liu
+350424,2,宁化县,ning hua
+350425,2,大田县,da tian
+350426,2,尤溪县,you xi
+350428,2,将乐县,jiang le
+350429,2,泰宁县,tai ning
+350430,2,建宁县,jian ning
+350481,2,永安市,yong an
+350502,2,鲤城区,li cheng
+350503,2,丰泽区,feng ze
+350504,2,洛江区,luo jiang
+350505,2,泉港区,quan gang
+350521,2,惠安县,hui an
+350524,2,安溪县,an xi
+350525,2,永春县,yong chun
+350526,2,德化县,de hua
+350527,2,金门县,jin men
+350581,2,石狮市,shi shi
+350582,2,晋江市,jin jiang
+350583,2,南安市,nan an
+350602,2,芗城区,xiang cheng
+350603,2,龙文区,long wen
+350604,2,龙海区,long hai
+350605,2,长泰区,chang tai
+350622,2,云霄县,yun xiao
+350623,2,漳浦县,zhang pu
+350624,2,诏安县,zhao an
+350626,2,东山县,dong shan
+350627,2,南靖县,nan jing
+350628,2,平和县,ping he
+350629,2,华安县,hua an
+350702,2,延平区,yan ping
+350703,2,建阳区,jian yang
+350721,2,顺昌县,shun chang
+350722,2,浦城县,pu cheng
+350723,2,光泽县,guang ze
+350724,2,松溪县,song xi
+350725,2,政和县,zheng he
+350781,2,邵武市,shao wu
+350782,2,武夷山市,wu yi shan
+350783,2,建瓯市,jian ou
+350802,2,新罗区,xin luo
+350803,2,永定区,yong ding
+350821,2,长汀县,chang ting
+350823,2,上杭县,shang hang
+350824,2,武平县,wu ping
+350825,2,连城县,lian cheng
+350881,2,漳平市,zhang ping
+350902,2,蕉城区,jiao cheng
+350921,2,霞浦县,xia pu
+350922,2,古田县,gu tian
+350923,2,屏南县,ping nan
+350924,2,寿宁县,shou ning
+350925,2,周宁县,zhou ning
+350926,2,柘荣县,zhe rong
+350981,2,福安市,fu an
+350982,2,福鼎市,fu ding
+360102,2,东湖区,dong hu
+360103,2,西湖区,xi hu
+360104,2,青云谱区,qing yun pu
+360111,2,青山湖区,qing shan hu
+360112,2,新建区,xin jian
+360113,2,红谷滩区,hong gu tan
+360121,2,南昌县,nan chang xian
+360123,2,安义县,an yi
+360124,2,进贤县,jin xian
+360202,2,昌江区,chang jiang
+360203,2,珠山区,zhu shan
+360222,2,浮梁县,fu liang
+360281,2,乐平市,le ping
+360302,2,安源区,an yuan
+360313,2,湘东区,xiang dong
+360321,2,莲花县,lian hua
+360322,2,上栗县,shang li
+360323,2,芦溪县,lu xi
+360402,2,濂溪区,lian xi
+360403,2,浔阳区,xun yang
+360404,2,柴桑区,chai sang
+360423,2,武宁县,wu ning
+360424,2,修水县,xiu shui
+360425,2,永修县,yong xiu
+360426,2,德安县,de an
+360428,2,都昌县,du chang
+360429,2,湖口县,hu kou
+360430,2,彭泽县,peng ze
+360481,2,瑞昌市,rui chang
+360482,2,共青城市,gong qing cheng
+360483,2,庐山市,lu shan
+360502,2,渝水区,yu shui
+360521,2,分宜县,fen yi
+360602,2,月湖区,yue hu
+360603,2,余江区,yu jiang
+360681,2,贵溪市,gui xi
+360702,2,章贡区,zhang gong
+360703,2,南康区,nan kang
+360704,2,赣县区,gan xian
+360722,2,信丰县,xin feng
+360723,2,大余县,da yu
+360724,2,上犹县,shang you
+360725,2,崇义县,chong yi
+360726,2,安远县,an yuan
+360728,2,定南县,ding nan
+360729,2,全南县,quan nan
+360730,2,宁都县,ning du
+360731,2,于都县,yu du
+360732,2,兴国县,xing guo
+360733,2,会昌县,hui chang
+360734,2,寻乌县,xun wu
+360735,2,石城县,shi cheng
+360781,2,瑞金市,rui jin
+360783,2,龙南市,long nan
+360802,2,吉州区,ji zhou
+360803,2,青原区,qing yuan
+360821,2,吉安县,ji an xian
+360822,2,吉水县,ji shui
+360823,2,峡江县,xia jiang
+360824,2,新干县,xin gan
+360825,2,永丰县,yong feng
+360826,2,泰和县,tai he
+360827,2,遂川县,sui chuan
+360828,2,万安县,wan an
+360829,2,安福县,an fu
+360830,2,永新县,yong xin
+360881,2,井冈山市,jing gang shan
+360902,2,袁州区,yuan zhou
+360921,2,奉新县,feng xin
+360922,2,万载县,wan zai
+360923,2,上高县,shang gao
+360924,2,宜丰县,yi feng
+360925,2,靖安县,jing an
+360926,2,铜鼓县,tong gu
+360981,2,丰城市,feng cheng
+360982,2,樟树市,zhang shu
+360983,2,高安市,gao an
+361002,2,临川区,lin chuan
+361003,2,东乡区,dong xiang
+361021,2,南城县,nan cheng
+361022,2,黎川县,li chuan
+361023,2,南丰县,nan feng
+361024,2,崇仁县,chong ren
+361025,2,乐安县,le an
+361026,2,宜黄县,yi huang
+361027,2,金溪县,jin xi
+361028,2,资溪县,zi xi
+361030,2,广昌县,guang chang
+361102,2,信州区,xin zhou
+361103,2,广丰区,guang feng
+361104,2,广信区,guang xin
+361123,2,玉山县,yu shan
+361124,2,铅山县,yan shan
+361125,2,横峰县,heng feng
+361126,2,弋阳县,yi yang
+361127,2,余干县,yu gan
+361128,2,鄱阳县,po yang
+361129,2,万年县,wan nian
+361130,2,婺源县,wu yuan
+361181,2,德兴市,de xing
+370102,2,历下区,li xia
+370103,2,市中区,shi zhong
+370104,2,槐荫区,huai yin
+370105,2,天桥区,tian qiao
+370112,2,历城区,li cheng
+370113,2,长清区,chang qing
+370114,2,章丘区,zhang qiu
+370115,2,济阳区,ji yang
+370116,2,莱芜区,lai wu
+370117,2,钢城区,gang cheng
+370124,2,平阴县,ping yin
+370126,2,商河县,shang he
+370202,2,市南区,shi nan
+370203,2,市北区,shi bei
+370211,2,黄岛区,huang dao
+370212,2,崂山区,lao shan
+370213,2,李沧区,li cang
+370214,2,城阳区,cheng yang
+370215,2,即墨区,ji mo
+370281,2,胶州市,jiao zhou
+370283,2,平度市,ping du
+370285,2,莱西市,lai xi
+370302,2,淄川区,zi chuan
+370303,2,张店区,zhang dian
+370304,2,博山区,bo shan
+370305,2,临淄区,lin zi
+370306,2,周村区,zhou cun
+370321,2,桓台县,huan tai
+370322,2,高青县,gao qing
+370323,2,沂源县,yi yuan
+370402,2,市中区,shi zhong
+370403,2,薛城区,xue cheng
+370404,2,峄城区,yi cheng
+370405,2,台儿庄区,tai er zhuang
+370406,2,山亭区,shan ting
+370481,2,滕州市,teng zhou
+370502,2,东营区,dong ying qu
+370503,2,河口区,he kou
+370505,2,垦利区,ken li
+370522,2,利津县,li jin
+370523,2,广饶县,guang rao
+370602,2,芝罘区,zhi fu
+370611,2,福山区,fu shan
+370612,2,牟平区,mu ping
+370613,2,莱山区,lai shan
+370614,2,蓬莱区,peng lai
+370681,2,龙口市,long kou
+370682,2,莱阳市,lai yang
+370683,2,莱州市,lai zhou
+370685,2,招远市,zhao yuan
+370686,2,栖霞市,qi xia
+370687,2,海阳市,hai yang
+370702,2,潍城区,wei cheng
+370703,2,寒亭区,han ting
+370704,2,坊子区,fang zi
+370705,2,奎文区,kui wen
+370724,2,临朐县,lin qu
+370725,2,昌乐县,chang le
+370781,2,青州市,qing zhou
+370782,2,诸城市,zhu cheng
+370783,2,寿光市,shou guang
+370784,2,安丘市,an qiu
+370785,2,高密市,gao mi
+370786,2,昌邑市,chang yi
+370811,2,任城区,ren cheng
+370812,2,兖州区,yan zhou
+370826,2,微山县,wei shan
+370827,2,鱼台县,yu tai
+370828,2,金乡县,jin xiang
+370829,2,嘉祥县,jia xiang
+370830,2,汶上县,wen shang
+370831,2,泗水县,si shui
+370832,2,梁山县,liang shan
+370881,2,曲阜市,qu fu
+370883,2,邹城市,zou cheng
+370902,2,泰山区,tai shan
+370911,2,岱岳区,dai yue
+370921,2,宁阳县,ning yang
+370923,2,东平县,dong ping
+370982,2,新泰市,xin tai
+370983,2,肥城市,fei cheng
+371002,2,环翠区,huan cui
+371003,2,文登区,wen deng
+371082,2,荣成市,rong cheng
+371083,2,乳山市,ru shan
+371102,2,东港区,dong gang
+371103,2,岚山区,lan shan
+371121,2,五莲县,wu lian
+371122,2,莒县,ju xian
+371302,2,兰山区,lan shan
+371311,2,罗庄区,luo zhuang
+371312,2,河东区,he dong
+371321,2,沂南县,yi nan
+371322,2,郯城县,tan cheng
+371323,2,沂水县,yi shui
+371324,2,兰陵县,lan ling
+371325,2,费县,fei xian
+371326,2,平邑县,ping yi
+371327,2,莒南县,ju nan
+371328,2,蒙阴县,meng yin
+371329,2,临沭县,lin shu
+371402,2,德城区,de cheng
+371403,2,陵城区,ling cheng
+371422,2,宁津县,ning jin
+371423,2,庆云县,qing yun
+371424,2,临邑县,lin yi
+371425,2,齐河县,qi he
+371426,2,平原县,ping yuan
+371427,2,夏津县,xia jin
+371428,2,武城县,wu cheng
+371481,2,乐陵市,lao ling
+371482,2,禹城市,yu cheng
+371502,2,东昌府区,dong chang fu
+371503,2,茌平区,chi ping
+371521,2,阳谷县,yang gu
+371522,2,莘县,shen xian
+371524,2,东阿县,dong e
+371525,2,冠县,guan xian
+371526,2,高唐县,gao tang
+371581,2,临清市,lin qing
+371602,2,滨城区,bin cheng
+371603,2,沾化区,zhan hua
+371621,2,惠民县,hui min
+371622,2,阳信县,yang xin
+371623,2,无棣县,wu di
+371625,2,博兴县,bo xing
+371681,2,邹平市,zou ping
+371702,2,牡丹区,mu dan
+371703,2,定陶区,ding tao
+371721,2,曹县,cao xian
+371722,2,单县,shan xian
+371723,2,成武县,cheng wu
+371724,2,巨野县,ju ye
+371725,2,郓城县,yun cheng
+371726,2,鄄城县,juan cheng
+371728,2,东明县,dong ming
+410102,2,中原区,zhong yuan
+410103,2,二七区,er qi
+410104,2,管城回族区,guan cheng
+410105,2,金水区,jin shui
+410106,2,上街区,shang jie
+410108,2,惠济区,hui ji
+410122,2,中牟县,zhong mu
+410181,2,巩义市,gong yi
+410182,2,荥阳市,xing yang
+410183,2,新密市,xin mi
+410184,2,新郑市,xin zheng
+410185,2,登封市,deng feng
+410202,2,龙亭区,long ting
+410203,2,顺河回族区,shun he
+410204,2,鼓楼区,gu lou
+410205,2,禹王台区,yu wang tai
+410212,2,祥符区,xiang fu
+410221,2,杞县,qi xian
+410222,2,通许县,tong xu
+410223,2,尉氏县,wei shi
+410225,2,兰考县,lan kao
+410302,2,老城区,lao cheng
+410303,2,西工区,xi gong
+410304,2,瀍河回族区,chan he
+410305,2,涧西区,jian xi
+410307,2,偃师区,yan shi
+410308,2,孟津区,meng jin
+410311,2,洛龙区,luo long
+410323,2,新安县,xin an
+410324,2,栾川县,luan chuan
+410325,2,嵩县,song xian
+410326,2,汝阳县,ru yang
+410327,2,宜阳县,yi yang
+410328,2,洛宁县,luo ning
+410329,2,伊川县,yi chuan
+410402,2,新华区,xin hua
+410403,2,卫东区,wei dong
+410404,2,石龙区,shi long
+410411,2,湛河区,zhan he
+410421,2,宝丰县,bao feng
+410422,2,叶县,ye xian
+410423,2,鲁山县,lu shan
+410425,2,郏县,jia xian
+410481,2,舞钢市,wu gang
+410482,2,汝州市,ru zhou
+410502,2,文峰区,wen feng
+410503,2,北关区,bei guan
+410505,2,殷都区,yin du
+410506,2,龙安区,long an
+410522,2,安阳县,an yang xian
+410523,2,汤阴县,tang yin
+410526,2,滑县,hua xian
+410527,2,内黄县,nei huang
+410581,2,林州市,lin zhou
+410602,2,鹤山区,he shan
+410603,2,山城区,shan cheng
+410611,2,淇滨区,qi bin
+410621,2,浚县,xun xian
+410622,2,淇县,qi xian
+410702,2,红旗区,hong qi
+410703,2,卫滨区,wei bin
+410704,2,凤泉区,feng quan
+410711,2,牧野区,mu ye
+410721,2,新乡县,xin xiang xian
+410724,2,获嘉县,huo jia
+410725,2,原阳县,yuan yang
+410726,2,延津县,yan jin
+410727,2,封丘县,feng qiu
+410781,2,卫辉市,wei hui
+410782,2,辉县市,hui xian
+410783,2,长垣市,chang yuan
+410802,2,解放区,jie fang
+410803,2,中站区,zhong zhan
+410804,2,马村区,ma cun
+410811,2,山阳区,shan yang
+410821,2,修武县,xiu wu
+410822,2,博爱县,bo ai
+410823,2,武陟县,wu zhi
+410825,2,温县,wen xian
+410882,2,沁阳市,qin yang
+410883,2,孟州市,meng zhou
+410902,2,华龙区,hua long
+410922,2,清丰县,qing feng
+410923,2,南乐县,nan le
+410926,2,范县,fan xian
+410927,2,台前县,tai qian
+410928,2,濮阳县,pu yang xian
+411002,2,魏都区,wei du
+411003,2,建安区,jian an
+411024,2,鄢陵县,yan ling
+411025,2,襄城县,xiang cheng
+411081,2,禹州市,yu zhou
+411082,2,长葛市,chang ge
+411102,2,源汇区,yuan hui
+411103,2,郾城区,yan cheng
+411104,2,召陵区,shao ling
+411121,2,舞阳县,wu yang
+411122,2,临颍县,lin ying
+411202,2,湖滨区,hu bin
+411203,2,陕州区,shan zhou
+411221,2,渑池县,mian chi
+411224,2,卢氏县,lu shi
+411281,2,义马市,yi ma
+411282,2,灵宝市,ling bao
+411302,2,宛城区,wan cheng
+411303,2,卧龙区,wo long
+411321,2,南召县,nan zhao
+411322,2,方城县,fang cheng
+411323,2,西峡县,xi xia
+411324,2,镇平县,zhen ping
+411325,2,内乡县,nei xiang
+411326,2,淅川县,xi chuan
+411327,2,社旗县,she qi
+411328,2,唐河县,tang he
+411329,2,新野县,xin ye
+411330,2,桐柏县,tong bai
+411381,2,邓州市,deng zhou
+411402,2,梁园区,liang yuan
+411403,2,睢阳区,sui yang
+411421,2,民权县,min quan
+411422,2,睢县,sui xian
+411423,2,宁陵县,ning ling
+411424,2,柘城县,zhe cheng
+411425,2,虞城县,yu cheng
+411426,2,夏邑县,xia yi
+411481,2,永城市,yong cheng
+411502,2,浉河区,shi he
+411503,2,平桥区,ping qiao
+411521,2,罗山县,luo shan
+411522,2,光山县,guang shan
+411523,2,新县,xin xian
+411524,2,商城县,shang cheng
+411525,2,固始县,gu shi
+411526,2,潢川县,huang chuan
+411527,2,淮滨县,huai bin
+411528,2,息县,xi xian
+411602,2,川汇区,chuan hui
+411603,2,淮阳区,huai yang
+411621,2,扶沟县,fu gou
+411622,2,西华县,xi hua
+411623,2,商水县,shang shui
+411624,2,沈丘县,shen qiu
+411625,2,郸城县,dan cheng
+411627,2,太康县,tai kang
+411628,2,鹿邑县,lu yi
+411681,2,项城市,xiang cheng
+411702,2,驿城区,yi cheng
+411721,2,西平县,xi ping
+411722,2,上蔡县,shang cai
+411723,2,平舆县,ping yu
+411724,2,正阳县,zheng yang
+411725,2,确山县,que shan
+411726,2,泌阳县,bi yang
+411727,2,汝南县,ru nan
+411728,2,遂平县,sui ping
+411729,2,新蔡县,xin cai
+419001000,2,济源市,ji yuan
+420102,2,江岸区,jiang an
+420103,2,江汉区,jiang han
+420104,2,硚口区,qiao kou
+420105,2,汉阳区,han yang
+420106,2,武昌区,wu chang
+420107,2,青山区,qing shan
+420111,2,洪山区,hong shan
+420112,2,东西湖区,dong xi hu
+420113,2,汉南区,han nan
+420114,2,蔡甸区,cai dian
+420115,2,江夏区,jiang xia
+420116,2,黄陂区,huang pi
+420117,2,新洲区,xin zhou
+420202,2,黄石港区,huang shi gang
+420203,2,西塞山区,xi sai shan
+420204,2,下陆区,xia lu
+420205,2,铁山区,tie shan
+420222,2,阳新县,yang xin
+420281,2,大冶市,da ye
+420302,2,茅箭区,mao jian
+420303,2,张湾区,zhang wan
+420304,2,郧阳区,yun yang
+420322,2,郧西县,yun xi
+420323,2,竹山县,zhu shan
+420324,2,竹溪县,zhu xi
+420325,2,房县,fang xian
+420381,2,丹江口市,dan jiang kou
+420502,2,西陵区,xi ling
+420503,2,伍家岗区,wu jia gang
+420504,2,点军区,dian jun
+420505,2,猇亭区,xiao ting
+420506,2,夷陵区,yi ling
+420525,2,远安县,yuan an
+420526,2,兴山县,xing shan
+420527,2,秭归县,zi gui
+420528,2,长阳土家族自治县,chang yang
+420529,2,五峰土家族自治县,wu feng
+420581,2,宜都市,yi du
+420582,2,当阳市,dang yang
+420583,2,枝江市,zhi jiang
+420602,2,襄城区,xiang cheng
+420606,2,樊城区,fan cheng
+420607,2,襄州区,xiang zhou
+420624,2,南漳县,nan zhang
+420625,2,谷城县,gu cheng
+420626,2,保康县,bao kang
+420682,2,老河口市,lao he kou
+420683,2,枣阳市,zao yang
+420684,2,宜城市,yi cheng
+420702,2,梁子湖区,liang zi hu
+420703,2,华容区,hua rong
+420704,2,鄂城区,e cheng
+420802,2,东宝区,dong bao
+420804,2,掇刀区,duo dao
+420822,2,沙洋县,sha yang
+420881,2,钟祥市,zhong xiang
+420882,2,京山市,jing shan
+420902,2,孝南区,xiao nan
+420921,2,孝昌县,xiao chang
+420922,2,大悟县,da wu
+420923,2,云梦县,yun meng
+420981,2,应城市,ying cheng
+420982,2,安陆市,an lu
+420984,2,汉川市,han chuan
+421002,2,沙市区,sha shi
+421003,2,荆州区,jing zhou qu
+421022,2,公安县,gong an
+421024,2,江陵县,jiang ling
+421081,2,石首市,shi shou
+421083,2,洪湖市,hong hu
+421087,2,松滋市,song zi
+421088,2,监利市,jian li
+421102,2,黄州区,huang zhou
+421121,2,团风县,tuan feng
+421122,2,红安县,hong an
+421123,2,罗田县,luo tian
+421124,2,英山县,ying shan
+421125,2,浠水县,xi shui
+421126,2,蕲春县,qi chun
+421127,2,黄梅县,huang mei
+421181,2,麻城市,ma cheng
+421182,2,武穴市,wu xue
+421202,2,咸安区,xian an
+421221,2,嘉鱼县,jia yu
+421222,2,通城县,tong cheng
+421223,2,崇阳县,chong yang
+421224,2,通山县,tong shan
+421281,2,赤壁市,chi bi
+421303,2,曾都区,zeng du
+421321,2,随县,sui xian
+421381,2,广水市,guang shui
+422801,2,恩施市,en shi shi
+422802,2,利川市,li chuan
+422822,2,建始县,jian shi
+422823,2,巴东县,ba dong
+422825,2,宣恩县,xuan en
+422826,2,咸丰县,xian feng
+422827,2,来凤县,lai feng
+422828,2,鹤峰县,he feng
+429004000,2,仙桃市,xian tao
+429005000,2,潜江市,qian jiang
+429006000,2,天门市,tian men
+429021000,2,神农架林区,shen nong jia lin qu
+430102,2,芙蓉区,fu rong
+430103,2,天心区,tian xin
+430104,2,岳麓区,yue lu
+430105,2,开福区,kai fu
+430111,2,雨花区,yu hua
+430112,2,望城区,wang cheng
+430121,2,长沙县,chang sha xian
+430181,2,浏阳市,liu yang
+430182,2,宁乡市,ning xiang
+430202,2,荷塘区,he tang
+430203,2,芦淞区,lu song
+430204,2,石峰区,shi feng
+430211,2,天元区,tian yuan
+430212,2,渌口区,lu kou
+430223,2,攸县,you xian
+430224,2,茶陵县,cha ling
+430225,2,炎陵县,yan ling
+430281,2,醴陵市,li ling
+430302,2,雨湖区,yu hu
+430304,2,岳塘区,yue tang
+430321,2,湘潭县,xiang tan xian
+430381,2,湘乡市,xiang xiang
+430382,2,韶山市,shao shan
+430405,2,珠晖区,zhu hui
+430406,2,雁峰区,yan feng
+430407,2,石鼓区,shi gu
+430408,2,蒸湘区,zheng xiang
+430412,2,南岳区,nan yue
+430421,2,衡阳县,heng yang xian
+430422,2,衡南县,heng nan
+430423,2,衡山县,heng shan
+430424,2,衡东县,heng dong
+430426,2,祁东县,qi dong
+430481,2,耒阳市,lei yang
+430482,2,常宁市,chang ning
+430502,2,双清区,shuang qing
+430503,2,大祥区,da xiang
+430511,2,北塔区,bei ta
+430522,2,新邵县,xin shao
+430523,2,邵阳县,shao yang xian
+430524,2,隆回县,long hui
+430525,2,洞口县,dong kou
+430527,2,绥宁县,sui ning
+430528,2,新宁县,xin ning
+430529,2,城步苗族自治县,cheng bu
+430581,2,武冈市,wu gang
+430582,2,邵东市,shao dong
+430602,2,岳阳楼区,yue yang lou
+430603,2,云溪区,yun xi
+430611,2,君山区,jun shan
+430621,2,岳阳县,yue yang xian
+430623,2,华容县,hua rong
+430624,2,湘阴县,xiang yin
+430626,2,平江县,ping jiang
+430681,2,汨罗市,mi luo
+430682,2,临湘市,lin xiang
+430702,2,武陵区,wu ling
+430703,2,鼎城区,ding cheng
+430721,2,安乡县,an xiang
+430722,2,汉寿县,han shou
+430723,2,澧县,li xian
+430724,2,临澧县,lin li
+430725,2,桃源县,tao yuan
+430726,2,石门县,shi men
+430781,2,津市市,jin shi
+430802,2,永定区,yong ding
+430811,2,武陵源区,wu ling yuan
+430821,2,慈利县,ci li
+430822,2,桑植县,sang zhi
+430902,2,资阳区,zi yang
+430903,2,赫山区,he shan
+430921,2,南县,nan xian
+430922,2,桃江县,tao jiang
+430923,2,安化县,an hua
+430981,2,沅江市,yuan jiang
+431002,2,北湖区,bei hu
+431003,2,苏仙区,su xian
+431021,2,桂阳县,gui yang
+431022,2,宜章县,yi zhang
+431023,2,永兴县,yong xing
+431024,2,嘉禾县,jia he
+431025,2,临武县,lin wu
+431026,2,汝城县,ru cheng
+431027,2,桂东县,gui dong
+431028,2,安仁县,an ren
+431081,2,资兴市,zi xing
+431102,2,零陵区,ling ling
+431103,2,冷水滩区,leng shui tan
+431122,2,东安县,dong an
+431123,2,双牌县,shuang pai
+431124,2,道县,dao xian
+431125,2,江永县,jiang yong
+431126,2,宁远县,ning yuan
+431127,2,蓝山县,lan shan
+431128,2,新田县,xin tian
+431129,2,江华瑶族自治县,jiang hua
+431181,2,祁阳市,qi yang
+431202,2,鹤城区,he cheng
+431221,2,中方县,zhong fang
+431222,2,沅陵县,yuan ling
+431223,2,辰溪县,chen xi
+431224,2,溆浦县,xu pu
+431225,2,会同县,hui tong
+431226,2,麻阳苗族自治县,ma yang
+431227,2,新晃侗族自治县,xin huang
+431228,2,芷江侗族自治县,zhi jiang
+431229,2,靖州苗族侗族自治县,jing zhou
+431230,2,通道侗族自治县,tong dao
+431281,2,洪江市,hong jiang
+431302,2,娄星区,lou xing
+431321,2,双峰县,shuang feng
+431322,2,新化县,xin hua
+431381,2,冷水江市,leng shui jiang
+431382,2,涟源市,lian yuan
+433101,2,吉首市,ji shou
+433122,2,泸溪县,lu xi
+433123,2,凤凰县,feng huang
+433124,2,花垣县,hua yuan
+433125,2,保靖县,bao jing
+433126,2,古丈县,gu zhang
+433127,2,永顺县,yong shun
+433130,2,龙山县,long shan
+440103,2,荔湾区,li wan
+440104,2,越秀区,yue xiu
+440105,2,海珠区,hai zhu
+440106,2,天河区,tian he
+440111,2,白云区,bai yun
+440112,2,黄埔区,huang pu
+440113,2,番禺区,pan yu
+440114,2,花都区,hua du
+440115,2,南沙区,nan sha
+440117,2,从化区,cong hua
+440118,2,增城区,zeng cheng
+440203,2,武江区,wu jiang
+440204,2,浈江区,zhen jiang
+440205,2,曲江区,qu jiang
+440222,2,始兴县,shi xing
+440224,2,仁化县,ren hua
+440229,2,翁源县,weng yuan
+440232,2,乳源瑶族自治县,ru yuan
+440233,2,新丰县,xin feng
+440281,2,乐昌市,le chang
+440282,2,南雄市,nan xiong
+440303,2,罗湖区,luo hu
+440304,2,福田区,fu tian
+440305,2,南山区,nan shan
+440306,2,宝安区,bao an
+440307,2,龙岗区,long gang
+440308,2,盐田区,yan tian
+440309,2,龙华区,long hua
+440310,2,坪山区,ping shan
+440311,2,光明区,guang ming
+440402,2,香洲区,xiang zhou
+440403,2,斗门区,dou men
+440404,2,金湾区,jin wan
+440507,2,龙湖区,long hu
+440511,2,金平区,jin ping
+440512,2,濠江区,hao jiang
+440513,2,潮阳区,chao yang
+440514,2,潮南区,chao nan
+440515,2,澄海区,cheng hai
+440523,2,南澳县,nan ao
+440604,2,禅城区,chan cheng
+440605,2,南海区,nan hai
+440606,2,顺德区,shun de
+440607,2,三水区,san shui
+440608,2,高明区,gao ming
+440703,2,蓬江区,peng jiang
+440704,2,江海区,jiang hai
+440705,2,新会区,xin hui
+440781,2,台山市,tai shan
+440783,2,开平市,kai ping
+440784,2,鹤山市,he shan
+440785,2,恩平市,en ping
+440802,2,赤坎区,chi kan
+440803,2,霞山区,xia shan
+440804,2,坡头区,po tou
+440811,2,麻章区,ma zhang
+440823,2,遂溪县,sui xi
+440825,2,徐闻县,xu wen
+440881,2,廉江市,lian jiang
+440882,2,雷州市,lei zhou
+440883,2,吴川市,wu chuan
+440902,2,茂南区,mao nan
+440904,2,电白区,dian bai
+440981,2,高州市,gao zhou
+440982,2,化州市,hua zhou
+440983,2,信宜市,xin yi
+441202,2,端州区,duan zhou
+441203,2,鼎湖区,ding hu
+441204,2,高要区,gao yao
+441223,2,广宁县,guang ning
+441224,2,怀集县,huai ji
+441225,2,封开县,feng kai
+441226,2,德庆县,de qing
+441284,2,四会市,si hui
+441302,2,惠城区,hui cheng
+441303,2,惠阳区,hui yang
+441322,2,博罗县,bo luo
+441323,2,惠东县,hui dong
+441324,2,龙门县,long men
+441402,2,梅江区,mei jiang
+441403,2,梅县区,mei xian
+441422,2,大埔县,da bu
+441423,2,丰顺县,feng shun
+441424,2,五华县,wu hua
+441426,2,平远县,ping yuan
+441427,2,蕉岭县,jiao ling
+441481,2,兴宁市,xing ning
+441502,2,城区,cheng qu
+441521,2,海丰县,hai feng
+441523,2,陆河县,lu he
+441581,2,陆丰市,lu feng
+441602,2,源城区,yuan cheng
+441621,2,紫金县,zi jin
+441622,2,龙川县,long chuan
+441623,2,连平县,lian ping
+441624,2,和平县,he ping
+441625,2,东源县,dong yuan
+441702,2,江城区,jiang cheng
+441704,2,阳东区,yang dong
+441721,2,阳西县,yang xi
+441781,2,阳春市,yang chun
+441802,2,清城区,qing cheng
+441803,2,清新区,qing xin qu
+441821,2,佛冈县,fo gang
+441823,2,阳山县,yang shan
+441825,2,连山壮族瑶族自治县,lian shan
+441826,2,连南瑶族自治县,lian nan
+441881,2,英德市,ying de
+441882,2,连州市,lian zhou
+441900,2,东莞市,dong guan
+442000,2,中山市,zhong shan
+445102,2,湘桥区,xiang qiao
+445103,2,潮安区,chao an
+445122,2,饶平县,rao ping
+445202,2,榕城区,rong cheng
+445203,2,揭东区,jie dong
+445222,2,揭西县,jie xi
+445224,2,惠来县,hui lai
+445281,2,普宁市,pu ning
+445302,2,云城区,yun cheng
+445303,2,云安区,yun an
+445321,2,新兴县,xin xing
+445322,2,郁南县,yu nan
+445381,2,罗定市,luo ding
+450102,2,兴宁区,xing ning
+450103,2,青秀区,qing xiu
+450105,2,江南区,jiang nan
+450107,2,西乡塘区,xi xiang tang
+450108,2,良庆区,liang qing
+450109,2,邕宁区,yong ning
+450110,2,武鸣区,wu ming
+450123,2,隆安县,long an
+450124,2,马山县,ma shan
+450125,2,上林县,shang lin
+450126,2,宾阳县,bin yang
+450181,2,横州市,heng zhou
+450202,2,城中区,cheng zhong
+450203,2,鱼峰区,yu feng
+450204,2,柳南区,liu nan
+450205,2,柳北区,liu bei
+450206,2,柳江区,liu jiang
+450222,2,柳城县,liu cheng
+450223,2,鹿寨县,lu zhai
+450224,2,融安县,rong an
+450225,2,融水苗族自治县,rong shui
+450226,2,三江侗族自治县,san jiang
+450302,2,秀峰区,xiu feng
+450303,2,叠彩区,die cai
+450304,2,象山区,xiang shan
+450305,2,七星区,qi xing
+450311,2,雁山区,yan shan
+450312,2,临桂区,lin gui
+450321,2,阳朔县,yang shuo
+450323,2,灵川县,ling chuan
+450324,2,全州县,quan zhou
+450325,2,兴安县,xing an
+450326,2,永福县,yong fu
+450327,2,灌阳县,guan yang
+450328,2,龙胜各族自治县,long sheng
+450329,2,资源县,zi yuan
+450330,2,平乐县,ping le
+450332,2,恭城瑶族自治县,gong cheng
+450381,2,荔浦市,li pu
+450403,2,万秀区,wan xiu
+450405,2,长洲区,chang zhou
+450406,2,龙圩区,long xu
+450421,2,苍梧县,cang wu
+450422,2,藤县,teng xian
+450423,2,蒙山县,meng shan
+450481,2,岑溪市,cen xi
+450502,2,海城区,hai cheng
+450503,2,银海区,yin hai
+450512,2,铁山港区,tie shan gang
+450521,2,合浦县,he pu
+450602,2,港口区,gang kou
+450603,2,防城区,fang cheng
+450621,2,上思县,shang si
+450681,2,东兴市,dong xing
+450702,2,钦南区,qin nan
+450703,2,钦北区,qin bei
+450721,2,灵山县,ling shan
+450722,2,浦北县,pu bei
+450802,2,港北区,gang bei
+450803,2,港南区,gang nan
+450804,2,覃塘区,qin tang
+450821,2,平南县,ping nan
+450881,2,桂平市,gui ping
+450902,2,玉州区,yu zhou
+450903,2,福绵区,fu mian
+450921,2,容县,rong xian
+450922,2,陆川县,lu chuan
+450923,2,博白县,bo bai
+450924,2,兴业县,xing ye
+450981,2,北流市,bei liu
+451002,2,右江区,you jiang
+451003,2,田阳区,tian yang
+451022,2,田东县,tian dong
+451024,2,德保县,de bao
+451026,2,那坡县,na po
+451027,2,凌云县,ling yun
+451028,2,乐业县,le ye
+451029,2,田林县,tian lin
+451030,2,西林县,xi lin
+451031,2,隆林各族自治县,long lin
+451081,2,靖西市,jing xi
+451082,2,平果市,ping guo
+451102,2,八步区,ba bu
+451103,2,平桂区,ping gui
+451121,2,昭平县,zhao ping
+451122,2,钟山县,zhong shan
+451123,2,富川瑶族自治县,fu chuan
+451202,2,金城江区,jin cheng jiang
+451203,2,宜州区,yi zhou
+451221,2,南丹县,nan dan
+451222,2,天峨县,tian e
+451223,2,凤山县,feng shan
+451224,2,东兰县,dong lan
+451225,2,罗城仫佬族自治县,luo cheng
+451226,2,环江毛南族自治县,huan jiang
+451227,2,巴马瑶族自治县,ba ma
+451228,2,都安瑶族自治县,du an
+451229,2,大化瑶族自治县,da hua
+451302,2,兴宾区,xing bin
+451321,2,忻城县,xin cheng
+451322,2,象州县,xiang zhou
+451323,2,武宣县,wu xuan
+451324,2,金秀瑶族自治县,jin xiu
+451381,2,合山市,he shan
+451402,2,江州区,jiang zhou
+451421,2,扶绥县,fu sui
+451422,2,宁明县,ning ming
+451423,2,龙州县,long zhou
+451424,2,大新县,da xin
+451425,2,天等县,tian deng
+451481,2,凭祥市,ping xiang
+460105,2,秀英区,xiu ying
+460106,2,龙华区,long hua
+460107,2,琼山区,qiong shan
+460108,2,美兰区,mei lan
+460202,2,海棠区,hai tang
+460203,2,吉阳区,ji yang
+460204,2,天涯区,tian ya
+460205,2,崖州区,ya zhou
+460302,2,西沙区,xi sha
+460303,2,南沙区,nan sha
+460400,2,儋州市,dan zhou
+469001000,2,五指山市,wu zhi shan
+469002000,2,琼海市,qiong hai
+469005000,2,文昌市,wen chang
+469006000,2,万宁市,wan ning
+469007000,2,东方市,dong fang
+469021000,2,定安县,ding an
+469022000,2,屯昌县,tun chang
+469023000,2,澄迈县,cheng mai
+469024000,2,临高县,lin gao
+469025000,2,白沙黎族自治县,bai sha
+469026000,2,昌江黎族自治县,chang jiang
+469027000,2,乐东黎族自治县,le dong
+469028000,2,陵水黎族自治县,ling shui
+469029000,2,保亭黎族苗族自治县,bao ting
+469030000,2,琼中黎族苗族自治县,qiong zhong
+500101,2,万州区,wan zhou
+500102,2,涪陵区,fu ling
+500103,2,渝中区,yu zhong
+500104,2,大渡口区,da du kou
+500106,2,沙坪坝区,sha ping ba
+500107,2,九龙坡区,jiu long po
+500108,2,南岸区,nan an
+500109,2,北碚区,bei bei
+500110,2,綦江区,qi jiang
+500111,2,大足区,da zu
+500113,2,巴南区,ba nan
+500114,2,黔江区,qian jiang
+500115,2,长寿区,chang shou
+500116,2,江津区,jiang jin
+500117,2,合川区,he chuan
+500118,2,永川区,yong chuan
+500119,2,南川区,nan chuan
+500120,2,璧山区,bi shan
+500151,2,铜梁区,tong liang
+500152,2,潼南区,tong nan
+500153,2,荣昌区,rong chang
+500154,2,开州区,kai zhou
+500155,2,梁平区,liang ping
+500156,2,武隆区,wu long
+500157,2,两江新区,liang jiang xin qu
+500229,2,城口县,cheng kou
+500230,2,丰都县,feng du
+500231,2,垫江县,dian jiang
+500233,2,忠县,zhong xian
+500235,2,云阳县,yun yang
+500236,2,奉节县,feng jie
+500237,2,巫山县,wu shan
+500238,2,巫溪县,wu xi
+500240,2,石柱土家族自治县,shi zhu
+500241,2,秀山土家族苗族自治县,xiu shan
+500242,2,酉阳土家族苗族自治县,you yang
+500243,2,彭水苗族土家族自治县,peng shui
+510104,2,锦江区,jin jiang
+510105,2,青羊区,qing yang
+510106,2,金牛区,jin niu
+510107,2,武侯区,wu hou
+510108,2,成华区,cheng hua
+510112,2,龙泉驿区,long quan yi
+510113,2,青白江区,qing bai jiang
+510114,2,新都区,xin du
+510115,2,温江区,wen jiang
+510116,2,双流区,shuang liu
+510117,2,郫都区,pi du
+510118,2,新津区,xin jin
+510121,2,金堂县,jin tang
+510129,2,大邑县,da yi
+510131,2,蒲江县,pu jiang
+510181,2,都江堰市,du jiang yan
+510182,2,彭州市,peng zhou
+510183,2,邛崃市,qiong lai
+510184,2,崇州市,chong zhou
+510185,2,简阳市,jian yang
+510302,2,自流井区,zi liu jing
+510303,2,贡井区,gong jing
+510304,2,大安区,da an
+510311,2,沿滩区,yan tan
+510321,2,荣县,rong xian
+510322,2,富顺县,fu shun
+510402,2,东区,dong qu
+510403,2,西区,xi qu
+510411,2,仁和区,ren he
+510421,2,米易县,mi yi
+510422,2,盐边县,yan bian
+510502,2,江阳区,jiang yang
+510503,2,纳溪区,na xi
+510504,2,龙马潭区,long ma tan
+510521,2,泸县,lu xian
+510522,2,合江县,he jiang
+510524,2,叙永县,xu yong
+510525,2,古蔺县,gu lin
+510603,2,旌阳区,jing yang
+510604,2,罗江区,luo jiang
+510623,2,中江县,zhong jiang
+510681,2,广汉市,guang han
+510682,2,什邡市,shi fang
+510683,2,绵竹市,mian zhu
+510703,2,涪城区,fu cheng
+510704,2,游仙区,you xian
+510705,2,安州区,an zhou
+510722,2,三台县,san tai
+510723,2,盐亭县,yan ting
+510725,2,梓潼县,zi tong
+510726,2,北川羌族自治县,bei chuan
+510727,2,平武县,ping wu
+510781,2,江油市,jiang you
+510802,2,利州区,li zhou
+510811,2,昭化区,zhao hua
+510812,2,朝天区,chao tian
+510821,2,旺苍县,wang cang
+510822,2,青川县,qing chuan
+510823,2,剑阁县,jian ge
+510824,2,苍溪县,cang xi
+510903,2,船山区,chuan shan
+510904,2,安居区,an ju
+510921,2,蓬溪县,peng xi
+510923,2,大英县,da ying
+510981,2,射洪市,she hong
+511002,2,市中区,shi zhong
+511011,2,东兴区,dong xing
+511024,2,威远县,wei yuan
+511025,2,资中县,zi zhong
+511083,2,隆昌市,long chang
+511102,2,市中区,shi zhong
+511111,2,沙湾区,sha wan
+511112,2,五通桥区,wu tong qiao
+511113,2,金口河区,jin kou he
+511123,2,犍为县,qian wei
+511124,2,井研县,jing yan
+511126,2,夹江县,jia jiang
+511129,2,沐川县,mu chuan
+511132,2,峨边彝族自治县,e bian
+511133,2,马边彝族自治县,ma bian
+511181,2,峨眉山市,e mei shan
+511302,2,顺庆区,shun qing
+511303,2,高坪区,gao ping
+511304,2,嘉陵区,jia ling
+511321,2,南部县,nan bu
+511322,2,营山县,ying shan
+511323,2,蓬安县,peng an
+511324,2,仪陇县,yi long
+511325,2,西充县,xi chong
+511381,2,阆中市,lang zhong
+511402,2,东坡区,dong po
+511403,2,彭山区,peng shan
+511421,2,仁寿县,ren shou
+511423,2,洪雅县,hong ya
+511424,2,丹棱县,dan ling
+511425,2,青神县,qing shen
+511502,2,翠屏区,cui ping
+511503,2,南溪区,nan xi
+511504,2,叙州区,xu zhou
+511523,2,江安县,jiang an
+511524,2,长宁县,chang ning
+511525,2,高县,gao xian
+511526,2,珙县,gong xian
+511527,2,筠连县,jun lian
+511528,2,兴文县,xing wen
+511529,2,屏山县,ping shan
+511602,2,广安区,guang an qu
+511603,2,前锋区,qian feng
+511621,2,岳池县,yue chi
+511622,2,武胜县,wu sheng
+511623,2,邻水县,lin shui
+511681,2,华蓥市,hua ying
+511702,2,通川区,tong chuan
+511703,2,达川区,da chuan
+511722,2,宣汉县,xuan han
+511723,2,开江县,kai jiang
+511724,2,大竹县,da zhu
+511725,2,渠县,qu xian
+511781,2,万源市,wan yuan
+511802,2,雨城区,yu cheng
+511803,2,名山区,ming shan
+511822,2,荥经县,ying jing
+511823,2,汉源县,han yuan
+511824,2,石棉县,shi mian
+511825,2,天全县,tian quan
+511826,2,芦山县,lu shan
+511827,2,宝兴县,bao xing
+511902,2,巴州区,ba zhou
+511903,2,恩阳区,en yang
+511921,2,通江县,tong jiang
+511922,2,南江县,nan jiang
+511923,2,平昌县,ping chang
+512002,2,雁江区,yan jiang
+512021,2,安岳县,an yue
+512022,2,乐至县,le zhi
+513201,2,马尔康市,ma er kang
+513221,2,汶川县,wen chuan
+513222,2,理县,li xian
+513223,2,茂县,mao xian
+513224,2,松潘县,song pan
+513225,2,九寨沟县,jiu zhai gou
+513226,2,金川县,jin chuan
+513227,2,小金县,xiao jin
+513228,2,黑水县,hei shui
+513230,2,壤塘县,rang tang
+513231,2,阿坝县,a ba xian
+513232,2,若尔盖县,ruo er gai
+513233,2,红原县,hong yuan
+513301,2,康定市,kang ding
+513322,2,泸定县,lu ding
+513323,2,丹巴县,dan ba
+513324,2,九龙县,jiu long
+513325,2,雅江县,ya jiang
+513326,2,道孚县,dao fu
+513327,2,炉霍县,lu huo
+513328,2,甘孜县,gan zi xian
+513329,2,新龙县,xin long
+513330,2,德格县,de ge
+513331,2,白玉县,bai yu
+513332,2,石渠县,shi qu
+513333,2,色达县,se da
+513334,2,理塘县,li tang
+513335,2,巴塘县,ba tang
+513336,2,乡城县,xiang cheng
+513337,2,稻城县,dao cheng
+513338,2,得荣县,de rong
+513401,2,西昌市,xi chang
+513402,2,会理市,hui li
+513422,2,木里藏族自治县,mu li
+513423,2,盐源县,yan yuan
+513424,2,德昌县,de chang
+513426,2,会东县,hui dong
+513427,2,宁南县,ning nan
+513428,2,普格县,pu ge
+513429,2,布拖县,bu tuo
+513430,2,金阳县,jin yang
+513431,2,昭觉县,zhao jue
+513432,2,喜德县,xi de
+513433,2,冕宁县,mian ning
+513434,2,越西县,yue xi
+513435,2,甘洛县,gan luo
+513436,2,美姑县,mei gu
+513437,2,雷波县,lei bo
+520102,2,南明区,nan ming
+520103,2,云岩区,yun yan
+520111,2,花溪区,hua xi
+520112,2,乌当区,wu dang
+520113,2,白云区,bai yun
+520115,2,观山湖区,guan shan hu
+520121,2,开阳县,kai yang
+520122,2,息烽县,xi feng
+520123,2,修文县,xiu wen
+520181,2,清镇市,qing zhen
+520201,2,钟山区,zhong shan
+520203,2,六枝特区,liu zhi te
+520204,2,水城区,shui cheng
+520281,2,盘州市,pan zhou
+520302,2,红花岗区,hong hua gang
+520303,2,汇川区,hui chuan
+520304,2,播州区,bo zhou
+520322,2,桐梓县,tong zi
+520323,2,绥阳县,sui yang
+520324,2,正安县,zheng an
+520325,2,道真仡佬族苗族自治县,dao zhen
+520326,2,务川仡佬族苗族自治县,wu chuan
+520327,2,凤冈县,feng gang
+520328,2,湄潭县,mei tan
+520329,2,余庆县,yu qing
+520330,2,习水县,xi shui
+520381,2,赤水市,chi shui
+520382,2,仁怀市,ren huai
+520402,2,西秀区,xi xiu
+520403,2,平坝区,ping ba
+520422,2,普定县,pu ding
+520423,2,镇宁布依族苗族自治县,zhen ning
+520424,2,关岭布依族苗族自治县,guan ling
+520425,2,紫云苗族布依族自治县,zi yun
+520502,2,七星关区,qi xing guan
+520521,2,大方县,da fang
+520523,2,金沙县,jin sha
+520524,2,织金县,zhi jin
+520525,2,纳雍县,na yong
+520526,2,威宁彝族回族苗族自治县,wei ning
+520527,2,赫章县,he zhang
+520581,2,黔西市,qian xi
+520602,2,碧江区,bi jiang
+520603,2,万山区,wan shan
+520621,2,江口县,jiang kou
+520622,2,玉屏侗族自治县,yu ping
+520623,2,石阡县,shi qian
+520624,2,思南县,si nan
+520625,2,印江土家族苗族自治县,yin jiang
+520626,2,德江县,de jiang
+520627,2,沿河土家族自治县,yan he
+520628,2,松桃苗族自治县,song tao
+522301,2,兴义市,xing yi
+522302,2,兴仁市,xing ren
+522323,2,普安县,pu an
+522324,2,晴隆县,qing long
+522325,2,贞丰县,zhen feng
+522326,2,望谟县,wang mo
+522327,2,册亨县,ce heng
+522328,2,安龙县,an long
+522601,2,凯里市,kai li
+522622,2,黄平县,huang ping
+522623,2,施秉县,shi bing
+522624,2,三穗县,san sui
+522625,2,镇远县,zhen yuan
+522626,2,岑巩县,cen gong
+522627,2,天柱县,tian zhu
+522628,2,锦屏县,jin ping
+522629,2,剑河县,jian he
+522630,2,台江县,tai jiang
+522631,2,黎平县,li ping
+522632,2,榕江县,rong jiang
+522633,2,从江县,cong jiang
+522634,2,雷山县,lei shan
+522635,2,麻江县,ma jiang
+522636,2,丹寨县,dan zhai
+522701,2,都匀市,du yun
+522702,2,福泉市,fu quan
+522722,2,荔波县,li bo
+522723,2,贵定县,gui ding
+522725,2,瓮安县,weng an
+522726,2,独山县,du shan
+522727,2,平塘县,ping tang
+522728,2,罗甸县,luo dian
+522729,2,长顺县,chang shun
+522730,2,龙里县,long li
+522731,2,惠水县,hui shui
+522732,2,三都水族自治县,san du
+530102,2,五华区,wu hua
+530103,2,盘龙区,pan long
+530111,2,官渡区,guan du
+530112,2,西山区,xi shan
+530113,2,东川区,dong chuan
+530114,2,呈贡区,cheng gong
+530115,2,晋宁区,jin ning
+530124,2,富民县,fu min
+530125,2,宜良县,yi liang
+530126,2,石林彝族自治县,shi lin
+530127,2,嵩明县,song ming
+530128,2,禄劝彝族苗族自治县,lu quan
+530129,2,寻甸回族彝族自治县,xun dian
+530181,2,安宁市,an ning
+530302,2,麒麟区,qi lin
+530303,2,沾益区,zhan yi
+530304,2,马龙区,ma long
+530322,2,陆良县,lu liang
+530323,2,师宗县,shi zong
+530324,2,罗平县,luo ping
+530325,2,富源县,fu yuan
+530326,2,会泽县,hui ze
+530381,2,宣威市,xuan wei
+530402,2,红塔区,hong ta
+530403,2,江川区,jiang chuan
+530423,2,通海县,tong hai
+530424,2,华宁县,hua ning
+530425,2,易门县,yi men
+530426,2,峨山彝族自治县,e shan
+530427,2,新平彝族傣族自治县,xin ping
+530428,2,元江哈尼族彝族傣族自治县,yuan jiang
+530481,2,澄江市,cheng jiang
+530502,2,隆阳区,long yang
+530521,2,施甸县,shi dian
+530523,2,龙陵县,long ling
+530524,2,昌宁县,chang ning
+530581,2,腾冲市,teng chong
+530602,2,昭阳区,zhao yang
+530621,2,鲁甸县,lu dian
+530622,2,巧家县,qiao jia
+530623,2,盐津县,yan jin
+530624,2,大关县,da guan
+530625,2,永善县,yong shan
+530626,2,绥江县,sui jiang
+530627,2,镇雄县,zhen xiong
+530628,2,彝良县,yi liang
+530629,2,威信县,wei xin
+530681,2,水富市,shui fu
+530702,2,古城区,gu cheng
+530721,2,玉龙纳西族自治县,yu long
+530722,2,永胜县,yong sheng
+530723,2,华坪县,hua ping
+530724,2,宁蒗彝族自治县,ning lang
+530802,2,思茅区,si mao
+530821,2,宁洱哈尼族彝族自治县,ning er
+530822,2,墨江哈尼族自治县,mo jiang
+530823,2,景东彝族自治县,jing dong
+530824,2,景谷傣族彝族自治县,jing gu
+530825,2,镇沅彝族哈尼族拉祜族自治县,zhen yuan
+530826,2,江城哈尼族彝族自治县,jiang cheng
+530827,2,孟连傣族拉祜族佤族自治县,meng lian
+530828,2,澜沧拉祜族自治县,lan cang
+530829,2,西盟佤族自治县,xi meng
+530902,2,临翔区,lin xiang
+530921,2,凤庆县,feng qing
+530922,2,云县,yun xian
+530923,2,永德县,yong de
+530924,2,镇康县,zhen kang
+530925,2,双江拉祜族佤族布朗族傣族自治县,shuang jiang
+530926,2,耿马傣族佤族自治县,geng ma
+530927,2,沧源佤族自治县,cang yuan
+532301,2,楚雄市,chu xiong shi
+532302,2,禄丰市,lu feng
+532322,2,双柏县,shuang bai
+532323,2,牟定县,mou ding
+532324,2,南华县,nan hua
+532325,2,姚安县,yao an
+532326,2,大姚县,da yao
+532327,2,永仁县,yong ren
+532328,2,元谋县,yuan mou
+532329,2,武定县,wu ding
+532501,2,个旧市,ge jiu
+532502,2,开远市,kai yuan
+532503,2,蒙自市,meng zi
+532504,2,弥勒市,mi le
+532523,2,屏边苗族自治县,ping bian
+532524,2,建水县,jian shui
+532525,2,石屏县,shi ping
+532527,2,泸西县,lu xi
+532528,2,元阳县,yuan yang
+532529,2,红河县,hong he xian
+532530,2,金平苗族瑶族傣族自治县,jin ping
+532531,2,绿春县,lv chun
+532532,2,河口瑶族自治县,he kou
+532601,2,文山市,wen shan shi
+532622,2,砚山县,yan shan
+532623,2,西畴县,xi chou
+532624,2,麻栗坡县,ma li po
+532625,2,马关县,ma guan
+532626,2,丘北县,qiu bei
+532627,2,广南县,guang nan
+532628,2,富宁县,fu ning
+532801,2,景洪市,jing hong
+532822,2,勐海县,meng hai
+532823,2,勐腊县,meng la
+532901,2,大理市,da li shi
+532922,2,漾濞彝族自治县,yang bi
+532923,2,祥云县,xiang yun
+532924,2,宾川县,bin chuan
+532925,2,弥渡县,mi du
+532926,2,南涧彝族自治县,nan jian
+532927,2,巍山彝族回族自治县,wei shan
+532928,2,永平县,yong ping
+532929,2,云龙县,yun long
+532930,2,洱源县,er yuan
+532931,2,剑川县,jian chuan
+532932,2,鹤庆县,he qing
+533102,2,瑞丽市,rui li
+533103,2,芒市,mang shi
+533122,2,梁河县,liang he
+533123,2,盈江县,ying jiang
+533124,2,陇川县,long chuan
+533301,2,泸水市,lu shui
+533323,2,福贡县,fu gong
+533324,2,贡山独龙族怒族自治县,gong shan
+533325,2,兰坪白族普米族自治县,lan ping
+533401,2,香格里拉市,xiang ge li la
+533422,2,德钦县,de qin
+533423,2,维西傈僳族自治县,wei xi
+540102,2,城关区,cheng guan
+540103,2,堆龙德庆区,dui long de qing qu
+540104,2,达孜区,da zi
+540121,2,林周县,lin zhou
+540122,2,当雄县,dang xiong
+540123,2,尼木县,ni mu
+540124,2,曲水县,qu shui
+540127,2,墨竹工卡县,mo zhu gong ka
+540202,2,桑珠孜区,sang zhu zi
+540221,2,南木林县,nan mu lin
+540222,2,江孜县,jiang zi
+540223,2,定日县,ding ri
+540224,2,萨迦县,sa jia
+540225,2,拉孜县,la zi
+540226,2,昂仁县,ang ren
+540227,2,谢通门县,xie tong men
+540228,2,白朗县,bai lang
+540229,2,仁布县,ren bu
+540230,2,康马县,kang ma
+540231,2,定结县,ding jie
+540232,2,仲巴县,zhong ba
+540233,2,亚东县,ya dong
+540234,2,吉隆县,ji long
+540235,2,聂拉木县,nie la mu
+540236,2,萨嘎县,sa ga
+540237,2,岗巴县,gang ba
+540302,2,卡若区,ka ruo
+540321,2,江达县,jiang da
+540322,2,贡觉县,gong jue
+540323,2,类乌齐县,lei wu qi
+540324,2,丁青县,ding qing
+540325,2,察雅县,cha ya
+540326,2,八宿县,ba su
+540327,2,左贡县,zuo gong
+540328,2,芒康县,mang kang
+540329,2,洛隆县,luo long
+540330,2,边坝县,bian ba
+540402,2,巴宜区,ba yi
+540421,2,工布江达县,gong bu jiang da
+540423,2,墨脱县,mo tuo
+540424,2,波密县,bo mi
+540425,2,察隅县,cha yu
+540426,2,朗县,lang xian
+540481,2,米林市,mi lin
+540502,2,乃东区,nai dong
+540521,2,扎囊县,zha nang
+540522,2,贡嘎县,gong ga
+540523,2,桑日县,sang ri
+540524,2,琼结县,qiong jie
+540525,2,曲松县,qu song
+540526,2,措美县,cuo mei
+540527,2,洛扎县,luo zha
+540528,2,加查县,jia cha
+540529,2,隆子县,long zi
+540531,2,浪卡子县,lang ka zi
+540581,2,错那市,cuo na
+540602,2,色尼区,se ni
+540621,2,嘉黎县,jia li
+540622,2,比如县,bi ru
+540623,2,聂荣县,nie rong
+540624,2,安多县,an duo
+540625,2,申扎县,shen zha
+540626,2,索县,suo xian
+540627,2,班戈县,ban ge
+540628,2,巴青县,ba qing
+540629,2,尼玛县,ni ma
+540630,2,双湖县,shuang hu
+542521,2,普兰县,pu lan
+542522,2,札达县,zha da
+542523,2,噶尔县,ga er
+542524,2,日土县,ri tu
+542525,2,革吉县,ge ji
+542526,2,改则县,gai ze
+542527,2,措勤县,cuo qin
+610102,2,新城区,xin cheng
+610103,2,碑林区,bei lin
+610104,2,莲湖区,lian hu
+610111,2,灞桥区,ba qiao
+610112,2,未央区,wei yang
+610113,2,雁塔区,yan ta
+610114,2,阎良区,yan liang
+610115,2,临潼区,lin tong
+610116,2,长安区,chang an
+610117,2,高陵区,gao ling
+610118,2,鄠邑区,hu yi
+610122,2,蓝田县,lan tian
+610124,2,周至县,zhou zhi
+610202,2,王益区,wang yi
+610203,2,印台区,yin tai
+610204,2,耀州区,yao zhou
+610222,2,宜君县,yi jun
+610302,2,渭滨区,wei bin
+610303,2,金台区,jin tai
+610304,2,陈仓区,chen cang
+610305,2,凤翔区,feng xiang
+610323,2,岐山县,qi shan
+610324,2,扶风县,fu feng
+610326,2,眉县,mei xian
+610327,2,陇县,long xian
+610328,2,千阳县,qian yang
+610329,2,麟游县,lin you
+610330,2,凤县,feng xian
+610331,2,太白县,tai bai
+610402,2,秦都区,qin du
+610403,2,杨陵区,yang ling
+610404,2,渭城区,wei cheng
+610422,2,三原县,san yuan
+610423,2,泾阳县,jing yang
+610424,2,乾县,qian xian
+610425,2,礼泉县,li quan
+610426,2,永寿县,yong shou
+610428,2,长武县,chang wu
+610429,2,旬邑县,xun yi
+610430,2,淳化县,chun hua
+610431,2,武功县,wu gong
+610481,2,兴平市,xing ping
+610482,2,彬州市,bin zhou
+610502,2,临渭区,lin wei
+610503,2,华州区,hua zhou
+610522,2,潼关县,tong guan
+610523,2,大荔县,da li
+610524,2,合阳县,he yang
+610525,2,澄城县,cheng cheng
+610526,2,蒲城县,pu cheng
+610527,2,白水县,bai shui
+610528,2,富平县,fu ping
+610581,2,韩城市,han cheng
+610582,2,华阴市,hua yin
+610602,2,宝塔区,bao ta
+610603,2,安塞区,an sai
+610621,2,延长县,yan chang
+610622,2,延川县,yan chuan
+610625,2,志丹县,zhi dan
+610626,2,吴起县,wu qi
+610627,2,甘泉县,gan quan
+610628,2,富县,fu xian
+610629,2,洛川县,luo chuan
+610630,2,宜川县,yi chuan
+610631,2,黄龙县,huang long
+610632,2,黄陵县,huang ling
+610681,2,子长市,zi chang
+610702,2,汉台区,han tai
+610703,2,南郑区,nan zheng
+610722,2,城固县,cheng gu
+610723,2,洋县,yang xian
+610724,2,西乡县,xi xiang
+610725,2,勉县,mian xian
+610726,2,宁强县,ning qiang
+610727,2,略阳县,lue yang
+610728,2,镇巴县,zhen ba
+610729,2,留坝县,liu ba
+610730,2,佛坪县,fo ping
+610802,2,榆阳区,yu yang
+610803,2,横山区,heng shan
+610822,2,府谷县,fu gu
+610824,2,靖边县,jing bian
+610825,2,定边县,ding bian
+610826,2,绥德县,sui de
+610827,2,米脂县,mi zhi
+610828,2,佳县,jia xian
+610829,2,吴堡县,wu bu
+610830,2,清涧县,qing jian
+610831,2,子洲县,zi zhou
+610881,2,神木市,shen mu
+610902,2,汉滨区,han bin
+610921,2,汉阴县,han yin
+610922,2,石泉县,shi quan
+610923,2,宁陕县,ning shan
+610924,2,紫阳县,zi yang
+610925,2,岚皋县,lan gao
+610926,2,平利县,ping li
+610927,2,镇坪县,zhen ping
+610929,2,白河县,bai he
+610981,2,旬阳市,xun yang
+611002,2,商州区,shang zhou
+611021,2,洛南县,luo nan
+611022,2,丹凤县,dan feng
+611023,2,商南县,shang nan
+611024,2,山阳县,shan yang
+611025,2,镇安县,zhen an
+611026,2,柞水县,zha shui
+620102,2,城关区,cheng guan
+620103,2,七里河区,qi li he
+620104,2,西固区,xi gu
+620105,2,安宁区,an ning
+620111,2,红古区,hong gu
+620121,2,永登县,yong deng
+620122,2,皋兰县,gao lan
+620123,2,榆中县,yu zhong
+620200,2,嘉峪关市,jia yu guan
+620302,2,金川区,jin chuan
+620321,2,永昌县,yong chang
+620402,2,白银区,bai yin qu
+620403,2,平川区,ping chuan
+620421,2,靖远县,jing yuan
+620422,2,会宁县,hui ning
+620423,2,景泰县,jing tai
+620502,2,秦州区,qin zhou
+620503,2,麦积区,mai ji
+620521,2,清水县,qing shui
+620522,2,秦安县,qin an
+620523,2,甘谷县,gan gu
+620524,2,武山县,wu shan
+620525,2,张家川回族自治县,zhang jia chuan
+620602,2,凉州区,liang zhou
+620621,2,民勤县,min qin
+620622,2,古浪县,gu lang
+620623,2,天祝藏族自治县,tian zhu
+620702,2,甘州区,gan zhou
+620721,2,肃南裕固族自治县,su nan
+620722,2,民乐县,min le
+620723,2,临泽县,lin ze
+620724,2,高台县,gao tai
+620725,2,山丹县,shan dan
+620802,2,崆峒区,kong tong
+620821,2,泾川县,jing chuan
+620822,2,灵台县,ling tai
+620823,2,崇信县,chong xin
+620825,2,庄浪县,zhuang lang
+620826,2,静宁县,jing ning
+620881,2,华亭市,hua ting
+620902,2,肃州区,su zhou
+620921,2,金塔县,jin ta
+620922,2,瓜州县,gua zhou
+620923,2,肃北蒙古族自治县,su bei
+620924,2,阿克塞哈萨克族自治县,a ke sai
+620981,2,玉门市,yu men
+620982,2,敦煌市,dun huang
+621002,2,西峰区,xi feng
+621021,2,庆城县,qing cheng
+621022,2,环县,huan xian
+621023,2,华池县,hua chi
+621024,2,合水县,he shui
+621025,2,正宁县,zheng ning
+621026,2,宁县,ning xian
+621027,2,镇原县,zhen yuan
+621102,2,安定区,an ding
+621121,2,通渭县,tong wei
+621122,2,陇西县,long xi
+621123,2,渭源县,wei yuan
+621124,2,临洮县,lin tao
+621125,2,漳县,zhang xian
+621126,2,岷县,min xian
+621202,2,武都区,wu du
+621221,2,成县,cheng xian
+621222,2,文县,wen xian
+621223,2,宕昌县,tan chang
+621224,2,康县,kang xian
+621225,2,西和县,xi he
+621226,2,礼县,li xian
+621227,2,徽县,hui xian
+621228,2,两当县,liang dang
+622901,2,临夏市,lin xia shi
+622921,2,临夏县,lin xia xian
+622922,2,康乐县,kang le
+622923,2,永靖县,yong jing
+622924,2,广河县,guang he
+622925,2,和政县,he zheng
+622926,2,东乡族自治县,dong xiang zu zi zhi xian
+622927,2,积石山保安族东乡族撒拉族自治县,ji shi shan
+623001,2,合作市,he zuo
+623021,2,临潭县,lin tan
+623022,2,卓尼县,zhuo ni
+623023,2,舟曲县,zhou qu
+623024,2,迭部县,die bu
+623025,2,玛曲县,ma qu
+623026,2,碌曲县,lu qu
+623027,2,夏河县,xia he
+630102,2,城东区,cheng dong
+630103,2,城中区,cheng zhong
+630104,2,城西区,cheng xi
+630105,2,城北区,cheng bei
+630106,2,湟中区,huang zhong
+630121,2,大通回族土族自治县,da tong
+630123,2,湟源县,huang yuan
+630202,2,乐都区,le du
+630203,2,平安区,ping an
+630222,2,民和回族土族自治县,min he
+630223,2,互助土族自治县,hu zhu
+630224,2,化隆回族自治县,hua long
+630225,2,循化撒拉族自治县,xun hua
+632221,2,门源回族自治县,men yuan
+632222,2,祁连县,qi lian
+632223,2,海晏县,hai yan
+632224,2,刚察县,gang cha
+632301,2,同仁市,tong ren
+632322,2,尖扎县,jian zha
+632323,2,泽库县,ze ku
+632324,2,河南蒙古族自治县,he nan
+632521,2,共和县,gong he
+632522,2,同德县,tong de
+632523,2,贵德县,gui de
+632524,2,兴海县,xing hai
+632525,2,贵南县,gui nan
+632621,2,玛沁县,ma qin
+632622,2,班玛县,ban ma
+632623,2,甘德县,gan de
+632624,2,达日县,da ri
+632625,2,久治县,jiu zhi
+632626,2,玛多县,ma duo
+632701,2,玉树市,yu shu shi
+632722,2,杂多县,za duo
+632723,2,称多县,cheng duo
+632724,2,治多县,zhi duo
+632725,2,囊谦县,nang qian
+632726,2,曲麻莱县,qu ma lai
+632801,2,格尔木市,ge er mu
+632802,2,德令哈市,de ling ha
+632803,2,茫崖市,mang ya
+632821,2,乌兰县,wu lan
+632822,2,都兰县,du lan
+632823,2,天峻县,tian jun
+632825,2,大柴旦行政委员会,da chai dan xing zheng wei yuan hui
+640104,2,兴庆区,xing qing
+640105,2,西夏区,xi xia
+640106,2,金凤区,jin feng
+640121,2,永宁县,yong ning
+640122,2,贺兰县,he lan
+640181,2,灵武市,ling wu
+640202,2,大武口区,da wu kou
+640205,2,惠农区,hui nong
+640221,2,平罗县,ping luo
+640302,2,利通区,li tong
+640303,2,红寺堡区,hong si bu
+640323,2,盐池县,yan chi
+640324,2,同心县,tong xin
+640381,2,青铜峡市,qing tong xia
+640402,2,原州区,yuan zhou
+640422,2,西吉县,xi ji
+640423,2,隆德县,long de
+640424,2,泾源县,jing yuan
+640425,2,彭阳县,peng yang
+640502,2,沙坡头区,sha po tou
+640521,2,中宁县,zhong ning
+640522,2,海原县,hai yuan
+650102,2,天山区,tian shan
+650103,2,沙依巴克区,sha yi ba ke qu
+650104,2,新市区,xin shi
+650105,2,水磨沟区,shui mo gou
+650106,2,头屯河区,tou tun he
+650107,2,达坂城区,da ban cheng
+650109,2,米东区,mi dong
+650121,2,乌鲁木齐县,wu lu mu qi xian
+650202,2,独山子区,du shan zi
+650203,2,克拉玛依区,ke la ma yi qu
+650204,2,白碱滩区,bai jian tan
+650205,2,乌尔禾区,wu er he
+650402,2,高昌区,gao chang
+650421,2,鄯善县,shan shan
+650422,2,托克逊县,tuo ke xun
+650502,2,伊州区,yi zhou
+650521,2,巴里坤哈萨克自治县,ba li kun
+650522,2,伊吾县,yi wu
+652301,2,昌吉市,chang ji shi
+652302,2,阜康市,fu kang
+652323,2,呼图壁县,hu tu bi
+652324,2,玛纳斯县,ma na si
+652325,2,奇台县,qi tai
+652327,2,吉木萨尔县,ji mu sa er
+652328,2,木垒哈萨克自治县,mu lei
+652701,2,博乐市,bo le
+652702,2,阿拉山口市,a la shan kou
+652722,2,精河县,jing he
+652723,2,温泉县,wen quan
+652801,2,库尔勒市,ku er le
+652822,2,轮台县,lun tai
+652823,2,尉犁县,yu li
+652824,2,若羌县,ruo qiang
+652825,2,且末县,qie mo
+652826,2,焉耆回族自治县,yan qi
+652827,2,和静县,he jing
+652828,2,和硕县,he shuo
+652829,2,博湖县,bo hu
+652901,2,阿克苏市,a ke su shi
+652902,2,库车市,ku che
+652922,2,温宿县,wen su
+652924,2,沙雅县,sha ya
+652925,2,新和县,xin he
+652926,2,拜城县,bai cheng
+652927,2,乌什县,wu shi
+652928,2,阿瓦提县,a wa ti
+652929,2,柯坪县,ke ping
+653001,2,阿图什市,a tu shi
+653022,2,阿克陶县,a ke tao
+653023,2,阿合奇县,a he qi
+653024,2,乌恰县,wu qia
+653101,2,喀什市,ka shi shi
+653121,2,疏附县,shu fu
+653122,2,疏勒县,shu le
+653123,2,英吉沙县,ying ji sha
+653124,2,泽普县,ze pu
+653125,2,莎车县,sha che
+653126,2,叶城县,ye cheng
+653127,2,麦盖提县,mai gai ti
+653128,2,岳普湖县,yue pu hu
+653129,2,伽师县,jia shi
+653130,2,巴楚县,ba chu
+653131,2,塔什库尔干塔吉克自治县,ta shi ku er gan
+653201,2,和田市,he tian shi
+653221,2,和田县,he tian xian
+653222,2,墨玉县,mo yu
+653223,2,皮山县,pi shan
+653224,2,洛浦县,luo pu
+653225,2,策勒县,ce le
+653226,2,于田县,yu tian
+653227,2,民丰县,min feng
+654002,2,伊宁市,yi ning shi
+654003,2,奎屯市,kui tun
+654004,2,霍尔果斯市,huo er guo si
+654021,2,伊宁县,yi ning xian
+654022,2,察布查尔锡伯自治县,cha bu cha er
+654023,2,霍城县,huo cheng
+654024,2,巩留县,gong liu
+654025,2,新源县,xin yuan
+654026,2,昭苏县,zhao su
+654027,2,特克斯县,te ke si
+654028,2,尼勒克县,ni le ke
+654201,2,塔城市,ta cheng shi
+654202,2,乌苏市,wu su
+654203,2,沙湾市,sha wan
+654221,2,额敏县,e min
+654224,2,托里县,tuo li
+654225,2,裕民县,yu min
+654226,2,和布克赛尔蒙古自治县,he bu ke sai er
+654301,2,阿勒泰市,a le tai shi
+654321,2,布尔津县,bu er jin
+654322,2,富蕴县,fu yun
+654323,2,福海县,fu hai
+654324,2,哈巴河县,ha ba he
+654325,2,青河县,qing he
+654326,2,吉木乃县,ji mu nai
+659001000,2,石河子市,shi he zi
+659002000,2,阿拉尔市,a la er
+659003000,2,图木舒克市,tu mu shu ke
+659004000,2,五家渠市,wu jia qu
+659005000,2,北屯市,bei tun
+659006000,2,铁门关市,tie men guan
+659007000,2,双河市,shuang he
+659008000,2,可克达拉市,ke ke da la
+659009000,2,昆玉市,kun yu
+659010000,2,胡杨河市,hu yang he
+659011000,2,新星市,xin xing
+659012000,2,白杨市,bai yang

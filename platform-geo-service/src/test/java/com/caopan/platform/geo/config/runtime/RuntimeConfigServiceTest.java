@@ -60,7 +60,7 @@ class RuntimeConfigServiceTest {
         GeoAccessLogProperties accessLog = new GeoAccessLogProperties(true, true, true, 2048);
         GeoAdminProperties admin = new GeoAdminProperties(true, "", "/admin", "admin", "admin", 7);
         GeoCacheProperties cache = new GeoCacheProperties(
-                true, true, 10_000L, 10L, 24L, 24L, 24L, 24L, 12L, 300L, 30L, 20_000, 4);
+                true, true, 10_000L, 10L, 24L, 24L, 24L, 24L, 12L, 300L, 30L, 20_000, 3, 4);
         when(tieredCacheProvider.getIfAvailable()).thenReturn(null);
         service = new RuntimeConfigService(
                 registry, crypto, configMapper, auditMapper, broadcaster, env,

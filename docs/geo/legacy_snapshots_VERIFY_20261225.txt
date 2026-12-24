@@ -1,0 +1,4 @@
+VERIFY_OK at 2026-12-25 00:52:23
+tables=200
+rows=46876391
+manifest_sha256=5e849d1b813bb7a22cf828a11d7a2ced8c7e8179ebee1e3693064d89ef53ec0e

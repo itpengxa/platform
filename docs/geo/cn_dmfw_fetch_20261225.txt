@@ -1,0 +1,48 @@
+# DMFW 官方区划抓取/离线重建日志（2026-12-25）
+# 说明：首次联网抓取 452 个 xzqh 响应（缓存 /tmp/cn_admin/dmfw_raw，未提交）；以下为缓存完备后的 --offline/缓存重建输出。
+# 脚本：scripts/geo/40_fetch_cn_dmfw.py；快照 sha256 见 manifest。
+
+[root] provinces=31 cities=333 direct_units=117
+[city] 50/333 elapsed=0.0s
+[city] 100/333 elapsed=0.1s
+[city] 150/333 elapsed=0.1s
+[city] 200/333 elapsed=0.2s
+[city] 250/333 elapsed=0.2s
+[city] 300/333 elapsed=0.2s
+[city] 333/333 elapsed=0.3s
+[units] need township fetch: 125
+[unit] 40/125 elapsed=0.3s
+[unit] 80/125 elapsed=0.3s
+[unit] 120/125 elapsed=0.3s
+[unit] 125/125 elapsed=0.3s
+[check] l3_without_township=8 ['330383000000龙港市', '350527000000金门县', '460202000000海棠区', '460203000000吉阳区', '460204000000天涯区', '460205000000崖州区', '460302000000西沙区', '460303000000南沙区']
+[check] l2_without_children=0 []
+{
+  "rows": 41908,
+  "sha256": "053debfdcf6e33f87913cd7a1ed87a98ad3abe1f191bcfc31fbcc0e6456fb986",
+  "level_counts": {
+    "L1": 31,
+    "L2": 333,
+    "L3": 2845,
+    "L4": 38699
+  },
+  "l3_without_township": [
+    "330383000000龙港市",
+    "350527000000金门县",
+    "460202000000海棠区",
+    "460203000000吉阳区",
+    "460204000000天涯区",
+    "460205000000崖州区",
+    "460302000000西沙区",
+    "460303000000南沙区"
+  ],
+  "l2_without_children": [],
+  "expected_new_units": {
+    "653228000000": "和康县",
+    "653229000000": "和安县",
+    "500157000000": "两江新区"
+  },
+  "elapsed_s": 0.4
+}
+[written] scripts/geo/data/cn_admin/cn_dmfw_20261225.csv
+[manifest] scripts/geo/data/cn_admin/cn_dmfw_20261225.manifest.json

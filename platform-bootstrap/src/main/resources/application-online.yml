@@ -34,12 +34,27 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
 
+# 生产默认关闭 OpenAPI/Swagger（需要时显式 PLATFORM_OPENAPI_ENABLED=true，并置于内网/鉴权后）
+springdoc:
+  api-docs:
+    enabled: ${PLATFORM_OPENAPI_ENABLED:false}
+  swagger-ui:
+    enabled: ${PLATFORM_OPENAPI_ENABLED:false}
+
+# 生产仅暴露健康与指标（不暴露 info/metrics 明细；仍建议仅监控网段可达）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
 platform:
   geo:
     cache:
       redis-enabled: true
       jitter-seconds: 600
       tree-max-rows: 200000
+      tree-default-depth: 3
       tree-country-max-depth: 4
     rate-limit:
       enabled: true

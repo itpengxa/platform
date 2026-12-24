@@ -19,4 +19,12 @@
         VALUES (#{level}, #{floorNextId})
         ON DUPLICATE KEY UPDATE next_id = GREATEST(next_id, VALUES(next_id))
     </insert>
+
+    <!-- 全局安全下界：两表最大 ID + 1（历史存在 20M/30M/40M/500M/600M 多套号段，不能按 level 取 MAX） -->
+    <select id="nextGlobalFloor" resultType="long">
+        SELECT CAST(GREATEST(
+            COALESCE((SELECT MAX(id) FROM geo_region), 0),
+            COALESCE((SELECT MAX(id) FROM geo_region_l5), 0)
+        ) AS SIGNED) + 1
+    </select>
 </mapper>

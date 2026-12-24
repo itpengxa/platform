@@ -1,6 +1,8 @@
 package com.caopan.platform.geo.report;
 
+import com.caopan.platform.api.service.GeoGeocodeService;
 import com.caopan.platform.api.service.GeoService;
+import com.caopan.platform.api.vo.PostalCodeVO;
 import com.caopan.platform.api.vo.RegionVO;
 import com.caopan.platform.api.vo.ReverseGeocodeVO;
 import com.caopan.platform.common.exception.BizException;
@@ -10,6 +12,7 @@ import com.caopan.platform.geo.cache.GeoCacheKeys;
 import com.caopan.platform.geo.cache.TieredCache;
 import com.caopan.platform.geo.entity.GeoRegion;
 import com.caopan.platform.geo.mapper.GeoRegionMapper;
+import com.caopan.platform.geo.metrics.GeoMetrics;
 import com.caopan.platform.geo.service.support.GeoDataCache;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.PostConstruct;
@@ -32,7 +35,7 @@ import java.util.stream.Collectors;
  * <p>对外返回 Nominatim 风格精简结构。</p>
  */
 @Service
-public class ReverseGeocodeService {
+public class ReverseGeocodeService implements GeoGeocodeService {
 
     private static final Logger log = LoggerFactory.getLogger(ReverseGeocodeService.class);
     private static final String NOTE_LOCAL =
@@ -41,12 +44,15 @@ public class ReverseGeocodeService {
             "本库坐标未命中，已回退地图供应商（OpenStreetMap 等）名匹配；供应商数据可能不准确。";
 
     private static final NearestStage STREET_STAGE = new NearestStage("STREET", 4, 5, 1.0);
+    /** 中国大陆区县/市辖区为 L4（直辖市无 L3、省直辖县无 L3）；按 15km 区县中心兜底，避免只到省级。 */
+    private static final NearestStage CN_DISTRICT_STAGE = new NearestStage("CN_DISTRICT", 4, 4, 15.0);
     private static final double COARSE_QUERY_RADIUS_KM = 50.0;
     private static final double MAX_DISTRICT_KM = 5.0;
     private static final double MAX_STATE_KM = 50.0;
     private static final double MAX_COUNTRY_KM = 500.0;
 
     private static final int BBOX_CANDIDATE_LIMIT = 32;
+    private static final int REVERSE_POSTAL_LIMIT = 20;
     private static final TypeReference<ReverseGeocodeVO> VO_TYPE = new TypeReference<>() {};
 
     private final GeocodeClient geocodeClient;
@@ -55,6 +61,13 @@ public class ReverseGeocodeService {
     private final GeoService geoService;
     private final TieredCache tieredCache;
     private final AtomicBoolean spatialReady = new AtomicBoolean(false);
+    private volatile GeoMetrics metrics = GeoMetrics.noop();
+
+    /** 可观测性指标（Spring 注入；单测默认 no-op）。 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMetrics(GeoMetrics metrics) {
+        this.metrics = metrics == null ? GeoMetrics.noop() : metrics;
+    }
 
     public ReverseGeocodeService(
             GeocodeClient geocodeClient,
@@ -86,6 +99,7 @@ public class ReverseGeocodeService {
         return reverse(lat, lon, lang, null);
     }
 
+    @Override
     public ReverseGeocodeVO reverse(Double lat, Double lon, String lang, String countryCode) {
         validateLatLon(lat, lon);
         String code = normalizeCountryCode(countryCode);
@@ -100,16 +114,19 @@ public class ReverseGeocodeService {
     private ReverseGeocodeVO loadReverse(double lat, double lon, String lang, String countryCode) {
         MatchWork dbMatch = matchFromDb(lat, lon, lang, countryCode);
         if (dbMatch.regionId != null) {
+            metrics.reverseSource("local");
             return toSimpleVo(lat, lon, "local", NOTE_LOCAL, dbMatch, null);
         }
 
         Optional<GeocodeClient.ReverseResult> rawOpt = geocodeClient.reverse(lat, lon, null);
         if (rawOpt.isEmpty()) {
+            metrics.reverseSource("none");
             ReverseGeocodeVO empty = emptyResult(lat, lon);
             empty.setLicence(NOTE_OSM);
             empty.setClazz(geocodeClient.currentProvider());
             return empty;
         }
+        metrics.reverseSource("nominatim");
         GeocodeClient.ReverseResult raw = rawOpt.get();
         MatchWork osmMatch = matchStreetUpwardByName(raw, lang, countryCode);
         return toSimpleVo(lat, lon, geocodeClient.currentProvider(), NOTE_OSM, osmMatch, raw);
@@ -152,6 +169,8 @@ public class ReverseGeocodeService {
                     ? new LinkedHashMap<>() : new LinkedHashMap<>(raw.addressParts()));
         }
 
+        enrichPostcodes(vo, match, raw);
+
         if (raw != null && raw.boundingBox() != null && !raw.boundingBox().isEmpty()) {
             vo.setBoundingbox(new ArrayList<>(raw.boundingBox()));
         } else {
@@ -173,6 +192,16 @@ public class ReverseGeocodeService {
         if (street != null) {
             applyHit(match, street.region(), lang, street.distanceKm());
             return match;
+        }
+        if ("CN".equals(countryCode)) {
+            NearestHit cnDistrict = queryNearest(lat, lon, countryCode,
+                    CN_DISTRICT_STAGE.minLevel, CN_DISTRICT_STAGE.maxLevel, CN_DISTRICT_STAGE.maxDistanceKm);
+            match.trials.add(toTrial(CN_DISTRICT_STAGE.name, CN_DISTRICT_STAGE.minLevel,
+                    CN_DISTRICT_STAGE.maxLevel, CN_DISTRICT_STAGE.maxDistanceKm, cnDistrict, lang));
+            if (cnDistrict != null) {
+                applyHit(match, cnDistrict.region(), lang, cnDistrict.distanceKm());
+                return match;
+            }
         }
 
         List<GeoRegion> coarseList = loadCandidates(lat, lon, countryCode, 1, 3, COARSE_QUERY_RADIUS_KM);
@@ -370,6 +399,7 @@ public class ReverseGeocodeService {
     private void applyHit(MatchWork match, GeoRegion region, String lang, Double distanceKm) {
         match.matchedLevel = region.getLevel();
         match.regionId = region.getId();
+        match.countryCode = region.getCountryCode();
         match.distanceKm = distanceKm == null ? null : roundKm(distanceKm);
         List<RegionVO> path = geoService.getPath(region.getId(), lang);
         match.path = path;
@@ -491,6 +521,65 @@ public class ReverseGeocodeService {
         };
     }
 
+    /**
+     * 补齐邮编（GEO-004 高保）：本库命中区划（L2~L5）时调用邮政编码反查，
+     * 将主邮编写入 {@code postcode}/{@code address.postcode}，候选列表写入 {@code postcodes}；
+     * 若同时存在地图供应商返回的 postcode，则优先作为主邮编，本库结果作为候选补充。
+     */
+    void enrichPostcodes(ReverseGeocodeVO vo, MatchWork match, GeocodeClient.ReverseResult raw) {
+        List<String> codes = new ArrayList<>();
+        String primary = null;
+        if (raw != null && raw.addressParts() != null) {
+            String pc = raw.addressParts().get("postcode");
+            if (StringUtils.hasText(pc)) {
+                primary = pc.trim();
+                codes.add(primary);
+            }
+        }
+        if (match != null && match.regionId != null && match.countryCode != null
+                && match.matchedLevel != null && match.matchedLevel >= 2) {
+            try {
+                List<PostalCodeVO> rows = geoService.lookupPostalCodes(
+                        match.countryCode, null, match.regionId, REVERSE_POSTAL_LIMIT);
+                if (rows != null) {
+                    for (PostalCodeVO p : rows) {
+                        if (p == null || !StringUtils.hasText(p.getPostalCode())) {
+                            continue;
+                        }
+                        String code = p.getPostalCode().trim();
+                        if (!codes.contains(code) && codes.size() < REVERSE_POSTAL_LIMIT) {
+                            codes.add(code);
+                        }
+                        if (primary == null) {
+                            primary = code;
+                        }
+                    }
+                }
+            } catch (RuntimeException e) {
+                log.debug("reverse postcode lookup failed, regionId={}, err={}", match.regionId, e.toString());
+            }
+        }
+        if (primary == null && vo.getAddress() != null) {
+            String pc = vo.getAddress().get("postcode");
+            if (StringUtils.hasText(pc)) {
+                primary = pc.trim();
+            }
+        }
+        if (primary != null) {
+            vo.setPostcode(primary);
+            if (vo.getAddress() != null) {
+                vo.getAddress().put("postcode", primary);
+            }
+            if (!codes.contains(primary)) {
+                codes.add(0, primary);
+                if (codes.size() > REVERSE_POSTAL_LIMIT) {
+                    codes = new ArrayList<>(codes.subList(0, REVERSE_POSTAL_LIMIT));
+                }
+            }
+        }
+        vo.setPostcodes(codes);
+    }
+
     private static ReverseGeocodeVO emptyResult(double lat, double lon) {
         ReverseGeocodeVO vo = new ReverseGeocodeVO();
         vo.setLat(formatCoord(lat));
@@ -500,6 +589,7 @@ public class ReverseGeocodeService {
         vo.setOsm(null);
         vo.setAddress(new LinkedHashMap<>());
         vo.setBoundingbox(List.of());
+        vo.setPostcodes(new ArrayList<>());
         return vo;
     }
 
@@ -604,6 +694,7 @@ public class ReverseGeocodeService {
         final String strategy;
         Integer matchedLevel;
         Long regionId;
+        String countryCode;
         String fullPathName;
         Double distanceKm;
         List<RegionVO> path = new ArrayList<>();

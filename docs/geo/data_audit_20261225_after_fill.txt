@@ -1,0 +1,19 @@
+[PASS] hierarchy.orphan: 孤儿节点(level>=2): 0
+[PASS] hierarchy.cross_country: 跨国父级: 0
+[PASS] hierarchy.path: path 与父路径不一致: 0
+[INFO] hierarchy.mixed_level: 父子 level 不连续（混合层级规则：L4直挂L2/L5直挂L3等）: 652451
+[PASS] vn.l3.parent_semantics: VN L3 共 3321：父级与 source_id 省码不一致=0、无 L2=0、source_id 格式异常=0
+[PASS] vn.l3.duplicate_code: VN L3 code 重复组数: 0
+[INFO] vn.l4.direct_l2: VN L4 直挂 L2（无 L3 祖先，不继承邮编）: 4 条；VN 各层={1: 1, 2: 34, 3: 3321, 4: 56819, 5: 138316}
+[PASS] vn.official: VN L3 对官方 xa.csv：省份一致 3321/3321，不一致 0，未匹配 0
+[PASS] idseq.global: 全局序列 level=0 next_id=600,000,701 vs 全表最大 ID=600,000,700（geo_region=600,000,700, l5=546,746,686）
+[PASS] postal.empty: 邮编表 1,839,696 行/111 国；空 postal=0、空归一化城市=0
+[PASS] postal.vn.l3: VN L3 邮编覆盖 3321/3321
+[PASS] postal.vn.refs: VN 邮编 region_id 悬空=0、province_region_id 悬空=0
+[PASS] postal.bind.refs: 非 VN(GeoNames) 节点绑定悬空引用=0；已绑定 province=1051672/1711533 (61.4%)、region=768802/1711533 (44.9%)
+[PASS] postal.jp.official: JP 官方 KEN_ALL：124,842 行，region 绑定=124,842、province 绑定=124,842、悬空=0
+[PASS] postal.source.registry: 邮编来源注册表：3 个源；VN/JP 官方 official=1 + GEONAMES 已登记=True
+[WARN] postal.global: 启用国家邮编覆盖：111/227 有数据，116 无数据（GeoNames 兜底，不等同于每城覆盖）
+[INFO] legacy.snapshots: 历史 geo_region_<cc> 快照表：已归档清理（0 张）
+
+PASS checks=17 fail=0 warn=1 elapsed=33.3s

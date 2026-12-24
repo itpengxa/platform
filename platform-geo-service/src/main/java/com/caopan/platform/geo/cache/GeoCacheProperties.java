@@ -24,6 +24,7 @@ public record GeoCacheProperties(
         @DefaultValue("300") long jitterSeconds,
         @DefaultValue("30") long negativeTtlSeconds,
         @DefaultValue("20000") int treeMaxRows,
+        @DefaultValue("3") int treeDefaultDepth,
         @DefaultValue("4") int treeCountryMaxDepth
 ) {
 
@@ -57,6 +58,10 @@ public record GeoCacheProperties(
 
     public int resolvedTreeMaxRows() {
         return treeMaxRows <= 0 ? 20_000 : treeMaxRows;
+    }
+
+    public int resolvedTreeDefaultDepth() {
+        return treeDefaultDepth < 1 || treeDefaultDepth > 5 ? 3 : treeDefaultDepth;
     }
 
     public int resolvedTreeCountryMaxDepth() {

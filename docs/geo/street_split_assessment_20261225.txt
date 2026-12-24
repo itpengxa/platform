@@ -1,0 +1,16 @@
+[geo_region] total=10,110,296 street=9,402,052 non_street=708,244 (street 93.0%)
+  L1: total=229 street=0 non_street=229
+  L2: total=4,229 street=0 non_street=4,229
+  L3: total=1,197,541 street=1,111,025 non_street=86,516
+  L4: total=8,286,684 street=7,672,808 non_street=613,876
+  L5: total=621,613 street=618,219 non_street=3,394
+[dependency] 非街道子节点挂在街道下=0；街道节点挂非街道父级=9402052（允许）
+[geo_region_l5] rows=35,936,244 by_type={'STREET': 35936244}
+[integrity] orphans=0 bad_path=0
+[table sizes]
+  geo_region_l5: 14.72 GiB (est_rows=38,102,341)
+  geo_region: 6.91 GiB (est_rows=10,323,247)
+  geo_postal_code: 0.62 GiB (est_rows=226,050)
+  geo_region_point: 0.01 GiB (est_rows=214,149)
+[estimated split] admin_rows=708,244 street_rows=9,402,052；geo_region_l5 保持/合并需在迁移窗口决定
+[plan] 1) 冻结写入/公告；2) 备份 geo_region → geo_region_bak_YYYYMMDD；3) CREATE geo_region_admin/geo_region_street 并按 region_type 回填；4) 校验行数/path/父子引用/坐标；5) 应用切读（admin 走 geo_region_admin，街道走 geo_region_street）；6) 回滚=恢复旧表名/保留 geo_region_bak；7) 稳定后归档 DROP 旧表。详见 docs/geo/街道拆表迁移方案.md

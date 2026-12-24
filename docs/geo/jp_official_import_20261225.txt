@@ -1,0 +1,5 @@
+[index] JP nodes=110725 L2=47 L3=1753 L4=108923
+[parse] ken_rows=124845 rows=124843 matched L3=124845 L4=109296 unmatched_city=0 unmatched_pref=0 dup=2 skip_bad=0
+[project] direct L3=1719/1753, direct L4=108895/108923
+[done] JP_JAPANPOST_2026: written=124842, backup=geo_postal_jp_bak_20261225(0), l3_direct=1719, l4_direct=108895, batch=6, elapsed=28.7s
+[next] 重启/清缓存 platform:geo:postal:* 后生效；再跑 38/37 与 31 巡检

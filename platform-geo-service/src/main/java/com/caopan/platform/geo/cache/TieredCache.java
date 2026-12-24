@@ -1,6 +1,7 @@
 package com.caopan.platform.geo.cache;
 
 import com.caopan.platform.geo.config.runtime.EffectiveCacheSettings;
+import com.caopan.platform.geo.metrics.GeoMetrics;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -44,6 +45,13 @@ public class TieredCache {
     private final Duration negativeTtl;
     private final EffectiveCacheSettings settings;
     private final ConcurrentHashMap<String, CompletableFuture<Object>> inflight = new ConcurrentHashMap<>();
+    /** 可观测性指标；不会为 null（测试默认 no-op） */
+    private volatile GeoMetrics metrics = GeoMetrics.noop();
+
+    /** 装配指标（bootstrap CacheConfig 调用；单测/无 registry 场景可省略）。 */
+    public void setMetrics(GeoMetrics metrics) {
+        this.metrics = metrics == null ? GeoMetrics.noop() : metrics;
+    }
 
     /**
      * 测试/兼容构造：无运行时开关时，redisEnabled 同时表示 L2 是否开启。
@@ -102,29 +110,38 @@ public class TieredCache {
             if (local != null) {
                 if (local == NULL_SENTINEL) {
                     log.debug("L1 negative hit, key={}", key);
+                    metrics.cacheRequest("l1", "negative");
                     return null;
                 }
                 log.debug("L1 hit, key={}", key);
+                metrics.cacheRequest("l1", "hit");
                 return cast(local, type);
             }
         }
+        metrics.cacheRequest("l1", "miss");
 
         RedisGet<T> redisGet = getFromRedis(key, type);
         if (redisGet.hit) {
             if (redisGet.negative) {
                 log.debug("L2 negative hit, key={}", key);
+                metrics.cacheRequest("l2", "negative");
                 putLocalNegative(key);
                 return null;
             }
             log.debug("L2 hit, key={}", key);
+            metrics.cacheRequest("l2", "hit");
             asyncPutLocal(key, redisGet.value);
             return redisGet.value;
+        }
+        if (redisEnabled()) {
+            metrics.cacheRequest("l2", "miss");
         }
 
         CompletableFuture<Object> created = new CompletableFuture<>();
         CompletableFuture<Object> existing = inflight.putIfAbsent(key, created);
         if (existing != null) {
             log.debug("L3 singleflight wait, key={}", key);
+            metrics.cacheRequest("l3", "singleflight");
             try {
                 Object joined = existing.join();
                 if (joined == NULL_SENTINEL) {
@@ -142,17 +159,20 @@ public class TieredCache {
 
         try {
             log.debug("L3 load, key={}", key);
+            metrics.cacheRequest("l3", "load");
             T fromDb = dbLoader.get();
             if (fromDb != null) {
                 putRedis(key, fromDb, l2Ttl);
                 asyncPutLocal(key, fromDb);
                 created.complete(fromDb);
             } else {
+                metrics.cacheRequest("l3", "negative");
                 putNegative(key);
                 created.complete(NULL_SENTINEL);
             }
             return fromDb;
         } catch (Throwable t) {
+            metrics.cacheRequest("l3", "error");
             created.completeExceptionally(t);
             if (t instanceof RuntimeException runtimeException) {
                 throw runtimeException;

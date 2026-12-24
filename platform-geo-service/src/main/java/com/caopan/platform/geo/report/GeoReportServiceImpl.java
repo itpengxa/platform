@@ -1,5 +1,8 @@
 package com.caopan.platform.geo.report;
 
+import com.caopan.platform.api.service.GeoReportService;
+import com.caopan.platform.api.vo.ReportMissingRequest;
+import com.caopan.platform.api.vo.ReportResponse;
 import com.caopan.platform.common.api.PageResult;
 import com.caopan.platform.common.auth.CallerContext;
 import com.caopan.platform.common.auth.CallerContextHolder;
@@ -29,11 +32,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 缺省上报业务（GEO-002）：归属优先，距离兜底。
- * <p>外部 geocode 在事务外执行；短事务仅覆盖重复校验 / 号段分配 / 落库，避免拖死连接池。</p>
+ * 缺省上报业务实现（GEO-002 / GEO-004）。
+ * <p>用户侧上报契约见 {@link GeoReportService}（platform-api）；管理端审核方法（pageAdmin/approve/reject）暂保留在实现类，
+ * 由管理端模块直接依赖。外部 geocode 在事务外执行；短事务仅覆盖重复校验 / 号段分配 / 落库，避免拖死连接池。</p>
  */
 @Service
-public class GeoReportService {
+public class GeoReportServiceImpl implements GeoReportService {
 
     private static final List<String> REVIEWABLE = List.of(
             ReportResultStatus.DISTANCE_REJECT,
@@ -49,7 +53,7 @@ public class GeoReportService {
     private final ReportRateLimiter rateLimiter;
     private final TransactionTemplate transactionTemplate;
 
-    public GeoReportService(
+    public GeoReportServiceImpl(
             GeoRegionMapper geoRegionMapper,
             GeoRegionL5Mapper geoRegionL5Mapper,
             GeoRegionReportMapper reportMapper,
@@ -70,13 +74,14 @@ public class GeoReportService {
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
+    @Override
     public ReportResponse reportMissing(ReportMissingRequest req) {
         CallerContext caller = CallerContextHolder.get();
         String clientCode = caller == null ? "anonymous" : caller.clientCode();
         assertRateLimit(clientCode);
 
-        Long parentId = req.parentId();
-        if (parentId == null || parentId <= 0 || !StringUtils.hasText(req.missingName())) {
+        Long parentId = req.getParentId();
+        if (parentId == null || parentId <= 0 || !StringUtils.hasText(req.getMissingName())) {
             throw new BizException(ErrorCode.PARAM_INVALID);
         }
         // 读校验在事务外：不占用连接等待外部 HTTP
@@ -85,8 +90,8 @@ public class GeoReportService {
             throw new BizException(ErrorCode.PARENT_INVALID);
         }
 
-        String missingName = req.missingName().trim();
-        String nameEn = trimOptional(req.missingNameEn());
+        String missingName = req.getMissingName().trim();
+        String nameEn = trimOptional(req.getMissingNameEn());
         GeoRegionReport report = newBaseReport(clientCode, parent, req, missingName);
 
         if (existsUnderParent(parent, missingName, nameEn)
@@ -219,7 +224,7 @@ public class GeoReportService {
             report.setCreatedAt(now);
             report.setUpdatedAt(now);
 
-            String nameEn = trimOptional(req.missingNameEn());
+            String nameEn = trimOptional(req.getMissingNameEn());
             if (!ReportResultStatus.ALREADY_EXISTS.equals(report.getResultStatus())
                     && (existsUnderParent(parent, missingName, nameEn)
                     || reportMapper.countByParentAndName(parent.getId(), missingName) > 0)) {
@@ -283,8 +288,8 @@ public class GeoReportService {
         row.setParentId(parent.getId());
         row.setCountryCode(parent.getCountryCode());
         row.setName(missingName);
-        row.setNameEn(trimOptional(req.missingNameEn()));
-        row.setNameCh(trimOptional(req.missingNameCh()));
+        row.setNameEn(trimOptional(req.getMissingNameEn()));
+        row.setNameCh(trimOptional(req.getMissingNameCh()));
         row.setLevel(5);
         row.setRegionType("street");
         row.setPath(path);
@@ -317,8 +322,8 @@ public class GeoReportService {
         row.setParentId(parent.getId());
         row.setCountryCode(parent.getCountryCode());
         row.setName(missingName);
-        row.setNameEn(trimOptional(req.missingNameEn()));
-        row.setNameCh(trimOptional(req.missingNameCh()));
+        row.setNameEn(trimOptional(req.getMissingNameEn()));
+        row.setNameCh(trimOptional(req.getMissingNameCh()));
         row.setLevel(level);
         row.setRegionType(switch (level) {
             case 1 -> "country";
@@ -355,9 +360,9 @@ public class GeoReportService {
         report.setParentId(parent.getId());
         report.setCountryCode(parent.getCountryCode());
         report.setMissingName(missingName);
-        report.setMissingNameEn(trimOptional(req.missingNameEn()));
-        report.setMissingNameCh(trimOptional(req.missingNameCh()));
-        report.setRemark(trimOptional(req.remark()));
+        report.setMissingNameEn(trimOptional(req.getMissingNameEn()));
+        report.setMissingNameCh(trimOptional(req.getMissingNameCh()));
+        report.setRemark(trimOptional(req.getRemark()));
         return report;
     }
 
@@ -409,12 +414,4 @@ public class GeoReportService {
         return StringUtils.hasText(s) ? s.trim() : null;
     }
 
-    public record ReportMissingRequest(
-            Long parentId, String missingName, String missingNameEn, String missingNameCh, String remark) {
-    }
-
-    public record ReportResponse(
-            Long reportId, String resultStatus, Long regionId,
-            Boolean underParent, Double distanceKm, String message) {
-    }
 }

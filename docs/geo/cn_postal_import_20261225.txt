@@ -1,0 +1,10 @@
+[plan] GeoNames CN 行=2,352，输出=2,352，去重跳过=0；匹配 L4 区县=1829、L3 地市=260、未匹配=263
+[plan] 覆盖官方节点：L3 地市 251/333，L4 区县 1801/2845（未匹配行仍绑定省级 province_region_id）
+[plan] 绑定分布（含省级兜底）: {'L3': 260, 'L4': 1829, 'province_only': 263}
+[plan] 匹配样本: [('230000', 'Hefei', '->', '合肥市', 2, '340100000000'), ('231100', 'Changfeng County', '->', '长丰县', 3, '340121000000'), ('231200', 'Feixi County', '->', '肥西县', 3, '340123000000'), ('231500', 'Lujiang County', '->', '庐江县', 3, '340124000000'), ('231600', 'Feidong County', '->', '肥东县', 3, '340122000000'), ('238000', 'Chaohu', '->', '巢湖市', 3, '340181000000')]
+[plan] 未匹配样本: [('Jiangpu County', 'Jiangsu', '3201', '211800'), ('Qian Gorlos Mongol Autonomous County', 'Jilin', '2207', '131100'), ('Jainca County', 'Qinghai', '6323', '811200'), ('Zêkog County', 'Qinghai', '6323', '811400'), ('Jigzhi County', 'Qinghai', '6326', '624700'), ('Madoi County', 'Qinghai', '6326', '813500'), ('Golog Tibetan Autonomous Prefecture', 'Qinghai', '6326', '814000'), ('Gadê County', 'Qinghai', '6326', '814100'), ('Darlag County', 'Qinghai', '6326', '814200'), ('Baima County', 'Qinghai', '6326', '814300'), ('Chindu County', 'Qinghai', '6327', '815100'), ('Nangchen County', 'Qinghai', '6327', '815200')]
+[apply] 写入 CN 邮编 2,352 行（GEONAMES=2352）；DELETE 旧 CN=0；悬空 0；batch=17；4.5s；备份 geo_postal_code_cn_bak_20261225
+[rollback] 停应用后执行：
+  /usr/bin/python3 scripts/geo/43_import_cn_postal.py --rollback --backup-suffix 20261225
+  然后清缓存 platform:geo:postal:*
+[next] 清 platform:geo:postal:*；运行 37/31 审计并验证 /postal-codes?countryCode=CN

@@ -1,6 +1,7 @@
 package com.caopan.platform.api.service;
 
 import com.caopan.platform.api.vo.CountryVO;
+import com.caopan.platform.api.vo.PostalCodeVO;
 import com.caopan.platform.api.vo.RegionSearchVO;
 import com.caopan.platform.api.vo.RegionTreeVO;
 import com.caopan.platform.api.vo.RegionVO;
@@ -68,4 +69,20 @@ public interface GeoService {
      * @return 搜索结果列表（含 fullPathName）
      */
     List<RegionSearchVO> search(String keyword, String countryCode, Integer level, Integer limit, String lang);
+
+    /**
+     * 按「国家 + 城市名」或「区划节点」查邮政编码（GEO-003）。
+     * <p>城市名会做去音调/去空格/去行政前缀归一化后匹配；也可传命中的区划节点 ID：
+     * L1 返回该国邮编（截断至 limit）；L2 返回该省下邮编；L3 返回该节点邮编；
+     * L4/L5 先沿父链找 L3 节点（如 VN 坊/社）继承其邮编，未命中再按节点名回退。</p>
+     * <p>一个城市/省级单位通常对应多个邮编，返回列表（最多 limit 条）；
+     * 国家不存在抛 COUNTRY_NOT_FOUND，区划节点不存在/不属于该国家抛 REGION_NOT_FOUND。</p>
+     *
+     * @param countryCode 国家 ISO2 编码（必填）
+     * @param city        城市/坊社名（可空；与 regionId 至少传一个）
+     * @param regionId    区划节点 ID（可空；与 city 至少传一个）
+     * @param limit       返回条数上限 1~100，缺省 20
+     * @return 邮编列表
+     */
+    List<PostalCodeVO> lookupPostalCodes(String countryCode, String city, Long regionId, Integer limit);
 }

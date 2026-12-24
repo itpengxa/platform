@@ -3,6 +3,7 @@ package com.caopan.platform.config;
 import com.caopan.platform.geo.cache.GeoCacheProperties;
 import com.caopan.platform.geo.cache.TieredCache;
 import com.caopan.platform.geo.config.runtime.EffectiveCacheSettings;
+import com.caopan.platform.geo.metrics.GeoMetrics;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -55,6 +56,7 @@ public class CacheConfig {
             ObjectMapper objectMapper,
             GeoCacheProperties props,
             EffectiveCacheSettings effectiveCacheSettings,
+            GeoMetrics geoMetrics,
             org.springframework.beans.factory.ObjectProvider<StringRedisTemplate> redisProvider) {
         StringRedisTemplate redis = redisProvider.getIfAvailable();
         boolean redisAvailable = redis != null;
@@ -64,7 +66,9 @@ public class CacheConfig {
             log.info("TieredCache assembled: L1=Caffeine(max={}, ttl={}m), L2=Redis(available), switches via runtime config",
                     props.l1MaximumSize(), props.l1TtlMinutes());
         }
-        return new TieredCache(
+        TieredCache cache = new TieredCache(
                 geoLocalCache, redis, objectMapper, redisAvailable, props.negativeTtl(), effectiveCacheSettings);
+        cache.setMetrics(geoMetrics);
+        return cache;
     }
 }

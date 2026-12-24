@@ -5,7 +5,7 @@ import com.caopan.platform.common.api.Result;
 import com.caopan.platform.geo.admin.AdminOperationLogService.RecordRequest;
 import com.caopan.platform.geo.admin.support.AdminOperatorResolver;
 import com.caopan.platform.geo.entity.GeoRegionReport;
-import com.caopan.platform.geo.report.GeoReportService;
+import com.caopan.platform.geo.report.GeoReportServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,12 +24,12 @@ import java.time.LocalDateTime;
 @RequestMapping("/admin/geo/v1/reports")
 public class GeoReportAdminController {
 
-    private final GeoReportService geoReportService;
+    private final GeoReportServiceImpl geoReportService;
     private final AdminOperationLogService operationLogService;
     private final AdminOperatorResolver operatorResolver;
 
     public GeoReportAdminController(
-            GeoReportService geoReportService,
+            GeoReportServiceImpl geoReportService,
             AdminOperationLogService operationLogService,
             AdminOperatorResolver operatorResolver) {
         this.geoReportService = geoReportService;

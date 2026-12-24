@@ -140,8 +140,11 @@ class GeoIpRateLimitFilterTest {
         MockHttpServletRequest other = new MockHttpServletRequest("GET", "/health");
         assertTrue(enabled.shouldNotFilter(other));
         assertFalse(enabled.shouldNotFilter(geoRequest("/api/geo/v1/countries")));
+        assertFalse(enabled.shouldNotFilter(geoRequest("/api/geo/v1")));
         assertFalse(enabled.shouldNotFilter(
                 new MockHttpServletRequest("POST", "/api/platform/v1/auth/token/issue")));
+        // 路径边界：/api/geo/v1abc 不属于用户 API，不应限流
+        assertTrue(enabled.shouldNotFilter(new MockHttpServletRequest("GET", "/api/geo/v1abc/countries")));
     }
 
     @Test

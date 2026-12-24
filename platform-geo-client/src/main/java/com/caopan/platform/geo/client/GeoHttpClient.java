@@ -1,7 +1,10 @@
 package com.caopan.platform.geo.client;
 
+import com.caopan.platform.api.service.GeoIpService;
 import com.caopan.platform.api.service.GeoService;
 import com.caopan.platform.api.vo.CountryVO;
+import com.caopan.platform.api.vo.IpLocationVO;
+import com.caopan.platform.api.vo.PostalCodeVO;
 import com.caopan.platform.api.vo.RegionSearchVO;
 import com.caopan.platform.api.vo.RegionTreeVO;
 import com.caopan.platform.api.vo.RegionVO;
@@ -24,7 +27,7 @@ import java.util.List;
  * <p>实现 {@link GeoService}，用 HttpURLConnection 调用 {@code /api/geo/v1/**}，
  * 零额外 HTTP 依赖；解析统一 {@code Result} 包装。网络/业务失败抛 {@link GeoClientException}。</p>
  */
-public class GeoHttpClient implements GeoService {
+public class GeoHttpClient implements GeoService, GeoIpService {
 
     private static final String HEADER_TOKEN = "X-Platform-Token";
 
@@ -171,8 +174,50 @@ public class GeoHttpClient implements GeoService {
     }
 
     /**
+     * 按「国家 + 城市名」或「区划节点」查询邮政编码（GEO-003）。
+     *
+     * @param countryCode 国家 ISO2（必填）
+     * @param city        城市/坊社名（可空；与 regionId 至少传一个）
+     * @param regionId    区划节点 ID（可空；与 city 至少传一个）
+     * @param limit       返回条数上限 1~100，可空（服务端缺省 20）
+     * @return 邮编列表
+     */
+    @Override
+    public List<PostalCodeVO> lookupPostalCodes(String countryCode, String city, Long regionId, Integer limit) {
+        if (countryCode == null || countryCode.trim().isEmpty()) {
+            throw new IllegalArgumentException("countryCode required");
+        }
+        boolean hasCity = city != null && !city.trim().isEmpty();
+        boolean hasRegion = regionId != null && regionId > 0;
+        if (!hasCity && !hasRegion) {
+            throw new IllegalArgumentException("city or regionId required");
+        }
+        StringBuilder path = new StringBuilder("/api/geo/v1/postal-codes?");
+        appendParam(path, "countryCode", countryCode);
+        appendParam(path, "city", city);
+        appendParam(path, "regionId", regionId == null ? null : String.valueOf(regionId));
+        appendParam(path, "limit", limit == null ? null : String.valueOf(limit));
+        return getList(path.toString(), new TypeReference<List<PostalCodeVO>>() {});
+    }
+
+    /**
      * GET 列表型 data，null 时返回空列表。
      */
+    /**
+     * IP → 经纬度 → 详细地址（含邮编）（GEO-004 高保功能）。
+     *
+     * @param ip   公网 IPv4/IPv6 字面量
+     * @param lang 语言偏好 local/en/zh，可空
+     * @return IP 定位结果（含 latitude/longitude/address/postalCode/postcodes）
+     */
+    @Override
+    public IpLocationVO locateByIp(String ip, String lang) {
+        StringBuilder path = new StringBuilder("/api/geo/v1/geocode/ip?");
+        appendParam(path, "ip", ip);
+        appendParam(path, "lang", lang);
+        return getData(path.toString(), new TypeReference<IpLocationVO>() {});
+    }
+
     private <T> List<T> getList(String pathAndQuery, TypeReference<List<T>> type) {
         List<T> data = getData(pathAndQuery, type);
         return data == null ? Collections.<T>emptyList() : data;

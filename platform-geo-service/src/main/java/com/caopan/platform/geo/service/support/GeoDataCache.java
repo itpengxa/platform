@@ -139,7 +139,8 @@ public class GeoDataCache {
     }
 
     /**
-     * 加载子树节点（depth 缺省 3；国家级树 depth 封顶见 {@code platform.geo.cache.tree-country-max-depth}）。
+     * 加载子树节点（depth 缺省取 {@code platform.geo.cache.tree-default-depth}，默认 3；
+     * 深度 4/5 需显式传 depth 或指定 rootId；国家级树 depth 封顶见 {@code platform.geo.cache.tree-country-max-depth}）。
      *
      * @param countryCode 国家 ISO2
      * @param rootId      根节点，可空（空=国家级）
@@ -151,7 +152,7 @@ public class GeoDataCache {
             throw new BizException(ErrorCode.PARAM_INVALID);
         }
         String code = countryCode.trim().toUpperCase();
-        int depthRaw = depth == null ? 3 : depth;
+        int depthRaw = depth == null ? cacheSettings.treeDefaultDepth() : depth;
         if (depthRaw < 1 || depthRaw > 5) {
             throw new BizException(ErrorCode.PARAM_INVALID);
         }
@@ -203,11 +204,13 @@ public class GeoDataCache {
             int maxLevel = root.getLevel() + depthUse - 1;
             /*
              * 4) 行数硬顶（platform.geo.cache.tree-max-rows）：
-             * LIMIT=maxRows 时「刚好拉满」视为可能截断，拒绝返回半棵树。
+             * 多取一行做截断探测（LIMIT maxRows+1）：超过 maxRows 才拒绝，恰好 maxRows 行合法放行，
+             * 避免「正好等于上限」被误判为截断。
              */
             int maxRows = cacheSettings.treeMaxRows();
-            List<GeoRegion> nodes = geoRegionMapper.listSubtree(code, root.getPath(), maxLevel, maxRows);
-            if (nodes != null && nodes.size() >= maxRows) {
+            int probeRows = maxRows >= Integer.MAX_VALUE ? Integer.MAX_VALUE : maxRows + 1;
+            List<GeoRegion> nodes = geoRegionMapper.listSubtree(code, root.getPath(), maxLevel, probeRows);
+            if (nodes != null && nodes.size() > maxRows) {
                 log.warn("tree result hit maxRows={}, countryCode={}, rootId={}, depth={}",
                         maxRows, code, rootId, depthUse);
                 // 短 TTL 缓存 oversized 标记，避免反复打重 SQL；错误码仍由外层抛 PARAM_INVALID
@@ -226,7 +229,9 @@ public class GeoDataCache {
     }
 
     /**
-     * 国家维度前缀搜索（不走三级缓存，结果依赖关键词变化大）。
+     * 国家维度前缀搜索（短 TTL 缓存：默认 2 分钟）。
+     * <p>搜索 SQL 为 3 路前缀 UNION，直接打 10M 行主表成本高；按「国家+层级+条数+关键词」缓存，
+     * 空结果走短负缓存（30s）。写操作后由 {@link #evictAfterMutation} 清该国 search:* 与本地 L1。</p>
      *
      * @param keyword     关键词前缀
      * @param countryCode 国家 ISO2
@@ -235,7 +240,15 @@ public class GeoDataCache {
      * @return 命中列表，不会为 null
      */
     public List<GeoRegion> search(String keyword, String countryCode, Integer level, int limit) {
-        List<GeoRegion> hits = geoRegionMapper.search(keyword, countryCode, level, limit);
+        String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
+        String kw = keyword == null ? "" : keyword.trim();
+        String key = GeoCacheKeys.search(cc, level, kw, limit);
+        List<GeoRegion> hits = tieredCache.get(key, REGION_LIST, GeoCacheKeys.L2_SEARCH_TTL, () -> {
+            log.info("L3 load search, countryCode={}, level={}, limit={}, keywordLen={}",
+                    cc, level, limit, kw.length());
+            List<GeoRegion> rows = geoRegionMapper.search(kw, cc, level, limit);
+            return rows == null || rows.isEmpty() ? null : rows;
+        });
         return hits == null ? Collections.emptyList() : hits;
     }
 
@@ -336,6 +349,9 @@ public class GeoDataCache {
         tieredCache.evict(GeoCacheKeys.countries(""));
         if (StringUtils.hasText(countryCode)) {
             String code = countryCode.trim().toUpperCase();
+            // 搜索缓存按国家维度短存（含关键词维度，无法精确枚举）：清该国 Redis search:* 并清本地 L1
+            tieredCache.clearRedisByPatterns(Collections.singletonList(GeoCacheKeys.searchCountryPattern(code)), false);
+            tieredCache.invalidateLocalAll();
             for (int depth = 1; depth <= 5; depth++) {
                 tieredCache.evict(GeoCacheKeys.tree(code, 0L, depth));
                 if (regionId != null && regionId > 0) {

@@ -492,6 +492,7 @@ public class RuntimeConfigService {
         m.put("platform.geo.cache.jitter-seconds", String.valueOf(cacheDefaults.jitterSeconds()));
         m.put("platform.geo.cache.negative-ttl-seconds", String.valueOf(cacheDefaults.negativeTtlSeconds()));
         m.put("platform.geo.cache.tree-max-rows", String.valueOf(cacheDefaults.treeMaxRows()));
+        m.put("platform.geo.cache.tree-default-depth", String.valueOf(cacheDefaults.treeDefaultDepth()));
         m.put("platform.geo.cache.tree-country-max-depth", String.valueOf(cacheDefaults.treeCountryMaxDepth()));
         return m;
     }

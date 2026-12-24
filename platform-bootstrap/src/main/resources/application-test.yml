@@ -35,7 +35,8 @@ platform:
     cache:
       redis-enabled: true
       jitter-seconds: 120
-      # 本地联调：允许更深树 / 更大结果，方便验证；online 仍用 application.yml 严格值
+      # 本地联调：允许更深树 / 更大结果，方便验证；online 仍用 application.yml 严格值（4）
+      tree-default-depth: 3
       tree-country-max-depth: 5
       tree-max-rows: 500000
     rate-limit:

@@ -1,5 +1,6 @@
 package com.caopan.platform.config;
 
+import com.caopan.platform.api.GeoApiPaths;
 import com.caopan.platform.common.api.Result;
 import com.caopan.platform.common.exception.ErrorCode;
 import com.caopan.platform.common.i18n.ErrorMessages;
@@ -12,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.caopan.platform.geo.config.runtime.EffectiveCacheSettings;
 import com.caopan.platform.geo.config.runtime.EffectiveRateLimitSettings;
+import com.caopan.platform.geo.metrics.GeoMetrics;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.MessageSource;
 import org.springframework.core.Ordered;
@@ -45,10 +47,10 @@ public class GeoIpRateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(GeoIpRateLimitFilter.class);
 
-    private static final String GEO_PREFIX = "/api/geo/v1";
-    private static final String TOKEN_ISSUE_PATH = "/api/platform/v1/auth/token/issue";
-    private static final String TREE_PATH = "/api/geo/v1/regions/tree";
-    private static final String SEARCH_PATH = "/api/geo/v1/regions/search";
+    private static final String GEO_PREFIX = GeoApiPaths.GEO_V1;
+    private static final String TOKEN_ISSUE_PATH = GeoApiPaths.TOKEN_ISSUE;
+    private static final String TREE_PATH = GeoApiPaths.REGIONS_TREE;
+    private static final String SEARCH_PATH = GeoApiPaths.REGIONS_SEARCH;
     private static final String REDIS_KEY_PREFIX = "platform:geo:rl:";
     private static final Pattern IP_SAFE = Pattern.compile("^[0-9a-fA-F.:]{3,64}$");
 
@@ -60,6 +62,13 @@ public class GeoIpRateLimitFilter extends OncePerRequestFilter {
 
     private final ConcurrentHashMap<String, AtomicLong> localWindow = new ConcurrentHashMap<>();
     private final AtomicLong lastCleanupAt = new AtomicLong(0L);
+    private volatile GeoMetrics metrics = GeoMetrics.noop();
+
+    /** 可观测性指标（Spring 注入；单测默认 no-op）。 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMetrics(GeoMetrics metrics) {
+        this.metrics = metrics == null ? GeoMetrics.noop() : metrics;
+    }
 
     public GeoIpRateLimitFilter(
             ObjectMapper objectMapper,
@@ -87,7 +96,7 @@ public class GeoIpRateLimitFilter extends OncePerRequestFilter {
         if (uri == null) {
             return true;
         }
-        return !uri.startsWith(GEO_PREFIX) && !isPath(uri, TOKEN_ISSUE_PATH);
+        return !GeoApiPaths.isGeoApiUri(uri) && !isPath(uri, TOKEN_ISSUE_PATH);
     }
 
     @Override
@@ -99,11 +108,13 @@ public class GeoIpRateLimitFilter extends OncePerRequestFilter {
         String limitKey = ip + ":" + limit.name();
 
         if (!tryAcquire(limitKey, limit.intervalMs())) {
+            metrics.rateLimit(limit.name(), false);
             log.warn("geo rate limited, ip={}, uri={}, bucket={}, intervalMs={}",
                     ip, uri, limit.name(), limit.intervalMs());
             writeLimited(response);
             return;
         }
+        metrics.rateLimit(limit.name(), true);
         filterChain.doFilter(request, response);
     }
 

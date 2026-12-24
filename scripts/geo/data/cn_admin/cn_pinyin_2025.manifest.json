@@ -1,0 +1,9 @@
+{
+  "source": "xiangyuecn/AreaCity-JsSpider-StatsGov ok_data_level4.csv (2025.251231.260403)",
+  "source_url": "https://github.com/xiangyuecn/AreaCity-JsSpider-StatsGov/releases/tag/2025.251231.260403",
+  "license": "MIT (repository)",
+  "scope": "中国大陆 31 省 L2-L4 的拼音（邮编匹配辅助；不含乡级）",
+  "rows": 3250,
+  "sha256": "f91199d4e057af9d827889b836113856d1b37b017fae02f879a5de786a7551ad",
+  "generated_at": "2026-12-25 06:46:24"
+}

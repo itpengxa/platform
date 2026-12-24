@@ -194,20 +194,6 @@
         </if>
     </select>
 
-    <select id="nextIdForLevel" resultType="long">
-        SELECT COALESCE(MAX(id),
-            CASE #{level}
-                WHEN 2 THEN 199999999
-                WHEN 3 THEN 299999999
-                WHEN 4 THEN 399999999
-                WHEN 5 THEN 499999999
-                ELSE 0
-            END
-        ) + 1
-        FROM geo_region
-        WHERE level = #{level}
-    </select>
-
     <!-- 包围盒近邻候选：应用层再算 Haversine 排序；需 idx_nearest_lat_lon / idx_nearest_country_level_lat -->
     <select id="listInBoundingBox" resultType="com.caopan.platform.geo.entity.GeoRegion">
         SELECT <include refid="RegionColumns"/>

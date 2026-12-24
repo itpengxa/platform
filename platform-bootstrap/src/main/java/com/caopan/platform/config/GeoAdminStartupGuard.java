@@ -10,8 +10,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * 管理端启动门禁（GEO-002）。
- * <p>管理鉴权以账号密码登录为准；online 若仍配置了弱默认 admin-secret 仅警告。</p>
+ * 管理端启动门禁（GEO-002 / GEO-004 加固）。
+ * <p>管理鉴权以账号密码登录为准；online/prod 使用弱默认 bootstrap-password 或弱 legacy admin-secret
+ * 时直接拒绝启动（fail-fast）；本地 test/dev 仅警告。</p>
  */
 @Component
 public class GeoAdminStartupGuard implements ApplicationRunner {
@@ -33,17 +34,28 @@ public class GeoAdminStartupGuard implements ApplicationRunner {
             return;
         }
         log.info("geo admin auth mode: username/password session (X-Admin-Token)");
+        boolean onlineLike = isOnlineLike();
         String secret = adminProperties.normalizedSecret();
         if (StringUtils.hasText(secret)) {
-            if (isOnlineLike() && isWeakAdminSecret(secret)) {
+            if (isWeakAdminSecret(secret)) {
+                if (onlineLike) {
+                    throw new IllegalStateException(
+                            "online/prod 禁止配置弱默认 platform.geo.admin.secret，请清空并仅使用管理员登录（X-Admin-Token）");
+                }
                 log.warn("platform.geo.admin.secret 为弱默认值，建议清空并仅使用管理员登录");
             } else {
                 log.info("legacy X-Admin-Secret still accepted for compatibility");
             }
         }
         String bp = adminProperties.bootstrapPassword();
-        if ("admin".equals(bp) || "admin123".equals(bp)) {
-            log.warn("bootstrap admin password is weak default — please change after first login");
+        if (StringUtils.hasText(bp) && isWeakPassword(bp)) {
+            if (onlineLike) {
+                throw new IllegalStateException(
+                        "online/prod 禁止使用弱默认 bootstrap admin 密码，请通过 PLATFORM_ADMIN_BOOTSTRAP_PASSWORD 注入 ≥8 位强密码");
+            }
+            log.warn("bootstrap admin password is weak — local only, change after first login");
+        } else if (!StringUtils.hasText(bp)) {
+            log.info("bootstrap admin password blank — 不会自动种子管理员（已有库请确保已创建）");
         }
     }
 
@@ -69,5 +81,19 @@ public class GeoAdminStartupGuard implements ApplicationRunner {
                 || "changeme".equals(s)
                 || "secret".equals(s)
                 || "password".equals(s);
+    }
+
+    private static boolean isWeakPassword(String password) {
+        if (password == null) {
+            return true;
+        }
+        String s = password.trim().toLowerCase();
+        return s.length() < 8
+                || "admin".equals(s)
+                || "admin123".equals(s)
+                || "password".equals(s)
+                || "changeme".equals(s)
+                || "12345678".equals(s)
+                || "platform".equals(s);
     }
 }

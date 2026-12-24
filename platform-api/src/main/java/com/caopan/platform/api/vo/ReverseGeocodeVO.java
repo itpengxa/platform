@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public class ReverseGeocodeVO implements Serializable {
 
-    private static final long serialVersionUID = 2L;
+    private static final long serialVersionUID = 3L;
 
     /** 命中区划 ID（本库）或供应商 place_id */
     private Long id;
@@ -34,9 +34,13 @@ public class ReverseGeocodeVO implements Serializable {
     private String displayName;
     /** 精简接口固定为 null（不回传供应商大对象） */
     private Object osm;
-    /** 分层地址：road/county/state/country 及 *_code / *_type */
+    /** 分层地址：road/county/state/country/postcode 及 *_code / *_type */
     private Map<String, String> address = new LinkedHashMap<>();
     private List<String> boundingbox = new ArrayList<>();
+    /** 主邮编（本库 geo_postal_code 反查或地图供应商返回；同时写入 address.postcode） */
+    private String postcode;
+    /** 命中区划/坐标对应的候选邮编列表（主邮编在前，去重，最多 20 条） */
+    private List<String> postcodes = new ArrayList<>();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -70,4 +74,8 @@ public class ReverseGeocodeVO implements Serializable {
     public void setAddress(Map<String, String> address) { this.address = address; }
     public List<String> getBoundingbox() { return boundingbox; }
     public void setBoundingbox(List<String> boundingbox) { this.boundingbox = boundingbox; }
+    public String getPostcode() { return postcode; }
+    public void setPostcode(String postcode) { this.postcode = postcode; }
+    public List<String> getPostcodes() { return postcodes; }
+    public void setPostcodes(List<String> postcodes) { this.postcodes = postcodes; }
 }

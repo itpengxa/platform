@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.caopan.platform.geo.mapper.GeoPostalCodeMapper">
+
+    <sql id="PostalColumns">
+        id, country_code AS countryCode, postal_code AS postalCode,
+        city_name AS cityName, city_name_norm AS cityNameNorm,
+        province_name AS provinceName, province_name_norm AS provinceNameNorm,
+        region_id AS regionId, province_region_id AS provinceRegionId,
+        latitude, longitude, source, source_id AS sourceId, status
+    </sql>
+
+    <!--
+      城市名查询：
+      - 归一化城市名精确/前缀匹配；输入为省/直辖市名时走 province_name_norm 精确/前缀匹配（如 Hà Nội → 河内各坊邮编、서울 → 서울특별시）；
+      - 排序：主键城市精确 → 备选城市精确 → 主键城市前缀 → 备选城市前缀 → 主键省级精确 → 备选省级精确 → 主键省级前缀 → 备选省级前缀。
+      - cityAlt 用于“Ho Chi Minh City”等带尾部 city 的输入，由 PostalCodeNormalizer.queryVariants 生成。
+    -->
+    <select id="searchByCity" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND country_code = #{countryCode}
+          AND (
+            city_name_norm LIKE CONCAT(#{cityNorm}, '%')
+            OR province_name_norm LIKE CONCAT(#{cityNorm}, '%')
+            <if test="cityAlt != null and cityAlt != ''">
+              OR city_name_norm LIKE CONCAT(#{cityAlt}, '%')
+              OR province_name_norm LIKE CONCAT(#{cityAlt}, '%')
+            </if>
+          )
+        ORDER BY
+          CASE
+            WHEN city_name_norm = #{cityNorm} THEN 0
+            <if test="cityAlt != null and cityAlt != ''">
+              WHEN city_name_norm = #{cityAlt} THEN 1
+            </if>
+            WHEN city_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 2
+            <if test="cityAlt != null and cityAlt != ''">
+              WHEN city_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 3
+            </if>
+            WHEN province_name_norm = #{cityNorm} THEN 4
+            <if test="cityAlt != null and cityAlt != ''">
+              WHEN province_name_norm = #{cityAlt} THEN 5
+            </if>
+            WHEN province_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 6
+            <if test="cityAlt != null and cityAlt != ''">
+              WHEN province_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 7
+            </if>
+            ELSE 8
+          END,
+          city_name_norm ASC,
+          postal_code ASC,
+          id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 省级名查询：非 VN 的 L2 节点按节点名回退，避免与同名城市混淆（如 California） -->
+    <select id="listByProvinceName" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND country_code = #{countryCode}
+          AND province_name_norm LIKE CONCAT(#{provinceNorm}, '%')
+        ORDER BY
+          CASE WHEN province_name_norm = #{provinceNorm} THEN 0 ELSE 1 END,
+          province_name_norm ASC,
+          city_name_norm ASC,
+          postal_code ASC,
+          id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listByProvinceRegion" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND province_region_id = #{provinceRegionId}
+        ORDER BY city_name_norm ASC, postal_code ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listByRegion" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND region_id = #{regionId}
+        ORDER BY postal_code ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 区划子树聚合：region_id 的 geo_region.path 以 pathPrefix 开头（含自身与后代）；仅在精确/名称回退无结果时兜底 -->
+    <select id="listByRegionSubtree" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT p.id, p.country_code AS countryCode, p.postal_code AS postalCode,
+               p.city_name AS cityName, p.city_name_norm AS cityNameNorm,
+               p.province_name AS provinceName, p.province_name_norm AS provinceNameNorm,
+               p.region_id AS regionId, p.province_region_id AS provinceRegionId,
+               p.latitude, p.longitude, p.source, p.source_id AS sourceId, p.status
+        FROM geo_postal_code p
+        JOIN geo_region r ON r.id = p.region_id
+        WHERE p.status = 1
+          AND r.path LIKE CONCAT(#{pathPrefix}, '%')
+        ORDER BY p.postal_code ASC, p.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listByCountry" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND country_code = #{countryCode}
+        ORDER BY city_name_norm ASC, postal_code ASC, id ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

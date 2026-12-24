@@ -67,6 +67,13 @@ public class EffectiveCacheSettings {
         return v <= 0 ? 20_000 : v;
     }
 
+    /** 树查询默认 depth（请求未传 depth 时使用；生产默认 3，深度 4/5 需显式传 depth 或配 rootId）。 */
+    public int treeDefaultDepth() {
+        int v = registry.getInt("platform.geo.cache.tree-default-depth", 3);
+        return v < 1 || v > 5 ? 3 : v;
+    }
+
+    /** 国家级根最大 depth（请求 depth 超过时封顶；显式 rootId 可下钻到 5）。 */
     public int treeCountryMaxDepth() {
         int v = registry.getInt("platform.geo.cache.tree-country-max-depth", 4);
         return v < 1 || v > 5 ? 4 : v;

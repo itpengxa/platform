@@ -23,6 +23,7 @@
         <module>platform-common</module>
         <module>platform-geo-service</module>
         <module>platform-geo-web</module>
+        <module>platform-geo-admin</module>
         <module>platform-geo-client</module>
         <module>platform-web-ui</module>
         <module>platform-bootstrap</module>
@@ -34,6 +35,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mybatis-plus.version>3.5.9</mybatis-plus.version>
         <jackson.version>2.17.2</jackson.version>
+        <springdoc.version>2.6.0</springdoc.version>
         <!-- 单测统一 Mockito（JUnit5）；JDK21 不引入 PowerMock -->
         <mockito.version>5.11.0</mockito.version>
     </properties>
@@ -58,6 +60,11 @@
             <dependency>
                 <groupId>com.caopan</groupId>
                 <artifactId>platform-geo-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.caopan</groupId>
+                <artifactId>platform-geo-admin</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

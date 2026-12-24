@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO API 调试器</title>
+</head>
+<body>
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');</script>
+<header>
+  <h1>🌍 GEO API 调试器</h1>
+  <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#8b949e">
+    <span>代理 → localhost:8088</span>
+    <span style="color:#30363d">|</span>
+    <label><span>语言:</span>
+      <select id="langSelect" onchange="onLangChange()" style="padding:2px 5px;background:#21262d;border:1px solid #30363d;border-radius:3px;color:#c9d1d9;font-size:11px;outline:none">
+        <option value="">自动</option><option value="zh">中文</option><option value="en" selected>English</option>
+      </select>
+    </label>
+    <label title="platform.geo.auth 开启后必填"><span>Token:</span>
+      <input id="tokenInput" type="password" placeholder="X-Platform-Token" autocomplete="off"
+        style="width:min(220px,28vw);padding:2px 6px;background:#21262d;border:1px solid #30363d;border-radius:3px;color:#c9d1d9;font-size:11px;outline:none"
+        onchange="onTokenSaved()" onblur="onTokenSaved()">
+    </label>
+    <input id="clientCodeInput" value="debug" title="签发 clientCode"
+      style="width:52px;padding:2px 5px;background:#21262d;border:1px solid #30363d;border-radius:3px;color:#8b949e;font-size:10px;outline:none">
+    <input id="issueSecretInput" value="local-dev-issue-secret" title="X-Platform-Issue-Secret"
+      style="width:120px;padding:2px 5px;background:#21262d;border:1px solid #30363d;border-radius:3px;color:#8b949e;font-size:10px;outline:none"
+      placeholder="Issue Secret">
+    <button type="button" onclick="issueToken()" style="padding:2px 8px;background:#238636;border:1px solid #2ea043;border-radius:3px;color:#fff;font-size:10px;cursor:pointer">签发</button>
+    <a href="javascript:location.reload()" style="color:#58a6ff;text-decoration:none">刷新</a>
+  </div>
+</header>
+<div class="container">
+  <div class="col col-cascade">
+    <div class="col-header">⬇ 逐级选择</div>
+    <div class="search-bar">
+      <input id="cascadeSearch" placeholder="关键词搜索区划..." onkeydown="if(event.key==='Enter')cascadeSearch()">
+      <button type="button" onclick="cascadeSearch()">搜</button>
+    </div>
+    <div class="search-res" id="cascadeSearchRes"></div>
+    <div class="col-body" id="cascadeBody"></div>
+  </div>
+  <div class="col col-tree">
+    <div class="col-header-tools">
+      <span>🌳 树状展开</span>
+      <span style="flex:1"></span>
+      <select id="depthSelect" onchange="refreshTree()" title="预加载层级">
+        <option value="2">2级</option><option value="3" selected>3级</option><option value="4">4级</option><option value="5">5级</option>
+      </select>
+      <button type="button" onclick="refreshTree()" title="重新请求树接口">🔄</button>
+    </div>
+    <div class="search-bar">
+      <input id="treeFilterInput" placeholder="过滤树节点..." oninput="filterTree()" onkeydown="if(event.key==='Escape'){this.value='';filterTree()}">
+      <button type="button" onclick="document.getElementById('treeFilterInput').value='';filterTree()" title="清除过滤">✕</button>
+    </div>
+    <div class="col-body" id="treeBody"><div class="loading">选中国家</div></div>
+  </div>
+  <div class="col col-json">
+    <div class="json-tabs">
+      <button id="tabResponse" class="active" onclick="switchTab('response')">📄 响应</button>
+      <button id="tabRequest" onclick="switchTab('request')">📤 请求</button>
+      <button id="tabPath" onclick="switchTab('path')">🗺️ 祖先链</button>
+      <span class="tab-meta" id="tabMeta">等待请求...</span>
+    </div>
+    <div class="json-body" id="jsonBody"><div class="empty"><div>🔌</div><div>选择国家或点击树节点</div></div></div>
+  </div>
+</div>
+<script type="module" src="/src/validator/main.js"></script>
+</body>
+</html>

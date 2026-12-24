@@ -1,0 +1,46 @@
+# 本地部署与高保功能自测记录（2026-12-25）
+# 部署：test profile（默认本地联调，无鉴权 / 限流 100ms）；jar: platform-bootstrap/target/platform-bootstrap-1.0.0-SNAPSHOT.jar
+# 依赖：MySQL 127.0.0.1:3306/platform；Redis 127.0.0.1:6379；监听 0.0.0.0:8088（PID 47234）
+# 构建：mvn -q -o clean package（157 tests, 0 failures, 0 errors, 1 skipped）；Flyway 至 V12
+# 脚本：scripts/ci/smoke_high_trust_local.py
+
+# 高保功能本地自测  base=http://127.0.0.1:8088  time=2026-12-25 07:11:04
+[PASS] A1 /actuator/health = UP — {'status': 'UP'}
+[PASS] A2 OpenAPI 51 paths 含 IP/邮编/反查 — paths=51
+[PASS] A3 本地 API 调试页 /api/validator — http=200
+[PASS] A4 地区选择器 /api/picker（跟随跳转） — http=200
+[PASS] A5 /geo-validator.html — http=200
+[PASS] A6 Swagger UI — http=200
+[PASS] A7 国家列表含 CN 且 maxLevel=5 — count=228, CN={'id': 45, 'iso2': 'CN', 'iso3': 'CHN', 'name': '中国', 'nameEn': 'China', 'nameCh': '中国', 'displayName': '中国', 'iconBase64': None, 'phoneCode': '+86', 'maxLevel': 5}
+[PASS] B1 IP 8.8.8.8(zh) → 经纬度 + 详细地址 + 邮编 — lat=39.03, lon=-77.5, city=Ashburn, postal=20149, addr.postcode=20149, display=Ashburn, Virginia, United States, source=ip-api, reverseSource=nominatim
+[PASS] B2 IP 8.8.8.8(en vs zh) → 语言本地化一致 + 结果稳定 — en.country=United States, zh.country=美国, postal=20149
+[PASS] B3 IP 结果缓存 key（platform:geo:ip:8.8.8.8:{zh,en}） — redis 命中
+[PASS] B4 IP 1.1.1.1(en) → 澳大利亚/布里斯班 + 邮编 — lat=-27.4766, lon=153.0166, display=Australia/Queensland/Brisbane (C)/South Brisbane, postal=4101, addr.postcode=4101
+[PASS] B5 IP 114.114.114.114(zh) → 中国/山东省/济南市/历下区 + 250000 — lat/lon=36.6518,117.12, display=中国/山东省/济南市/历下区, postal=250000, addr.county=历下区, reverseSource=local, regionId=600017850
+[PASS] B6 IP 223.5.5.5(en) → 中国/浙江省/杭州市/拱墅区 + 310000 — display=China/浙江省/杭州市/拱墅区, postal=310000, addr.country=China, addr.city=杭州市, addr.county=拱墅区
+[PASS] B7 IPv6 2400:3200::1(zh) → 中国 + 邮编 + 详细地址 — ip=2400:3200::1, display=中国/浙江省/杭州市/拱墅区, postal=310000, addr.postcode=310000
+[PASS] B8 非法/内网/域名/缺省 IP → 40004（5 例） — 全部拒绝
+[PASS] C1 搜索获取 CN/JP 区划 ID（大兴区/兴丰街道/长丰县/水湖镇/北京市/安徽省/东城区/飯田橋） — dx=600000962, xf=600000963, cf=600013363, sh=600013364, bj=600000701, ah=600013308, dc=600000702, holiday=41576206
+[PASS] C2 CN+city=长丰 → 231100 长丰县/安徽省（绑定 L4） — rows=[('231100', '长丰县', '安徽省', 600013363)]
+[PASS] C3 CN+city=合肥 → 230000 合肥市 — rows=[('230000', '合肥市')]
+[PASS] C4 CN+city=北京 → 100000 等（全部北京市） — n=11, sample=[('100000', 'Beijing'), ('102600', '大兴区'), ('101500', '密云区'), ('101200', '平谷区')]
+[PASS] C5 CN+city=上海 → 200000 等（全部上海市） — n=9, sample=[('201300', 'Nanhui District'), ('200000', 'Shanghai'), ('201800', '嘉定区')]
+[PASS] C6 limit=1 生效 — n=1
+[PASS] C7 CN regionId=大兴区(600000962) → 102600 — rows=[('102600', '大兴区')]
+[PASS] C8 CN regionId=兴丰街道(L5,600000963) → 继承父 L4 大兴区 102600 — rows=[('102600', '大兴区')]
+[PASS] C9 CN regionId=长丰县(600013363) → 231100 — rows=[('231100', '长丰县')]
+[PASS] C10 CN regionId=水湖镇(L5,600013364) → 继承父 L4 长丰县 231100 — rows=[('231100', '长丰县')]
+[PASS] C11 CN regionId=北京市(L2,600000701) → 含 100000 — n=11, sample=[('100000', 'Beijing'), ('102600', '大兴区'), ('101500', '密云区')]
+[PASS] C12 CN regionId=安徽省(L2,600013308) → 全省邮编（省级兜底） — n=20, sample=[('247200', '东至县'), ('236400', '临泉县'), ('244100', '义安区')]
+[INFO] C13 已知缺口核对：CN regionId=东城区(600000702) 当前返回 0 条 — GeoNames CN 无东城区记录，属已记录源缺口（见中国报告 §5.2）；不编造
+[PASS] C14 VN+city=Ba Đình → 11120 等 — rows=[('11120', 'Phường Ba Đình'), ('40519', 'Xã Ba Đình'), ('54209', 'Xã Ba Dinh')]
+[PASS] C15 US+city=New York → 10001 等 — rows=[('10001', 'New York'), ('10002', 'New York'), ('10003', 'New York')]
+[PASS] C16 JP+city=千代田区 → 1000000 等（官方 KEN_ALL） — rows=[('1000000', '千代田区'), ('1000003', '千代田区一ツ橋（１丁目）'), ('1010003', '千代田区一ツ橋（２丁目）')]
+[PASS] C17 JP regionId=飯田橋(41576206) → 1020072 — rows=[('1020072', '千代田区飯田橋')]
+[PASS] C18 BR+city=São Paulo → 01000-000 等 — rows=[('01000-000', 'São Paulo'), ('97980-000', 'São Paulo das Missões'), ('69600-000', 'São Paulo de Olivença')]
+[PASS] C19 参数/错误边界（6 例） — 全部符合
+[PASS] D1 回归 VN 反查 21.0314718,105.8407847 → 11508（address.postcode 同） — class=local, display=越南/河内市/Phường Văn Miếu - Quốc Tử Giám/Ngõ 28B Điện Biên Phủ, postcode=11508
+[PASS] D2 回归 CN 反查（countryCode=CN）→ 中国/北京市/东城区 — class=local, display=中国/北京市/东城区, county=东城区
+[PASS] D3 回归 CN 反查（不传 countryCode）→ 中国/北京市（市级） — class=local, display=中国/北京市
+------------------------------------------------------------------------------
+SUMMARY pass=36 fail=0 warn=0 info=1 total=37

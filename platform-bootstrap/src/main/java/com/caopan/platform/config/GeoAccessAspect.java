@@ -8,6 +8,7 @@ import com.caopan.platform.geo.access.AccessTokenService;
 import com.caopan.platform.geo.access.ApiAccessStatRecorder;
 import com.caopan.platform.geo.config.runtime.EffectiveAccessLogSettings;
 import com.caopan.platform.geo.config.runtime.EffectiveAuthSettings;
+import com.caopan.platform.geo.metrics.GeoMetrics;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,7 +29,9 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Geo Controller 访问切面：鉴权 + 虚拟线程异步入参/异常/统计。
+ * 用户侧 GEO Controller 访问切面：鉴权 + 虚拟线程异步入参/异常/统计。
+ * <p>切点按 {@code @GeoApi} 标记注解匹配（GEO-004），不再依赖 Controller 包名；
+ * 管理端 Controller 不标注该注解，由 {@code AdminAuthFilter} 负责会话鉴权。</p>
  */
 @Aspect
 @Component
@@ -43,6 +46,7 @@ public class GeoAccessAspect {
     private final ObjectMapper objectMapper;
     private final EffectiveAuthSettings authSettings;
     private final EffectiveAccessLogSettings accessLogSettings;
+    private volatile GeoMetrics metrics = GeoMetrics.noop();
 
     public GeoAccessAspect(
             AccessTokenService accessTokenService,
@@ -57,7 +61,13 @@ public class GeoAccessAspect {
         this.accessLogSettings = accessLogSettings;
     }
 
-    @Around("within(com.caopan.platform.geo.controller..*) && @within(org.springframework.web.bind.annotation.RestController)")
+    /** 可观测性指标（Spring 注入；单测/无 registry 默认 no-op）。 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMetrics(GeoMetrics metrics) {
+        this.metrics = metrics == null ? GeoMetrics.noop() : metrics;
+    }
+
+    @Around("@within(com.caopan.platform.api.annotation.GeoApi)")
     public Object aroundGeoController(ProceedingJoinPoint pjp) throws Throwable {
         long startNs = System.nanoTime();
         LocalDateTime calledAt = LocalDateTime.now();
@@ -90,7 +100,10 @@ public class GeoAccessAspect {
             final CallerContext c = caller == null ? CallerContext.anonymous() : caller;
             final boolean ok = success;
             final Throwable err = error;
-            final int costMs = (int) Math.min((System.nanoTime() - startNs) / 1_000_000L, Integer.MAX_VALUE);
+            final long elapsedNs = System.nanoTime() - startNs;
+            final int costMs = (int) Math.min(elapsedNs / 1_000_000L, Integer.MAX_VALUE);
+            final String controller = pjp.getSignature().getDeclaringType().getSimpleName();
+            metrics.apiRequest(controller, ok, elapsedNs);
             final String params = paramsSnapshot;
             final String api = apiKey;
             final LocalDateTime at = calledAt;

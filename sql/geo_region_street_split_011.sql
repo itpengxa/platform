@@ -1,0 +1,18 @@
+-- =============================================================================
+-- 草稿（未执行）：行政区划 / 街道拆表迁移 DDL（GEO-004，P0-3 剩余）
+-- 警告：不要在未冻结写入、未备份、未排期的窗口直接执行；详见 docs/geo/街道拆表迁移方案.md
+-- 执行前请先：RENAME TABLE geo_region TO geo_region_bak_YYYYMMDD;
+-- =============================================================================
+-- 本文件仅为结构草稿（当前不执行）：以 geo_region_bak 为源创建 admin/street 两表并回填。
+-- 1) 表结构（与 geo_region 对齐；street 可去掉不必要的全文/空间索引以省空间）
+-- CREATE TABLE geo_region_admin LIKE geo_region;
+-- CREATE TABLE geo_region_street LIKE geo_region;
+-- 2) 回填（按窗口分批）
+-- INSERT INTO geo_region_admin  SELECT * FROM geo_region_bak WHERE UPPER(region_type) <> 'STREET';
+-- INSERT INTO geo_region_street SELECT * FROM geo_region_bak WHERE UPPER(region_type)  = 'STREET';
+-- 3) 重建索引（LIKE 会复制索引定义；大表建议先 DISABLE/后 ADD 以缩短窗口）
+-- 4) 校验（示例）
+-- SELECT COUNT(*) FROM geo_region_admin;   -- 期望 708,244
+-- SELECT COUNT(*) FROM geo_region_street;  -- 期望 9,402,052
+-- SELECT COUNT(*) FROM geo_region_admin a JOIN geo_region_street s ON s.id=a.id; -- 0
+-- 5) 应用切读并回归通过后，再决定是否 DROP geo_region_bak

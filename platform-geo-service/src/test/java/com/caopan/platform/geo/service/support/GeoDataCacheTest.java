@@ -25,6 +25,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -41,11 +42,12 @@ class GeoDataCacheTest {
     @Mock
     private GeoRegionMapper geoRegionMapper;
 
+    private TieredCache tieredCache;
     private GeoDataCache geoDataCache;
 
     @BeforeEach
     void setUp() {
-        TieredCache tieredCache = new TieredCache(
+        tieredCache = new TieredCache(
                 Caffeine.newBuilder().maximumSize(1000).build(),
                 null,
                 new ObjectMapper(),
@@ -57,6 +59,7 @@ class GeoDataCacheTest {
         m.put("platform.geo.cache.jitter-seconds", "0");
         m.put("platform.geo.cache.negative-ttl-seconds", "30");
         m.put("platform.geo.cache.tree-max-rows", "100");
+        m.put("platform.geo.cache.tree-default-depth", "3");
         m.put("platform.geo.cache.tree-country-max-depth", "4");
         m.put("platform.geo.cache.countries-ttl-hours", "24");
         m.put("platform.geo.cache.children-ttl-hours", "24");
@@ -104,25 +107,89 @@ class GeoDataCacheTest {
     void loadTreeNodes_countryRootCapsDepthAndLoads() {
         GeoRegion root = region(1L, 1, "VN", "/1/");
         when(geoRegionMapper.findCountryByCode("VN")).thenReturn(root);
-        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/"), eq(4), eq(100)))
+        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/"), eq(4), eq(101)))
                 .thenReturn(List.of(root));
 
         // depth=5 国家级应封顶为 4，并按 depth=4 缓存键加载（maxLevel=1+4-1=4）
         GeoDataCache.TreeLoadResult result = geoDataCache.loadTreeNodes("VN", null, 5);
         assertEquals(1L, result.getRoot().getId());
-        verify(geoRegionMapper).listSubtree("VN", "/1/", 4, 100);
+        verify(geoRegionMapper).listSubtree("VN", "/1/", 4, 101);
+    }
+
+    @Test
+    void loadTreeNodes_nullDepth_usesConfiguredDefaultDepth() {
+        GeoRegion root = region(1L, 1, "VN", "/1/");
+        when(geoRegionMapper.findCountryByCode("VN")).thenReturn(root);
+        // 未传 depth → tree-default-depth=3 → maxLevel = 1+3-1 = 3；maxRows=100 → 探测 LIMIT 101
+        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/"), eq(3), eq(101)))
+                .thenReturn(List.of(root));
+
+        GeoDataCache.TreeLoadResult result = geoDataCache.loadTreeNodes("VN", null, null);
+        assertEquals(1L, result.getRoot().getId());
+        verify(geoRegionMapper).listSubtree("VN", "/1/", 3, 101);
+    }
+
+    @Test
+    void loadTreeNodes_rootIdAllowsDepth5BeyondCountryCap() {
+        GeoRegion province = region(20000000L, 2, "VN", "/1/20000000/");
+        when(geoRegionMapper.findEnabledById(20000000L)).thenReturn(province);
+        // 指定 rootId=L2 时可用 depth=5（maxLevel=6 由 SQL 层按实际层级收敛），不受国家级 depth 4 封顶限制
+        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/20000000/"), eq(6), eq(101)))
+                .thenReturn(List.of(province));
+
+        GeoDataCache.TreeLoadResult result = geoDataCache.loadTreeNodes("VN", 20000000L, 5);
+        assertEquals(20000000L, result.getRoot().getId());
+        verify(geoRegionMapper).listSubtree("VN", "/1/20000000/", 6, 101);
     }
 
     @Test
     void loadTreeNodes_hitMaxRows_rejects() {
         GeoRegion root = region(1L, 1, "VN", "/1/");
         when(geoRegionMapper.findCountryByCode("VN")).thenReturn(root);
-        when(geoRegionMapper.listSubtree(anyString(), anyString(), anyInt(), anyInt()))
-                .thenReturn(Collections.nCopies(100, root));
+        // 多取一行探测：maxRows=100 → LIMIT 101，拿到 101 行说明超限
+        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/"), eq(2), eq(101)))
+                .thenReturn(Collections.nCopies(101, root));
 
         BizException ex = assertThrows(BizException.class,
                 () -> geoDataCache.loadTreeNodes("VN", null, 2));
         assertEquals(ErrorCode.PARAM_INVALID.getCode(), ex.getCode());
+        verify(geoRegionMapper).listSubtree("VN", "/1/", 2, 101);
+    }
+
+    @Test
+    void loadTreeNodes_exactMaxRows_isAllowed() {
+        GeoRegion root = region(1L, 1, "VN", "/1/");
+        when(geoRegionMapper.findCountryByCode("VN")).thenReturn(root);
+        // 恰好 maxRows=100 行不再误判截断（LIMIT 101 只返回 100 行）
+        when(geoRegionMapper.listSubtree(eq("VN"), eq("/1/"), eq(2), eq(101)))
+                .thenReturn(Collections.nCopies(100, root));
+
+        GeoDataCache.TreeLoadResult result = geoDataCache.loadTreeNodes("VN", null, 2);
+        assertEquals(1L, result.getRoot().getId());
+        assertEquals(100, result.getNodes().size());
+    }
+
+    @Test
+    void search_cachesResultAndHitsL1() {
+        GeoRegion hit = region(3L, 3, "VN", "/1/2/3/");
+        when(geoRegionMapper.search("Ha", "VN", null, 20)).thenReturn(List.of(hit));
+
+        List<GeoRegion> first = geoDataCache.search("Ha", "VN", null, 20);
+        awaitLocalWarm();
+        List<GeoRegion> second = geoDataCache.search("Ha", "VN", null, 20);
+
+        assertEquals(1, first.size());
+        assertEquals(1, second.size());
+        verify(geoRegionMapper, times(1)).search("Ha", "VN", null, 20);
+    }
+
+    @Test
+    void search_emptyResultNegativeCached() {
+        when(geoRegionMapper.search("zz", "VN", null, 20)).thenReturn(Collections.emptyList());
+
+        assertTrue(geoDataCache.search("zz", "VN", null, 20).isEmpty());
+        assertTrue(geoDataCache.search("zz", "VN", null, 20).isEmpty());
+        verify(geoRegionMapper, times(1)).search("zz", "VN", null, 20);
     }
 
     @Test
@@ -144,6 +211,19 @@ class GeoDataCacheTest {
         assertEquals(ErrorCode.REGION_NOT_FOUND.getCode(), ex.getCode());
         verify(geoRegionMapper, times(0)).findCountryByCode(anyString());
         verify(geoRegionMapper, times(0)).listSubtree(anyString(), anyString(), anyInt(), anyInt());
+    }
+
+    /** L1 回填是虚拟线程异步；轮询等待避免测试竞态。 */
+    private void awaitLocalWarm() {
+        long deadline = System.currentTimeMillis() + 2000L;
+        while (tieredCache.localEstimatedSize() == 0 && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(5L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 
     private static GeoRegion region(long id, int level, String country, String path) {

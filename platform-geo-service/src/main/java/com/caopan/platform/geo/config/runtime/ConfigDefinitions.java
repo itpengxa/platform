@@ -103,6 +103,8 @@ public final class ConfigDefinitions {
                 true, "负缓存 TTL(秒)", 1, 3600));
         reg(ConfigDefinition.range("platform.geo.cache.tree-max-rows", "cache", ConfigValueType.INT,
                 true, "树查询最大行数", 100, 500000));
+        reg(ConfigDefinition.range("platform.geo.cache.tree-default-depth", "cache", ConfigValueType.INT,
+                true, "树查询默认 depth(未传时)", 1, 5));
         reg(ConfigDefinition.range("platform.geo.cache.tree-country-max-depth", "cache", ConfigValueType.INT,
                 true, "国家级树最大 depth", 1, 5));
     }

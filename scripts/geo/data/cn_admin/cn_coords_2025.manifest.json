@@ -1,0 +1,15 @@
+{
+  "source": "xiangyuecn/AreaCity-JsSpider-StatsGov ok_geo.csv (2025.251231.260403)",
+  "source_url": "https://github.com/xiangyuecn/AreaCity-JsSpider-StatsGov/releases/tag/2025.251231.260403",
+  "license": "MIT (repository); 坐标为高德 GCJ-02，使用前请遵守来源条款",
+  "crs": "GCJ-02",
+  "scope": "中国大陆 31 省 L2-L4 行政中心（deep 0/1/2）；不含乡级 L5",
+  "rows": 3250,
+  "deep_counts": {
+    "deep0": 31,
+    "deep1": 370,
+    "deep2": 2849
+  },
+  "sha256": "6db037ca47e62ff60b6d9983e54bdec795f137621cc4b2e0d9cc930deafa3f41",
+  "generated_at": "2026-12-25 06:46:24"
+}

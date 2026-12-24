@@ -1,5 +1,7 @@
 package com.caopan.platform.geo.controller;
 
+import com.caopan.platform.api.GeoApiPaths;
+import com.caopan.platform.api.annotation.GeoApi;
 import com.caopan.platform.api.service.GeoService;
 import com.caopan.platform.api.vo.CountryVO;
 import com.caopan.platform.api.vo.RegionSearchVO;
@@ -18,8 +20,9 @@ import java.util.List;
  * 切面 DB Token 鉴权（{@code platform.geo.auth.enabled}）在 Controller 外层。
  * Token 由 {@code POST /api/platform/v1/auth/token/issue} 无鉴权签发。</p>
  */
+@GeoApi
 @RestController
-@RequestMapping("/api/geo/v1")
+@RequestMapping(GeoApiPaths.GEO_V1)
 public class GeoController {
 
     private final GeoService geoService;
@@ -40,7 +43,7 @@ public class GeoController {
      * @param keyword 关键词，可空（iso2 或名称前缀）
      * @return 统一包装的国家列表
      */
-    @GetMapping("/countries")
+    @GetMapping(GeoApiPaths.COUNTRIES_SUFFIX)
     public Result<List<CountryVO>> countries(
             @RequestParam(required = false) String lang,
             @RequestParam(required = false) String keyword) {
@@ -54,7 +57,7 @@ public class GeoController {
      * @param lang     语言偏好（local/en/zh，可空）
      * @return 统一包装的子级区划列表
      */
-    @GetMapping("/regions/children")
+    @GetMapping(GeoApiPaths.REGIONS_CHILDREN_SUFFIX)
     public Result<List<RegionVO>> children(
             @RequestParam Long parentId,
             @RequestParam(required = false) String lang) {
@@ -76,7 +79,7 @@ public class GeoController {
      * @param lang        语言偏好（local/en/zh，可空）
      * @return 统一包装的树根节点
      */
-    @GetMapping("/regions/tree")
+    @GetMapping(GeoApiPaths.REGIONS_TREE_SUFFIX)
     public Result<RegionTreeVO> tree(
             @RequestParam String countryCode,
             @RequestParam(required = false) Long rootId,
@@ -92,7 +95,7 @@ public class GeoController {
      * @param lang 语言偏好（local/en/zh，可空）
      * @return 统一包装的祖先链（国家→…→当前）
      */
-    @GetMapping("/regions/{id}/path")
+    @GetMapping(GeoApiPaths.REGIONS_PATH_SUFFIX)
     public Result<List<RegionVO>> path(
             @PathVariable Long id,
             @RequestParam(required = false) String lang) {
@@ -113,7 +116,7 @@ public class GeoController {
      * @param lang        语言偏好（local/en/zh，可空）
      * @return 统一包装的搜索结果（含 fullPathName）
      */
-    @GetMapping("/regions/search")
+    @GetMapping(GeoApiPaths.REGIONS_SEARCH_SUFFIX)
     public Result<List<RegionSearchVO>> search(
             @RequestParam String keyword,
             @RequestParam String countryCode,

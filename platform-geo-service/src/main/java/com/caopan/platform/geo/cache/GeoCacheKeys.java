@@ -19,10 +19,17 @@ public final class GeoCacheKeys {
     public static final String PATTERN_REGION = PREFIX + "region:*";
     public static final String PATTERN_TREE = PREFIX + "tree:*";
     public static final String PATTERN_REVERSE = PREFIX + "rev:*";
+    /** 邮政编码查询键模式（GEO-003） */
+    public static final String PATTERN_POSTAL = PREFIX + "postal:*";
+    /** 关键词前缀搜索键模式（GEO-004：短 TTL 缓存，按国家+层级+条数+关键词） */
+    public static final String PATTERN_SEARCH = PREFIX + "search:*";
+    /** IP 定位结果缓存键模式（GEO-004 高保：IP → 经纬度/详细地址/邮编） */
+    public static final String PATTERN_IP = PREFIX + "ip:*";
 
     /** 全量数据清理用的白名单前缀模式（严禁 platform:geo:* 一把梭） */
     public static final java.util.List<String> DATA_CLEAR_PATTERNS = java.util.List.of(
-            PATTERN_COUNTRIES, PATTERN_CHILDREN, PATTERN_PATH, PATTERN_REGION, PATTERN_TREE, PATTERN_REVERSE);
+            PATTERN_COUNTRIES, PATTERN_CHILDREN, PATTERN_PATH, PATTERN_REGION, PATTERN_TREE, PATTERN_REVERSE,
+            PATTERN_POSTAL, PATTERN_SEARCH, PATTERN_IP);
 
     /** 业务键目录（变量名 / 模板 / 参数），供管理端下拉。 */
     public static java.util.List<java.util.Map<String, Object>> catalog() {
@@ -41,6 +48,12 @@ public final class GeoCacheKeys {
     public static final Duration L2_TREE_TTL = Duration.ofHours(12);
     /** 经纬度反查短缓存 TTL（约 10m 网格） */
     public static final Duration L2_REVERSE_TTL = Duration.ofSeconds(120);
+    /** 邮政编码查询 L2 TTL（离线 ETL 后清缓存；按国家/城市粒度） */
+    public static final Duration L2_POSTAL_TTL = Duration.ofHours(24);
+    /** 搜索短缓存 TTL（2 分钟；写操作后按国家清 search:*，降低 10M 表重复 UNION 查询压力） */
+    public static final Duration L2_SEARCH_TTL = Duration.ofMinutes(2);
+    /** IP 定位结果 L2 TTL（30 分钟；IP 归属变化慢，降低外部供应商调用量） */
+    public static final Duration L2_IP_TTL = Duration.ofMinutes(30);
 
     /** 工具类，禁止实例化 */
     private GeoCacheKeys() {
@@ -151,6 +164,131 @@ public final class GeoCacheKeys {
                 || rest.startsWith("path:")
                 || rest.startsWith("region:")
                 || rest.startsWith("tree:")
-                || rest.startsWith("rev:");
+                || rest.startsWith("rev:")
+                || rest.startsWith("postal:")
+                || rest.startsWith("search:")
+                || rest.startsWith("ip:");
+    }
+
+    /**
+     * 邮编查询缓存键：国家 + 归一化城市名 + 条数上限。
+     *
+     * @param countryCode 国家 ISO2（大写）
+     * @param cityNorm    归一化城市名（主键）
+     * @param cityAlt     归一化备选键（可空，如去尾部 city 的键）
+     * @param limit       条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalCity(String countryCode, String cityNorm, String cityAlt, int limit) {
+        String alt = (cityAlt == null || cityAlt.isEmpty()) ? "-" : cityAlt;
+        return PREFIX + "postal:city:" + countryCode + ":" + cityNorm + ":" + alt + ":" + limit;
+    }
+
+    /**
+     * 邮编查询缓存键：按基层区划节点（VN L3 坊/社）。
+     *
+     * @param countryCode 国家 ISO2（大写）
+     * @param regionId    区划节点 ID
+     * @param limit       条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalRegion(String countryCode, long regionId, int limit) {
+        return PREFIX + "postal:region:" + countryCode + ":" + regionId + ":" + limit;
+    }
+
+    /**
+     * 邮编查询缓存键：按区划子树聚合（L3 聚合 L4 子节点、L2 聚合后代；GEO-004 补全口径）。
+     *
+     * @param countryCode 国家 ISO2（大写）
+     * @param regionId    区划节点 ID
+     * @param limit       条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalSubtree(String countryCode, long regionId, int limit) {
+        return PREFIX + "postal:subtree:" + countryCode + ":" + regionId + ":" + limit;
+    }
+
+    /**
+     * IP 定位结果缓存键（GEO-004 高保功能）。
+     *
+     * @param ip   归一化公网 IP（IPv4 或小写 IPv6）
+     * @param lang 语言偏好（local/en/zh 或空）
+     * @return Redis/Caffeine key
+     */
+    public static String ip(String ip, String lang) {
+        String lg = lang == null || lang.isBlank() ? "local" : lang.trim().toLowerCase();
+        return PREFIX + "ip:" + ip + ":" + lg;
+    }
+
+    /**
+     * 邮编查询缓存键：按省级区划节点（VN L2 省/直辖市）。
+     *
+     * @param countryCode      国家 ISO2（大写）
+     * @param provinceRegionId 省级区划节点 ID
+     * @param limit            条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalProvince(String countryCode, long provinceRegionId, int limit) {
+        return PREFIX + "postal:province:" + countryCode + ":" + provinceRegionId + ":" + limit;
+    }
+
+    /**
+     * 邮编查询缓存键：按省级名称（非 VN 国家 L2 节点回退用，避免省名与同名城市混淆）。
+     *
+     * @param countryCode  国家 ISO2（大写）
+     * @param provinceNorm 归一化省/州名
+     * @param limit        条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalProvinceName(String countryCode, String provinceNorm, int limit) {
+        return PREFIX + "postal:province-name:" + countryCode + ":" + provinceNorm + ":" + limit;
+    }
+
+    /**
+     * 邮编查询缓存键：仅国家维度（L1 节点）。
+     *
+     * @param countryCode 国家 ISO2（大写）
+     * @param limit       条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String postalCountry(String countryCode, int limit) {
+        return PREFIX + "postal:country:" + countryCode + ":" + limit;
+    }
+
+    /**
+     * 某国邮编缓存键 SCAN 模式（国家维度清理）。
+     *
+     * @param countryCode 国家 ISO2
+     * @return Redis MATCH 模式，如 {@code platform:geo:postal:*:VN:*}
+     */
+    public static String postalCountryPattern(String countryCode) {
+        String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
+        return PREFIX + "postal:*:" + cc + ":*";
+    }
+
+    /**
+     * 关键词搜索缓存键：国家 + 层级 + 条数 + 关键词。
+     *
+     * @param countryCode 国家 ISO2（大写）
+     * @param level       层级过滤，可空
+     * @param keyword     关键词（trim 后）
+     * @param limit       条数上限
+     * @return Redis/Caffeine key
+     */
+    public static String search(String countryCode, Integer level, String keyword, int limit) {
+        String lv = level == null ? "-" : String.valueOf(level);
+        String kw = keyword == null ? "" : keyword.trim();
+        return PREFIX + "search:" + countryCode + ":" + lv + ":" + limit + ":" + kw;
+    }
+
+    /**
+     * 某国搜索缓存键 SCAN 模式（写操作后清理）。
+     *
+     * @param countryCode 国家 ISO2
+     * @return Redis MATCH 模式，如 {@code platform:geo:search:VN:*}
+     */
+    public static String searchCountryPattern(String countryCode) {
+        String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
+        return PREFIX + "search:" + cc + ":*";
     }
 }

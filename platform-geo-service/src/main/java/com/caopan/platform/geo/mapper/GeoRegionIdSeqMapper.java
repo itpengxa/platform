@@ -22,4 +22,12 @@ public interface GeoRegionIdSeqMapper {
      * 若不存在则插入；已存在则把 next_id 抬到不低于 floorNextId。
      */
     int upsertFloor(@Param("level") int level, @Param("floorNextId") long floorNextId);
+
+    /**
+     * 全局安全下界：跨越全表（geo_region + geo_region_l5）的最大 ID + 1。
+     * <p>仅当 level=0 全局序列行缺失时用于 seed，保证新分配的 ID 不与任何层已占用 ID 冲突。</p>
+     *
+     * @return 全局下界（至少为 1）
+     */
+    Long nextGlobalFloor();
 }

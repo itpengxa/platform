@@ -1,0 +1,4 @@
+# 原始数据快照按字节保存（部分 CSV 为 CRLF / 含尾随 Tab）；避免 Git 换行归一化改变 SHA-256
+scripts/geo/data/cn_admin/*.csv -text
+scripts/geo/data/cn_admin/geonames_cn_postal/* -text
+docs/geo/legacy_snapshots_manifest_20261225.csv -text

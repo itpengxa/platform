@@ -14,7 +14,8 @@ public record GeoAdminProperties(
         @DefaultValue("") String secret,
         @DefaultValue("/admin") String pathPrefix,
         @DefaultValue("admin") String bootstrapUsername,
-        @DefaultValue("admin") String bootstrapPassword,
+        /** 默认空：代码层不内置弱口令；本地 application.yml 显式给默认，online 必须环境变量注入 */
+        @DefaultValue("") String bootstrapPassword,
         @DefaultValue("7") int sessionTtlDays
 ) {
     public String normalizedSecret() {

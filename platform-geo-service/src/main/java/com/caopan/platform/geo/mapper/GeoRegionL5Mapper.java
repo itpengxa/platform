@@ -34,5 +34,4 @@ public interface GeoRegionL5Mapper extends BaseMapper<GeoRegionL5> {
                                   @Param("nameEn") String nameEn,
                                   @Param("excludeId") Long excludeId);
 
-    Long nextId();
 }

@@ -106,8 +106,6 @@ public interface GeoRegionMapper extends BaseMapper<GeoRegion> {
                                   @Param("nameEn") String nameEn,
                                   @Param("excludeId") Long excludeId);
 
-    Long nextIdForLevel(@Param("level") int level);
-
     /**
      * 经纬度包围盒内启用区划（须带 lat/lng）；用于本库近邻反查。
      *

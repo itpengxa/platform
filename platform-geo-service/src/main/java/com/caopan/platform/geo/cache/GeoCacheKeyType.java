@@ -1,5 +1,7 @@
 package com.caopan.platform.geo.cache;
 
+import com.caopan.platform.geo.service.support.PostalCodeNormalizer;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,6 +63,39 @@ public enum GeoCacheKeyType {
                     new Param("gridLon", "经度网格", true),
                     new Param("lang", "语言(可空→-)", false)
             )
+    ),
+    POSTAL(
+            "postal",
+            "邮编查询(国家+城市)",
+            "platform:geo:postal:city:{countryCode}:{city}:{limit}",
+            "platform:geo:postal:*",
+            List.of(
+                    new Param("countryCode", "国家 ISO2", true),
+                    new Param("city", "城市/坊社名", true),
+                    new Param("limit", "条数上限(可空→20)", false)
+            )
+    ),
+    SEARCH(
+            "search",
+            "关键词搜索(短缓存)",
+            "platform:geo:search:{countryCode}:{level}:{limit}:{keyword}",
+            "platform:geo:search:*",
+            List.of(
+                    new Param("countryCode", "国家 ISO2", true),
+                    new Param("keyword", "关键词(≥2，禁 %/_)", true),
+                    new Param("level", "层级过滤(可空→-)", false),
+                    new Param("limit", "条数上限(可空→20)", false)
+            )
+    ),
+    IP(
+            "ip",
+            "IP 定位结果(30m)",
+            "platform:geo:ip:{ip}:{lang}",
+            "platform:geo:ip:*",
+            List.of(
+                    new Param("ip", "公网 IP 字面量", true),
+                    new Param("lang", "语言(可空→local)", false)
+            )
     );
 
     private final String code;
@@ -116,7 +151,53 @@ public enum GeoCacheKeyType {
                     requireLong(p.get("gridLon"), "gridLon"),
                     trimToNull(p.get("countryCode")),
                     trimToNull(p.get("lang")));
+            case POSTAL -> buildPostalCityKey(p);
+            case SEARCH -> buildSearchKey(p);
+            case IP -> GeoCacheKeys.ip(requireText(p.get("ip"), "ip"), trimToNull(p.get("lang")));
         };
+    }
+
+    private static String buildSearchKey(Map<String, String> p) {
+        String kw = trimToNull(p.get("keyword"));
+        if (kw == null || kw.length() < 2 || kw.length() > 64
+                || kw.indexOf('%') >= 0 || kw.indexOf('_') >= 0) {
+            throw new IllegalArgumentException("keyword 非法");
+        }
+        Integer level = parseOptionalInt(p.get("level"));
+        if (level != null && (level < 1 || level > 5)) {
+            throw new IllegalArgumentException("level 范围 1~5");
+        }
+        int limit = resolvePostalLimit(p.get("limit"));
+        return GeoCacheKeys.search(requireIso2(p.get("countryCode")), level, kw, limit);
+    }
+
+    private static String buildPostalCityKey(Map<String, String> p) {
+        String city = trimToNull(p.get("city"));
+        if (city == null) {
+            throw new IllegalArgumentException("city 不能为空");
+        }
+        List<String> variants = PostalCodeNormalizer.queryVariants(city);
+        if (variants.isEmpty()) {
+            throw new IllegalArgumentException("city 归一化后为空");
+        }
+        String alt = variants.size() > 1 ? variants.get(1) : null;
+        return GeoCacheKeys.postalCity(
+                requireIso2(p.get("countryCode")),
+                variants.get(0),
+                alt,
+                resolvePostalLimit(p.get("limit")));
+    }
+
+    private static int resolvePostalLimit(String raw) {
+        String t = trimToNull(raw);
+        if (t == null) {
+            return 20;
+        }
+        int n = Integer.parseInt(t);
+        if (n < 1 || n > 100) {
+            throw new IllegalArgumentException("limit 范围 1~100");
+        }
+        return n;
     }
 
     public Map<String, Object> toView() {
@@ -166,6 +247,14 @@ public enum GeoCacheKeyType {
         }
         String t = s.trim();
         return t.isEmpty() ? null : t;
+    }
+
+    private static String requireText(String raw, String field) {
+        String t = trimToNull(raw);
+        if (t == null) {
+            throw new IllegalArgumentException(field + " 不能为空");
+        }
+        return t;
     }
 
     private static String requireIso2(String raw) {

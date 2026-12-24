@@ -1,0 +1,36 @@
+[plan] 官方快照行=41,908，写入 geo_region 共 41,909 行（含 CN 国节点）
+[plan] 平台层级分布: {1: 1, 2: 31, 4: 2845, 5: 38699, 3: 333}
+[plan] region_type 分布: {'COUNTRY': 1, 'MUNICIPALITY': 4, 'DISTRICT': 976, 'STREET': 9144, 'TOWNSHIP': 8019, 'TOWN': 21536, 'PROVINCE': 27, 'CITY': 690, 'COUNTY': 1472, 'PREFECTURE': 40}
+[plan] ID 分配: 45 (CN) + 41,908 个新 ID，区间 600000701..600,042,608；序列 next_id -> 600,042,609
+[plan] 坐标命中: {1: 31, 3: 2843, 2: 333}；缺失: [('653228000000', '和康县', '653228'), ('653229000000', '和安县', '653229')]
+[plan] 叶子节点: L2=0 L3=0 L4=8（L4 叶子为官方无乡级：如三亚各区/三沙各区/龙港市/金门县）
+[plan] 新设/变更核对: {'653228000000': '和康县', '653229000000': '和安县', '500157000000': '两江新区'}
+[path] 北京东城东华门街道: 北京市 -> 东城区 -> 东华门街道
+[path] 东莞石碣镇: 广东省 -> 东莞市 -> 石碣镇
+[path] 济源沁园街道: 河南省 -> 济源市 -> 沁园街道
+[path] 和康昆岭镇: 新疆维吾尔自治区 -> 和田地区 -> 和康县 -> 昆岭镇
+[path] 两江人和街道: 重庆市 -> 两江新区 -> 人和街道
+[path] 三亚天涯区: 海南省 -> 三亚市 -> 天涯区
+[path] 温州龙港市: 浙江省 -> 温州市 -> 龙港市
+[plan] 官方快照行=41,908，写入 geo_region 共 41,909 行（含 CN 国节点）
+[plan] 平台层级分布: {1: 1, 2: 31, 4: 2845, 5: 38699, 3: 333}
+[plan] region_type 分布: {'COUNTRY': 1, 'MUNICIPALITY': 4, 'DISTRICT': 976, 'STREET': 9144, 'TOWNSHIP': 8019, 'TOWN': 21536, 'PROVINCE': 27, 'CITY': 690, 'COUNTY': 1472, 'PREFECTURE': 40}
+[plan] ID 分配: 45 (CN) + 41,908 个新 ID，区间 600000701..600,042,608；序列 next_id -> 600,042,609
+[plan] 坐标命中: {1: 31, 3: 2843, 2: 333}；缺失: [('653228000000', '和康县', '653228'), ('653229000000', '和安县', '653229')]
+[plan] 叶子节点: L2=0 L3=0 L4=8（L4 叶子为官方无乡级：如三亚各区/三沙各区/龙港市/金门县）
+[plan] 新设/变更核对: {'653228000000': '和康县', '653229000000': '和安县', '500157000000': '两江新区'}
+[path] 北京东城东华门街道: 北京市 -> 东城区 -> 东华门街道
+[path] 东莞石碣镇: 广东省 -> 东莞市 -> 石碣镇
+[path] 济源沁园街道: 河南省 -> 济源市 -> 沁园街道
+[path] 和康昆岭镇: 新疆维吾尔自治区 -> 和田地区 -> 和康县 -> 昆岭镇
+[path] 两江人和街道: 重庆市 -> 两江新区 -> 人和街道
+[path] 三亚天涯区: 海南省 -> 三亚市 -> 天涯区
+[path] 温州龙港市: 浙江省 -> 温州市 -> 龙港市
+[backup] geo_country_cn_bak_20261225: 1 行；geo_region_cn_bak_20261225: 0 行；geo_region_id_seq_cn_bak_20261225: 5 行
+[apply] 写入 geo_region=41,909（lvl={1: 1, 2: 31, 3: 333, 4: 2845, 5: 38699}），orphan=0，bad_path=0，dup_code=0；CN status=1 max_level=5；seq 600,000,701->600,042,609；geo_region_point CN=3207；batch=16；5.1s
+[samples] ((600000703, '东华门街道', 5, 'STREET', None, None), (600022457, '沁园街道', 5, 'STREET', None, None), (600027424, '石碣镇', 5, 'TOWN', None, None), (600029953, '人和街道', 5, 'STREET', None, None), (600042202, '昆岭镇', 5, 'TOWN', None, None))
+[backup] geo_country_cn_bak_20261225 / geo_region_cn_bak_20261225 / geo_region_id_seq_cn_bak_20261225
+[rollback] 停应用后执行：
+  /usr/bin/python3 scripts/geo/42_import_cn_admin.py --rollback --backup-suffix 20261225
+  然后清 Redis platform:geo:* 并重启应用
+[next] 清缓存 platform:geo:* 后验证 /countries、/regions/children、/regions/path、/regions/search 并更新文档
