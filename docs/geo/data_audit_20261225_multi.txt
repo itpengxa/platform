@@ -1,0 +1,23 @@
+[PASS] hierarchy.orphan: 孤儿节点(level>=2): 0
+[PASS] hierarchy.cross_country: 跨国父级: 0
+[PASS] hierarchy.path: path 与父路径不一致: 0
+[INFO] hierarchy.mixed_level: 父子 level 不连续（混合层级规则：L4直挂L2/L5直挂L3等）: 652585
+[PASS] vn.l3.parent_semantics: VN L3 共 3321：父级与 source_id 省码不一致=0、无 L2=0、source_id 格式异常=0
+[PASS] vn.l3.duplicate_code: VN L3 code 重复组数: 0
+[INFO] vn.l4.direct_l2: VN L4 直挂 L2（无 L3 祖先，不继承邮编）: 4 条；VN 各层={1: 1, 2: 34, 3: 3321, 4: 56819, 5: 138316}
+[PASS] vn.official: VN L3 对官方 xa.csv：省份一致 3321/3321，不一致 0，未匹配 0
+[PASS] idseq.global: 全局序列 level=0 next_id=600,042,609 vs 全表最大 ID=600,042,608（geo_region=600,042,608, l5=546,746,686）
+[PASS] cn.admin: 中国大陆 L1-L5：启用=1、max_level=5、节点 41,909（{1: 1, 2: 31, 3: 333, 4: 2845, 5: 38699}）、孤儿=0、path 异常=0、新设/变更(和康/和安/两江)=3/3
+[PASS] geo.fr: 法国层级：L3 省=101，正确挂 L2=101，L3 path 异常=0，L4 异常=0，Paris path=/75/20006348/30165578/（应 .../20006348/30165578/）
+[PASS] postal.empty: 邮编表 1,842,048 行/112 国；空 postal=0、空归一化城市=0
+[PASS] postal.vn.l3: VN L3 邮编覆盖 3321/3321
+[PASS] postal.vn.refs: VN 邮编 region_id 悬空=0、province_region_id 悬空=0
+[PASS] postal.bind.refs: 非 VN(GeoNames) 节点绑定悬空引用=0；已绑定 province=1054024/1713885 (61.5%)、region=770891/1713885 (45.0%)
+[PASS] postal.jp.official: JP 官方 KEN_ALL：124,842 行，region 绑定=124,842、province 绑定=124,842、悬空=0
+[PASS] postal.source.registry: 邮编来源注册表：3 个源；VN/JP 官方 official=1 + GEONAMES 已登记=True
+[WARN] postal.global: 启用国家邮编覆盖：112/228 有数据，116 无数据（GeoNames 兜底，不等同于每城覆盖）
+[INFO] postal.cn: 中国大陆邮编（GeoNames 社区源）：2,352 行/2,349 码；绑定区县/地市=2,089、绑定省级=2,352（未匹配仅保省级）；非官方数据，详见中国报告
+[INFO] postal.admin2: IN/ID admin2 回填（V13）：IN=155,528/155,537，ID=79,489/81,049；IN/ID 城市/县查询按 admin2 优先（Kota Bandung/Kota Denpasar/Mumbai 等）
+[INFO] legacy.snapshots: 历史 geo_region_<cc> 快照表：已归档清理（0 张）
+
+PASS checks=21 fail=0 warn=1 elapsed=54.3s

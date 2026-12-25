@@ -1,0 +1,71 @@
+# 欧洲层级修复 + 邮编 admin2 回填证据（2026-12-25，第 5 轮）
+
+## 1. 法国（FR）L3 省→L2 大区层级修复（scripts/geo/45_repair_fr_hierarchy.py）
+
+```text
+[plan] FR L1 root=75（/75/）；L2 大区=18；L3 省=101；L4 公社=34,875
+[plan] 需修复 L3 parent/path=0；L4 path=0
+  Paris: L2 20006348 -> 20006348 | /75/20006348/30165578/ -> /75/20006348/30165578/
+[plan] L3 父级错挂=0（其余仅重建 path）；L4 仅重建 path
+[dry-run] 未写库（0.9s）；--apply 将写备份 + 事务重建
+[plan] raw=/tmp/postal/allCountries.txt countries=['IN', 'ID'] raw_rows=236,628 mapping_keys=235,201 conflicts=6 db_rows=236,586 matched=235,017 id_province_norm_updates=0
+  IN sample rows: [('744301', 'Sawai'), ('744301', 'Kakana'), ('744301', 'Mus')]
+  ID sample rows: [('10110', 'Gambir'), ('10120', 'Kebon Kelapa'), ('10130', 'Petojo Utara')]
+[plan] 将回填 admin2 行数=235,017；ID province_name_norm 更新=0 组
+[dry-run] 当前 admin2 样例统计（未写入）: [('IN', 'mumbai', (238, '400001', '400104')), ('IN', 'newdelhi', (7, '110001', '110098')), ('ID', 'denpasar', (43, '80111', '80239')), ('ID', 'bandung', (431, '40111', '40973')), ('ID', 'jakarta', (0, None, None))]
+[dry-run] 未写库；约 235,017 行 admin2 + 0 组省 norm（21.5s）
+```
+
+说明：dry-run 后执行 apply / rollback / apply 闭环，批次见下表；最终 Paris path=/75/20006348/30165578/。
+
+## 2. IN/ID 邮编 admin2 回填（scripts/geo/44_backfill_postal_admin2.py）
+
+```text
+[plan] raw=/tmp/postal/allCountries.txt countries=['IN', 'ID'] raw_rows=236,628 mapping_keys=235,201 conflicts=6 db_rows=236,586 matched=235,017 id_province_norm_updates=0
+  IN sample rows: [('744301', 'Sawai'), ('744301', 'Kakana'), ('744301', 'Mus')]
+  ID sample rows: [('10110', 'Gambir'), ('10120', 'Kebon Kelapa'), ('10130', 'Petojo Utara')]
+[plan] 将回填 admin2 行数=235,017；ID province_name_norm 更新=0 组
+[dry-run] 当前 admin2 样例统计（未写入）: [('IN', 'mumbai', (238, '400001', '400104')), ('IN', 'newdelhi', (7, '110001', '110098')), ('ID', 'denpasar', (43, '80111', '80239')), ('ID', 'bandung', (431, '40111', '40973')), ('ID', 'jakarta', (0, None, None))]
+[dry-run] 未写库；约 235,017 行 admin2 + 0 组省 norm（21.5s）
+```
+
+说明：回填前 IN 0 / ID 0；回填后 IN=155,528/155,537，ID=79,489/81,049（admin2_norm 非空）；ID province_name_norm 更新 28,868 行（去 Provinsi 前缀）。
+
+## 3. 批次台账（geo_import_batch 18~23）
+```text
+id	job	status	rows_read	rows_written	backup_ref
+18	fr_hierarchy_repair	SUCCESS	34976	20031	geo_region_fr_bak_20261225_t(34976)
+19	fr_hierarchy_rollback	SUCCESS	34976	20031	geo_region_fr_bak_20261225_t
+20	fr_hierarchy_repair	SUCCESS	34976	20031	geo_region_fr_bak_20261225(34976)
+21	postal_admin2_backfill	SUCCESS	236628	235017	geo_postal_code_admin2_bak_20261225_t(236586)
+22	postal_admin2_rollback	SUCCESS	236586	235560	geo_postal_code_admin2_bak_20261225_t
+23	postal_admin2_backfill	SUCCESS	236628	235017	geo_postal_code_admin2_bak_20261225(236586)
+```
+
+## 4. 回滚测试记录
+- 45 --rollback --backup-suffix 20261225_t（batch 19）：恢复 20,031 行 L3/L4（backup 34,976）；Paris path 回到 /75/20006343/30165536/30165578/；随后重做最终 apply（batch 20）。
+- 44 --rollback --backup-suffix 20261225_t（batch 22）：恢复 235,560 行（backup 236,586）；admin2_norm 非空回 0；随后重做最终 apply（batch 23）。
+- 测试后缀备份表已 DROP；最终备份表保留：geo_region_fr_bak_20261225(34,976 行)、geo_postal_code_admin2_bak_20261225(236,586 行)。
+
+## 5. 最终校验
+```text
+v
+FR L3=101
+v
+FR L3->L2=101
+v
+Paris path=/75/20006348/30165578/
+v
+admin2 IN=155528, ID=79489
+v
+ID Denpasar=43
+v
+IN Mumbai=238
+```
+
+## 6. 回滚命令
+```bash
+/usr/bin/python3 scripts/geo/44_backfill_postal_admin2.py --rollback --backup-suffix 20261225
+/usr/bin/python3 scripts/geo/45_repair_fr_hierarchy.py --rollback --backup-suffix 20261225
+# 清 Redis platform:geo:* 并重启/等待缓存失效
+```

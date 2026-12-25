@@ -23,6 +23,8 @@ public class PostalCodeVO implements Serializable {
     private String cityName;
     /** 省/州/直辖市名（本地名，可空） */
     private String provinceName;
+    /** 二级行政区名（GeoNames admin2；IN 县/ID 市·县，可空） */
+    private String admin2Name;
     /** 命中的基层区划节点 ID（VN 为 L3 坊/社），可空 */
     private Long regionId;
     /** 命中的省级区划节点 ID（VN 为 L2），可空 */
@@ -42,6 +44,8 @@ public class PostalCodeVO implements Serializable {
     public void setCityName(String cityName) { this.cityName = cityName; }
     public String getProvinceName() { return provinceName; }
     public void setProvinceName(String provinceName) { this.provinceName = provinceName; }
+    public String getAdmin2Name() { return admin2Name; }
+    public void setAdmin2Name(String admin2Name) { this.admin2Name = admin2Name; }
     public Long getRegionId() { return regionId; }
     public void setRegionId(Long regionId) { this.regionId = regionId; }
     public Long getProvinceRegionId() { return provinceRegionId; }

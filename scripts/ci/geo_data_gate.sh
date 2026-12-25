@@ -31,6 +31,8 @@ offline() {
     "$ROOT/scripts/geo/41_extract_cn_coords.py" \
     "$ROOT/scripts/geo/42_import_cn_admin.py" \
     "$ROOT/scripts/geo/43_import_cn_postal.py" \
+    "$ROOT/scripts/geo/44_backfill_postal_admin2.py" \
+    "$ROOT/scripts/geo/45_repair_fr_hierarchy.py" \
     "$ROOT/scripts/geo/geo_batch.py"
   local required=(
     "sql/geo_postal_code_007.sql"
@@ -39,8 +41,10 @@ offline() {
     "platform-bootstrap/src/main/resources/db/migration/V9__geo_import_batch.sql"
     "platform-bootstrap/src/main/resources/db/migration/V11__geo_postal_jp_source.sql"
     "platform-bootstrap/src/main/resources/db/migration/V12__geo_cn_enable.sql"
+    "platform-bootstrap/src/main/resources/db/migration/V13__geo_postal_admin2.sql"
     "sql/geo_postal_source_011.sql"
     "sql/geo_cn_enable_012.sql"
+    "sql/geo_postal_admin2_013.sql"
     "scripts/geo/data/cn_admin/cn_dmfw_20261225.csv"
     "scripts/geo/data/cn_admin/cn_dmfw_20261225.manifest.json"
     "scripts/geo/data/cn_admin/cn_coords_2025.csv"
@@ -55,6 +59,12 @@ offline() {
     "docs/geo/中国大陆行政区划数据_L1-L5_20261225.md"
     "docs/geo/项目结构评审与改进建议.md"
     "docs/geo/邮政编号接口与数据覆盖.md"
+    "docs/geo/多国高保功能测试与修复报告_20261225.md"
+    "docs/geo/multi_country_self_test_20261225.txt"
+    "docs/geo/swagger_groups_20261225.txt"
+    "docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt"
+    "docs/geo/data_audit_20261225_multi.txt"
+    "docs/geo/city_postal_audit_20261225_multi.md"
   )
   local f
   for f in "${required[@]}"; do

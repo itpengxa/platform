@@ -30,6 +30,18 @@ class PostalCodeNormalizerTest {
     }
 
     @Test
+    void normalize_indonesianAdminPrefixes() {
+        assertEquals("bandung", PostalCodeNormalizer.normalize("Kota Bandung"));
+        assertEquals("badung", PostalCodeNormalizer.normalize("Kabupaten Badung"));
+        assertEquals("jakartaselatan", PostalCodeNormalizer.normalize("Kota Administrasi Jakarta Selatan"));
+        assertEquals("medan", PostalCodeNormalizer.normalize("Kota Medan"));
+        assertEquals("bali", PostalCodeNormalizer.normalize("Provinsi Bali"));
+        assertEquals("jawatimur", PostalCodeNormalizer.normalize("Provinsi Jawa Timur"));
+        // 普通地名不被误删
+        assertEquals("kotabaru", PostalCodeNormalizer.normalize("Kotabaru"));
+    }
+
+    @Test
     void normalize_latinAndUnicodeNames() {
         assertEquals("newyork", PostalCodeNormalizer.normalize("New York"));
         assertEquals("stlouis", PostalCodeNormalizer.normalize("St. Louis"));

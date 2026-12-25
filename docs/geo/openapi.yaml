@@ -1,8 +1,7 @@
 openapi: 3.0.1
 info:
   title: Platform GEO API
-  description: 全球行政区划 / 邮政编码 / 经纬度反查 / 缺省上报与管理端接口。用户侧 /api/geo/v1/** 走 Token 鉴权（test 可关）与 IP 限流；管理端 /admin/** 走管理员会话（X-Admin-Token）或兼容
-    X-Admin-Secret。
+  description: 用户侧 API：/api/geo/v1/** 与 /api/platform/v1/auth/**；管理端：/admin/**。Swagger UI 顶部下拉可切换「API 接口 / Admin 管理接口」。
   version: 1.0.0
 servers:
 - url: http://127.0.0.1:8088
@@ -2036,6 +2035,8 @@ components:
         cityName:
           type: string
         provinceName:
+          type: string
+        admin2Name:
           type: string
         regionId:
           type: integer

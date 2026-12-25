@@ -1,0 +1,75 @@
+# Swagger UI 分组配置验证（2026-12-25，本地 test profile）
+GET /v3/api-docs/swagger-config:
+{
+  "urls": [
+    {
+      "url": "/v3/api-docs/api",
+      "name": "API 接口"
+    },
+    {
+      "url": "/v3/api-docs/admin",
+      "name": "Admin 管理接口"
+    }
+  ],
+  "urlsPrimaryName": null,
+  "configUrl": "/v3/api-docs/swagger-config",
+  "oauth2RedirectUrl": "http://127.0.0.1:8088/swagger-ui/oauth2-redirect.html"
+}
+
+## API 接口  /v3/api-docs/api  paths=10
+  /api/geo/v1/countries
+  /api/geo/v1/geocode/ip
+  /api/geo/v1/geocode/reverse
+  /api/geo/v1/postal-codes
+  /api/geo/v1/regions/children
+  /api/geo/v1/regions/search
+  /api/geo/v1/regions/tree
+  /api/geo/v1/regions/{id}/path
+  /api/geo/v1/report/missing
+  /api/platform/v1/auth/token/issue
+
+## Admin 管理接口  /v3/api-docs/admin  paths=41
+  /admin/geo/v1/cache/build-key
+  /admin/geo/v1/cache/clear
+  /admin/geo/v1/cache/evict
+  /admin/geo/v1/cache/key-types
+  /admin/geo/v1/cache/query
+  /admin/geo/v1/cache/stats
+  /admin/geo/v1/regions
+  /admin/geo/v1/regions-l5
+  /admin/geo/v1/regions-l5/page
+  /admin/geo/v1/regions-l5/{id}
+  /admin/geo/v1/regions-l5/{id}/status
+  /admin/geo/v1/regions/page
+  /admin/geo/v1/regions/{id}
+  /admin/geo/v1/regions/{id}/status
+  /admin/geo/v1/reports/page
+  /admin/geo/v1/reports/{id}/approve
+  /admin/geo/v1/reports/{id}/reject
+  /admin/platform/v1/admins
+  /admin/platform/v1/admins/page
+  /admin/platform/v1/admins/{id}/password
+  /admin/platform/v1/admins/{id}/status
+  /admin/platform/v1/auth/login
+  /admin/platform/v1/auth/logout
+  /admin/platform/v1/auth/me
+  /admin/platform/v1/clients
+  /admin/platform/v1/clients/page
+  /admin/platform/v1/clients/{id}
+  /admin/platform/v1/clients/{id}/status
+  /admin/platform/v1/configs
+  /admin/platform/v1/configs/create
+  /admin/platform/v1/configs/reload
+  /admin/platform/v1/configs/reset
+  /admin/platform/v1/configs/{group}
+  /admin/platform/v1/operation-logs
+  /admin/platform/v1/stats/by-client
+  /admin/platform/v1/stats/hot-regions
+  /admin/platform/v1/stats/overview
+  /admin/platform/v1/stats/timeline
+  /admin/platform/v1/tokens/issue
+  /admin/platform/v1/tokens/page
+  /admin/platform/v1/tokens/{id}/revoke
+
+## 聚合 /v3/api-docs paths=51（保留兼容；51 = API 10 + Admin 41）
+PostalCodeVO.admin2Name in schema: True

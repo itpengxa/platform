@@ -30,11 +30,17 @@ public final class StreetUpwardMatcher {
                     new int[]{4, 3}),
             new MatchStage("CITY",
                     new String[]{"city", "town", "municipality", "village", "hamlet"},
-                    new int[]{3, 2}),
+                    new int[]{4, 3, 2}),
             new MatchStage("STATE",
                     new String[]{"state", "province", "region", "state_district"},
                     new int[]{2})
     );
+
+    /** 前缀匹配在街道/区县阶段仅接受邻近候选（公里）；无坐标或远距离前缀留待后续阶段精确命中。 */
+    private static final double PREFIX_ACCEPT_KM = 25.0;
+    private static final int RANK_CONTAINS = 200;
+    /** 同强度候选距离差超过该阈值时以距离优先（如 Westminster L3 伦敦 vs Cheshire L4 同名 ward 相距 250km）。 */
+    private static final double DISTANCE_TIE_KM = 25.0;
 
     private StreetUpwardMatcher() {
     }
@@ -119,9 +125,88 @@ public final class StreetUpwardMatcher {
     }
 
     /**
-     * 在候选区划中择优：精确 &gt; 包含 &gt; 前缀命中，同分再比坐标距离。
+     * 候选比较（无州/省上下文）：命中强度（精确 300 &gt; 词内包含 200 &gt; 词首前缀 100）优先，
+     * 同强度优先更深层级，再比距离。
+     * <p>层级优先用于消歧同名的 L2/L3/L4（如 Madrid 既是大区/省也是市镇，取更细节点）。</p>
+     */
+    static boolean betterHit(ScoredHit candidate, ScoredHit current) {
+        return betterHit(candidate, current, null);
+    }
+
+    /**
+     * 候选比较（带原始地址 state/province 对应的 L2 上下文）：
+     * 强度 &gt; 是否位于同一 L2（避免街坊名/同名小镇跨省误命中，如 Beauvais 的 quarter Argentine
+     * 误中 Savoie 的 Argentine 公社）&gt; 距离（差 &gt;25km 以近者优先）&gt; 层级（更深）&gt; 距离。
+     */
+    static boolean betterHit(ScoredHit candidate, ScoredHit current, Long preferredStateId) {
+        if (candidate == null) {
+            return false;
+        }
+        if (current == null) {
+            return true;
+        }
+        if (candidate.rank() != current.rank()) {
+            return candidate.rank() > current.rank();
+        }
+        if (preferredStateId != null) {
+            boolean cMatch = inState(candidate.region(), preferredStateId);
+            boolean bMatch = inState(current.region(), preferredStateId);
+            if (cMatch != bMatch) {
+                return cMatch;
+            }
+        }
+        boolean candKnown = candidate.distanceKm() < Double.MAX_VALUE;
+        boolean curKnown = current.distanceKm() < Double.MAX_VALUE;
+        if (candKnown && curKnown
+                && Math.abs(candidate.distanceKm() - current.distanceKm()) > DISTANCE_TIE_KM) {
+            return candidate.distanceKm() < current.distanceKm();
+        }
+        int cl = candidate.region().getLevel() == null ? 0 : candidate.region().getLevel();
+        int bl = current.region().getLevel() == null ? 0 : current.region().getLevel();
+        if (cl != bl) {
+            return cl > bl;
+        }
+        return candidate.distanceKm() < current.distanceKm();
+    }
+
+    /**
+     * 阶段命中是否可直接采信（避免弱前缀跨阶段误命中）：
+     * <ul>
+     *   <li>EXACT/CONTAINS：直接采信（如 Madrid ↔ Madrid、Denpasar ↔ Kota Denpasar）；</li>
+     *   <li>STREET/DISTRICT 的 PREFIX：仅当候选有坐标且 ≤25km（如 NL 街道），否则延后，
+     *       继续尝试 CITY/STATE 的精确命中（避免 Mitte → Mittelsachsen、Sol → Solana de los Barros）；</li>
+     *   <li>CITY/STATE 的 PREFIX：作为兜底采信。</li>
+     * </ul>
+     *
+     * @param stageIndex 阶段序号（0=STREET,1=DISTRICT,2=CITY,3=STATE）
+     * @param hit        候选命中
+     * @return 是否立即采信
+     */
+    static boolean acceptAtStage(int stageIndex, ScoredHit hit) {
+        if (hit == null) {
+            return false;
+        }
+        if (hit.rank() >= RANK_CONTAINS) {
+            return true;
+        }
+        if (stageIndex <= 1) {
+            return hit.distanceKm() <= PREFIX_ACCEPT_KM;
+        }
+        return true;
+    }
+
+    /**
+     * 在候选区划中择优：精确 &gt; 包含 &gt; 前缀命中，同分再比层级与坐标距离。
      */
     public static ScoredHit pickBest(List<GeoRegion> hits, String query, double lat, double lon) {
+        return pickBest(hits, query, lat, lon, null);
+    }
+
+    /**
+     * 在候选区划中择优（带原始地址 state 对应的 L2 上下文，优先同省/州候选）。
+     */
+    public static ScoredHit pickBest(List<GeoRegion> hits, String query, double lat, double lon,
+                                     Long preferredStateId) {
         if (hits == null || hits.isEmpty() || !StringUtils.hasText(query)) {
             return null;
         }
@@ -132,12 +217,34 @@ public final class StreetUpwardMatcher {
             if (score == null) {
                 continue;
             }
-            if (best == null || score.rank > best.rank
-                    || (score.rank == best.rank && score.distanceKm < best.distanceKm)) {
-                best = new ScoredHit(r, score.reason, score.rank, score.distanceKm);
+            ScoredHit candidate = new ScoredHit(r, score.reason, score.rank, score.distanceKm);
+            if (betterHit(candidate, best, preferredStateId)) {
+                best = candidate;
             }
         }
         return best;
+    }
+
+    /** 候选区划是否位于指定的 L2（按 path 中是否包含 /stateId/ 判断）。 */
+    static boolean inState(GeoRegion region, Long stateId) {
+        if (region == null || stateId == null || !StringUtils.hasText(region.getPath())) {
+            return false;
+        }
+        return region.getPath().contains("/" + stateId + "/");
+    }
+
+    /** 原始 OSM state/province/region 名是否与某个 L2 区划名（本地/英文/中文）精确匹配（忽略大小写）。 */
+    public static boolean matchesStateName(GeoRegion region, String rawState) {
+        if (region == null || !StringUtils.hasText(rawState)) {
+            return false;
+        }
+        String target = rawState.trim();
+        for (String name : namesOf(region)) {
+            if (name.equalsIgnoreCase(target)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Score scoreRegion(GeoRegion r, String qLower, double lat, double lon) {
@@ -150,15 +257,17 @@ public final class StreetUpwardMatcher {
                 rank = 300;
                 break;
             }
-            if (n.contains(qLower) || qLower.contains(n)) {
-                if (rank < 200) {
-                    reason = "CONTAINS";
-                    rank = 200;
-                }
-            } else if (n.startsWith(qLower) || qLower.startsWith(n)) {
+            // 先判断词首前缀（如 Mittelfischbach ← Mitte = PREFIX 100），再判断词内包含
+            // （如 Kota Denpasar ← Denpasar = CONTAINS 200）；避免词首前缀被误当作强包含。
+            if (n.startsWith(qLower) || qLower.startsWith(n)) {
                 if (rank < 100) {
                     reason = "PREFIX";
                     rank = 100;
+                }
+            } else if (n.contains(qLower) || qLower.contains(n)) {
+                if (rank < 200) {
+                    reason = "CONTAINS";
+                    rank = 200;
                 }
             }
         }

@@ -99,6 +99,29 @@
         LIMIT #{limit}
     </select>
 
+    <!-- 反查向上匹配兜底：仅 L2/L3，名称/英文/中文中以「完整词」出现（前有空格，后为空格或结尾）；
+         用于 Kota/Kabupaten/Provinsi 等行政前缀（如 "Kota Denpasar" ← "Denpasar"、
+         "Kota Administrasi Jakarta Selatan" ← "Jakarta Selatan"），
+         不匹配 "Mittelsachsen" ← "Mitte"（词内前缀）或 "Gallegos de Solmirón" ← "Sol"（词首前缀），
+         避免欧洲反查误命中。 -->
+    <select id="searchLoose" resultType="com.caopan.platform.geo.entity.GeoRegion">
+        SELECT <include refid="RegionColumns"/>
+        FROM geo_region
+        WHERE status = 1
+          AND country_code = #{countryCode}
+          AND level IN (2, 3)
+          AND (
+            name LIKE CONCAT('% ', #{keyword}, ' %')
+            OR name LIKE CONCAT('% ', #{keyword})
+            OR name_en LIKE CONCAT('% ', #{keyword}, ' %')
+            OR name_en LIKE CONCAT('% ', #{keyword})
+            OR name_ch LIKE CONCAT('% ', #{keyword}, ' %')
+            OR name_ch LIKE CONCAT('% ', #{keyword})
+          )
+        ORDER BY level DESC, sort ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
     <select id="countChildrenByParentIds" resultType="map">
         SELECT parent_id AS parentId, COUNT(*) AS cnt
         FROM geo_region

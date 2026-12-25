@@ -10,6 +10,7 @@
   C. ID 序列：geo_region_id_seq level=0 全局序列存在且 next_id > 全表（geo_region + geo_region_l5）MAX(id)
   D. 邮编：源/国家/空值；VN 官方源覆盖/悬空；JP 官方源（KEN_ALL）绑定/悬空；GeoNames 绑定/悬空；
      来源注册表（geo_postal_source）；启用国家覆盖/缺口计数（城市级覆盖明细见 37_audit_city_postal.py）
+  C2. 法国层级：FR L3 省→L2 大区 101/101 正确、path 一致、Paris 归 Île-de-France（FAIL）
   E. 历史快照：剩余 geo_region_<cc> 快照表数量/大小（仅 WARN，不 FAIL；归档后可忽略）
 
 用法：
@@ -206,6 +207,29 @@ def main():
             {"levels": cn_lv, "total": cn_total, "orphan": cn_orphan, "bad_path": cn_bad_path,
              "status": cn_row[0] if cn_row else None, "max_level": cn_row[1] if cn_row else None})
 
+        # ---------- C2. 法国层级修复核对（欧洲重点测试发现并修复：L3 省→L2 大区） ----------
+        cur.execute("SELECT COUNT(*) FROM geo_region WHERE country_code='FR' AND level=3 AND status=1")
+        fr_l3 = int(cur.fetchone()[0] or 0)
+        cur.execute("SELECT COUNT(*) FROM geo_region r JOIN geo_region p ON p.id=r.parent_id "
+                    "WHERE r.country_code='FR' AND r.level=3 AND r.status=1 AND p.country_code='FR' AND p.level=2")
+        fr_l3_ok = int(cur.fetchone()[0] or 0)
+        cur.execute("SELECT COUNT(*) FROM geo_region r JOIN geo_region p ON p.id=r.parent_id "
+                    "WHERE r.country_code='FR' AND r.level=3 AND r.status=1 AND r.path <> CONCAT(p.path, r.id, '/')")
+        fr_l3_bad_path = int(cur.fetchone()[0] or 0)
+        cur.execute("SELECT COUNT(*) FROM geo_region r JOIN geo_region p ON p.id=r.parent_id "
+                    "WHERE r.country_code='FR' AND r.level=4 AND r.status=1 "
+                    "AND (p.level <> 3 OR r.path <> CONCAT(p.path, r.id, '/'))")
+        fr_l4_bad = int(cur.fetchone()[0] or 0)
+        cur.execute("SELECT path FROM geo_region WHERE country_code='FR' AND level=3 AND name='Paris' AND status=1")
+        fr_paris_row = cur.fetchone()
+        fr_paris = fr_paris_row[0] if fr_paris_row else None
+        fr_ok = (fr_l3 == 101 and fr_l3_ok == 101 and fr_l3_bad_path == 0 and fr_l4_bad == 0
+                 and fr_paris is not None and fr_paris.endswith("/20006348/30165578/"))
+        add("FAIL", "geo.fr", fr_ok,
+            f"法国层级：L3 省={fr_l3}，正确挂 L2={fr_l3_ok}，L3 path 异常={fr_l3_bad_path}，L4 异常={fr_l4_bad}，"
+            f"Paris path={fr_paris}（应 .../20006348/30165578/）",
+            {"l3": fr_l3, "l3_ok": fr_l3_ok, "l3_bad_path": fr_l3_bad_path, "l4_bad": fr_l4_bad, "paris_path": fr_paris})
+
         # ---------- D. 邮编 ----------
         cur.execute(
             "SELECT source, COUNT(*), COUNT(DISTINCT country_code), SUM(postal_code=''), SUM(city_name_norm='') "
@@ -299,6 +323,22 @@ def main():
             f"中国大陆邮编（GeoNames 社区源）：{cn_p_rows:,} 行/{cn_p_codes:,} 码；绑定区县/地市={cn_p_reg:,}、"
             f"绑定省级={cn_p_prov:,}（未匹配仅保省级）；非官方数据，详见中国报告",
             {"rows": cn_p_rows, "postcodes": cn_p_codes, "region_bound": cn_p_reg, "province_bound": cn_p_prov})
+
+        # IN/ID admin2 回填观测（V13；城市/县邮编检索排序，见 44_backfill_postal_admin2.py）
+        cur.execute("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() "
+                    "AND table_name='geo_postal_code' AND column_name='admin2_norm'")
+        has_admin2 = int(cur.fetchone()[0] or 0) == 1
+        adm = {}
+        if has_admin2:
+            cur.execute("SELECT country_code, COUNT(*), SUM(admin2_norm IS NOT NULL) FROM geo_postal_code "
+                        "WHERE country_code IN ('IN','ID') GROUP BY country_code")
+            for cc, total, filled in cur.fetchall():
+                adm[cc] = {"total": int(total), "filled": int(filled or 0)}
+        add("INFO", "postal.admin2", True,
+            f"IN/ID admin2 回填（V13）：IN={adm.get('IN', {}).get('filled', 0):,}/{adm.get('IN', {}).get('total', 0):,}，"
+            f"ID={adm.get('ID', {}).get('filled', 0):,}/{adm.get('ID', {}).get('total', 0):,}；"
+            "IN/ID 城市/县查询按 admin2 优先（Kota Bandung/Kota Denpasar/Mumbai 等）",
+            {"columns": has_admin2, "countries": adm})
 
         # ---------- E. 历史快照 ----------
         cur.execute(

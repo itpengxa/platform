@@ -32,6 +32,10 @@ public class GeoPostalCode {
     private String provinceName;
     /** 省名归一化检索键（无省名时为空串） */
     private String provinceNameNorm;
+    /** 二级行政区名（GeoNames admin2；IN 县/ID 市/县，可空） */
+    private String admin2Name;
+    /** 二级行政区归一化检索键（去 Kota/Kabupaten/Provinsi 等前缀，可空） */
+    private String admin2Norm;
     /** 命中的基层区划节点 ID（VN 为 L3 坊/社），可空 */
     private Long regionId;
     /** 命中的省级区划节点 ID（VN 为 L2），可空 */
@@ -65,6 +69,10 @@ public class GeoPostalCode {
     public void setProvinceName(String provinceName) { this.provinceName = provinceName; }
     public String getProvinceNameNorm() { return provinceNameNorm; }
     public void setProvinceNameNorm(String provinceNameNorm) { this.provinceNameNorm = provinceNameNorm; }
+    public String getAdmin2Name() { return admin2Name; }
+    public void setAdmin2Name(String admin2Name) { this.admin2Name = admin2Name; }
+    public String getAdmin2Norm() { return admin2Norm; }
+    public void setAdmin2Norm(String admin2Norm) { this.admin2Norm = admin2Norm; }
     public Long getRegionId() { return regionId; }
     public void setRegionId(Long regionId) { this.regionId = regionId; }
     public Long getProvinceRegionId() { return provinceRegionId; }

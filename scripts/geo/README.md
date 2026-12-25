@@ -36,6 +36,8 @@
 | `41_extract_cn_coords.py` | 从 xiangyuecn `ok_geo.csv` / `ok_data_level4.csv` 抽取中国大陆 L2–L4 坐标（3,250 行，GCJ-02）与拼音快照；仅保留中心坐标（不含 159MB 边界） |
 | `42_import_cn_admin.py` | **中国大陆 L1–L5 导入**（默认 dry-run；`--apply` 备份 3 表+批次+事务；GCJ→WGS 坐标；同步 `geo_region_point` 3,207 点；`--rollback` 已实测；`--sync-points` 可重建 CN 空间点） |
 | `43_import_cn_postal.py` | **中国大陆邮编（GeoNames CN，CC BY 4.0 社区源）**：2,352 行按省+4 位地码+拼音匹配官方节点（2,089 行绑定；263 行仅省级）；`--apply` 备份+批次；`--rollback` 已实测 |
+| `44_backfill_postal_admin2.py` | **IN/ID 邮编 admin2 回填**（GeoNames allCountries，CC BY 4.0；默认 dry-run；`--apply` 备份 `geo_postal_code_admin2_bak_<suffix>` + 批次；回填 235,017 行 + ID province norm 28,868 行；`--rollback` 已实测） |
+| `45_repair_fr_hierarchy.py` | **法国 L3 省→L2 大区 61 处错挂修复 + L4 path 重建**（INSEE 省码→大区码；默认 dry-run；`--apply` 备份 `geo_region_fr_bak_<suffix>` + 批次；`--rollback` 已实测） |
 | `data/cn_admin/` | CN 快照与来源：官方 DMFW CSV/manifest、坐标/拼音 CSV/manifest、GeoNames `CN.txt`+readme、`SOURCE.md`（哈希/许可/边界/已知缺口） |
 | `geo_batch.py` | 批次台账辅助（`geo_import_batch`）：`30/32/34/36/38/39` 的 `--apply` 自动记录 job/来源/行数/备份引用/耗时；表缺失时降级跳过 |
 
@@ -211,7 +213,12 @@ python3 35_plan_street_split.py
   - 坐标：xiangyuecn `ok_geo` 2025（MIT，GCJ-02→WGS84）；L2 31/31、L3 333/333、L4 2,843/2,845（和康/和安缺）；L5 无；`geo_region_point` 同步 CN 3,207 点；反查 `countryCode=CN` 增 L4 区县 15km 兜底；
   - 邮编：GeoNames CN（CC BY 4.0）2,352 行 → 2,089 行匹配（L4 1,829 / L3 260），263 行仅省级；CN L2–L4 城市级有效覆盖 3,062/3,209（95.4%）；`GeoServiceImpl` 增 L5 继承父 L4；
   - 回滚：`43 --rollback` → `42 --rollback`（删 CN 空间点/区划、恢复 country/seq）；备份 `geo_country_cn_bak_*`/`geo_region_cn_bak_*`/`geo_region_id_seq_cn_bak_*`/`geo_postal_code_cn_bak_*`；批次 8~17（测试/回滚/最终 16、17）；
-  - 门禁：`31` 增 `cn.admin`（FAIL）与 `postal.cn`（INFO）→ 带 `--vn-csv` 19 项（gate 默认 18 项）；`--all` 通过。
+  - 门禁：`31` 增 `cn.admin`（FAIL）与 `postal.cn`（INFO）→ 第四轮带 `--vn-csv` 19 项（gate 默认 18 项）；第五轮再增 `geo.fr`（FAIL）/`postal.admin2`（INFO）→ **21 项（gate 默认 20 项）**；`--all` 通过。
+- **多国重点与欧洲修复（第五轮，2026-12-25，详见 `docs/geo/多国高保功能测试与修复报告_20261225.md`）**：
+  - Swagger：`OpenApiConfig` 分组 `api`（10 paths）/`admin`（41 paths），Swagger UI 顶部下拉；聚合 `/v3/api-docs` 51 paths 保留；
+  - 反查：跨阶段择优（L4 城市/公社）、原始 state 同省/州优先、整词兜底 `searchLoose`（Kota/Kabupaten/Provinsi）、距离/层级 tie-break；巴黎/里昂/马赛/柏林/马德里/伦敦/Beauvais/Jakarta/Denpasar/Surabaya 全部修正；公共区域搜索前缀无结果回退整词；DE L2 省名包含兜底（`Berlin`→`Land Berlin`）；
+  - 数据：`44` IN/ID admin2 回填（IN 155,528 / ID 79,489；V13 列+索引；IN/ID 城市/县查询按 admin2 优先）；`45` FR 层级修复（61 省 + 19,970 L4 path；Paris `/75/20006348/30165578/`）；备份/回滚/重做批次 18~23；
+  - 测试：单测 **168（32 类）**；多国自测 **52 项（49 PASS / 0 FAIL / 3 INFO）**；`31` **21 项 PASS/1 WARN**；`37` 707,830 / 670,022（94.7%）/ 37,808；Flyway **V13**；库 **36 表 / 22.52 GiB**。
 - CI 数据门禁：`scripts/ci/geo_data_gate.sh --offline`（离线）/ `--live`（跑 31）/ `--city`（跑 37）/ `--all`；工作流见 `.github/workflows/`。
 
 ## 注意

@@ -239,6 +239,20 @@ public class GeoDataCache {
      * @param limit       条数上限
      * @return 命中列表，不会为 null
      */
+    /**
+     * 词边界宽松搜索（仅 L2/L3，公共搜索在前缀无结果时兜底；不缓存，命中率低）。
+     * 例：ID "Denpasar" → "Kota Denpasar"、"Jakarta Selatan" → "Kota Administrasi Jakarta Selatan"。
+     */
+    public List<GeoRegion> searchLoose(String keyword, String countryCode, int limit) {
+        String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
+        String kw = keyword == null ? "" : keyword.trim();
+        if (kw.length() < 2) {
+            return Collections.emptyList();
+        }
+        List<GeoRegion> rows = geoRegionMapper.searchLoose(kw, cc, limit);
+        return rows == null ? Collections.emptyList() : rows;
+    }
+
     public List<GeoRegion> search(String keyword, String countryCode, Integer level, int limit) {
         String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
         String kw = keyword == null ? "" : keyword.trim();

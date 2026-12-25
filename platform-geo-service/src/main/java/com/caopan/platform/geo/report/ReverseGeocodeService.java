@@ -271,6 +271,23 @@ public class ReverseGeocodeService implements GeoGeocodeService {
         return t;
     }
 
+    /** 原始地址 state/province/region → 本库 L2 区划 ID（精确同名），用于向上匹配的同省/州优先。 */
+    private Long resolvePreferredState(Map<String, String> address, String countryCode) {
+        for (String key : new String[]{"state", "province", "region"}) {
+            String val = address.get(key);
+            if (!StringUtils.hasText(val)) {
+                continue;
+            }
+            List<GeoRegion> hits = geoDataCache.search(val.trim(), countryCode, 2, 10);
+            for (GeoRegion r : hits) {
+                if (StreetUpwardMatcher.matchesStateName(r, val)) {
+                    return r.getId();
+                }
+            }
+        }
+        return null;
+    }
+
     private MatchWork matchStreetUpwardByName(
             GeocodeClient.ReverseResult raw, String lang, String preferCountry) {
         MatchWork match = new MatchWork("OSM_STREET_UPWARD");
@@ -283,22 +300,26 @@ public class ReverseGeocodeService implements GeoGeocodeService {
             match.trials.add(trial(1, "country_code", null, null, false, null, null, null, "NO_CANDIDATE"));
             return match;
         }
+        Long preferredStateId = resolvePreferredState(address, countryCode);
 
+        StreetUpwardMatcher.ScoredHit deferred = null;
+        int stageIndex = 0;
         for (StreetUpwardMatcher.MatchStage stage : StreetUpwardMatcher.stagesStreetUpward()) {
             List<Map.Entry<String, String>> candidates =
                     StreetUpwardMatcher.candidatesForStage(address, stage);
             if (candidates.isEmpty()) {
                 match.trials.add(trial(stage.tryLevels()[0], stage.name(), null, null,
                         false, null, null, null, "NO_CANDIDATE"));
+                stageIndex++;
                 continue;
             }
-            StreetUpwardMatcher.ScoredHit best = null;
+            StreetUpwardMatcher.ScoredHit stageBest = null;
             for (Map.Entry<String, String> cand : candidates) {
                 for (String query : StreetUpwardMatcher.searchQueries(cand.getValue())) {
                     for (int level : stage.tryLevels()) {
                         List<GeoRegion> hits = geoDataCache.search(query, countryCode, level, 20);
                         StreetUpwardMatcher.ScoredHit scored =
-                                StreetUpwardMatcher.pickBest(hits, query, raw.lat(), raw.lon());
+                                StreetUpwardMatcher.pickBest(hits, query, raw.lat(), raw.lon(), preferredStateId);
                         match.trials.add(trial(
                                 level, cand.getKey(), cand.getValue(), query,
                                 scored != null, scored == null ? null : scored.region().getId(),
@@ -307,18 +328,63 @@ public class ReverseGeocodeService implements GeoGeocodeService {
                                         scored.region().getNameCh()),
                                 scored == null ? null : roundKm(scored.distanceKm()),
                                 scored == null ? "NO_HIT" : scored.reason()));
-                        if (scored != null && (best == null || scored.rank() > best.rank()
-                                || (scored.rank() == best.rank() && scored.distanceKm() < best.distanceKm()))) {
-                            best = scored;
+                        if (StreetUpwardMatcher.betterHit(scored, stageBest, preferredStateId)) {
+                            stageBest = scored;
+                        }
+                    }
+                    // 词边界兜底（Kota/Kabupaten/Provinsi 等前缀，或完整词包含）：仅 L2/L3，避免弱前缀/短词误命中：
+                    //   DISTRICT（如 Jakarta Selatan）仅接受多词关键词；CITY（如 Denpasar/Medan/Surabaya）≥4 字符。
+                    boolean looseAllowed = (stageIndex == 1 && query.indexOf(' ') >= 0 && query.length() >= 8)
+                            || (stageIndex == 2 && query.length() >= 4);
+                    if (looseAllowed) {
+                        List<GeoRegion> loose = geoRegionMapper.searchLoose(query, countryCode, 20);
+                        StreetUpwardMatcher.ScoredHit scored =
+                                StreetUpwardMatcher.pickBest(loose, query, raw.lat(), raw.lon(), preferredStateId);
+                        if (scored != null) {
+                            match.trials.add(trial(
+                                    scored.region().getLevel(), cand.getKey(), cand.getValue(), query,
+                                    true, scored.region().getId(),
+                                    LangUtil.resolveDisplayName(lang, scored.region().getName(),
+                                            scored.region().getNameEn(), scored.region().getNameCh()),
+                                    roundKm(scored.distanceKm()), "LOOSE_" + scored.reason()));
+                            if (StreetUpwardMatcher.betterHit(scored, stageBest, preferredStateId)) {
+                                stageBest = scored;
+                            }
                         }
                     }
                 }
             }
-            if (best != null) {
-                applyHit(match, best.region(), lang,
-                        best.distanceKm() < Double.MAX_VALUE ? best.distanceKm() : null);
-                return match;
+            if (stageBest != null) {
+                log.debug("upward match stage={} idx={} best={} rank={} reason={} level={} dist={} accept={}",
+                        stage.name(), stageIndex, stageBest.region().getName(), stageBest.rank(),
+                        stageBest.reason(), stageBest.region().getLevel(), stageBest.distanceKm(),
+                        StreetUpwardMatcher.acceptAtStage(stageIndex, stageBest));
+                // 街道/区县阶段的精确命中一律先延后，交给 CITY 阶段尝试城市/公社（如 Marseille 市、
+                // Beauvais 市 vs 同名 quarter Argentine 公社、GB Westminster L3），再按
+                // rank→同省/州上下文→距离→层级择优；避免街坊/县名跨省误压过城市。
+                boolean deferExact = stageBest.rank() >= 300 && stageIndex <= 1;
+                if (deferExact) {
+                    if (StreetUpwardMatcher.betterHit(stageBest, deferred, preferredStateId)) {
+                        deferred = stageBest;
+                    }
+                } else if (StreetUpwardMatcher.acceptAtStage(stageIndex, stageBest)) {
+                    StreetUpwardMatcher.ScoredHit chosen =
+                            deferred != null && StreetUpwardMatcher.betterHit(deferred, stageBest, preferredStateId)
+                                    ? deferred : stageBest;
+                    applyHit(match, chosen.region(), lang,
+                            chosen.distanceKm() < Double.MAX_VALUE ? chosen.distanceKm() : null);
+                    return match;
+                } else if (StreetUpwardMatcher.betterHit(stageBest, deferred, preferredStateId)) {
+                    deferred = stageBest;
+                }
             }
+            stageIndex++;
+        }
+
+        if (deferred != null) {
+            applyHit(match, deferred.region(), lang,
+                    deferred.distanceKm() < Double.MAX_VALUE ? deferred.distanceKm() : null);
+            return match;
         }
 
         GeoRegion country = geoRegionMapper.findCountryByCode(countryCode);

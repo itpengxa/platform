@@ -132,6 +132,14 @@ public class GeoServiceImpl implements GeoService {
         String code = requireIso2(countryCode);
         List<GeoRegion> hits = geoDataCache.search(kw, code, level, lim);
         if (hits.isEmpty()) {
+            // 前缀无结果时尝试词边界宽松匹配（仅 L2/L3）：如 ID "Denpasar" → "Kota Denpasar"、
+            // "Surabaya" → "Kota Surabaya"、"Jakarta Selatan" → "Kota Administrasi Jakarta Selatan"。
+            hits = geoDataCache.searchLoose(kw, code, lim);
+            if (level != null) {
+                hits = hits.stream().filter(h -> level.equals(h.getLevel())).toList();
+            }
+        }
+        if (hits.isEmpty()) {
             return List.of();
         }
         Map<Long, GeoRegion> ancestorCache = new HashMap<>();
@@ -438,15 +446,25 @@ public class GeoServiceImpl implements GeoService {
      * L2 节点回退：只按省级名查询，避免省名与同名城市混淆（如 California 城市 vs 加州）。
      */
     private List<GeoPostalCode> fallbackPostalByProvince(String cc, GeoRegion node, int limit) {
+        List<String> candidates = new ArrayList<>();
         for (String candidate : new String[]{node.getName(), node.getNameEn()}) {
             if (!StringUtils.hasText(candidate)) {
                 continue;
             }
             List<String> variants = PostalCodeNormalizer.queryVariants(candidate);
-            if (variants.isEmpty()) {
-                continue;
+            if (!variants.isEmpty()) {
+                candidates.add(variants.get(0));
             }
-            List<GeoPostalCode> hits = geoPostalCodeCache.listByProvinceName(cc, variants.get(0), limit);
+        }
+        for (String norm : candidates) {
+            List<GeoPostalCode> hits = geoPostalCodeCache.listByProvinceName(cc, norm, limit);
+            if (!hits.isEmpty()) {
+                return hits;
+            }
+        }
+        // 前缀未命中时回退包含匹配（如 DE 区划 "Berlin" ↔ 邮编省名 "Land Berlin"）
+        for (String norm : candidates) {
+            List<GeoPostalCode> hits = geoPostalCodeCache.listByProvinceNameContains(cc, norm, limit);
             if (!hits.isEmpty()) {
                 return hits;
             }
@@ -475,6 +493,7 @@ public class GeoServiceImpl implements GeoService {
         vo.setPostalCode(p.getPostalCode());
         vo.setCityName(p.getCityName());
         vo.setProvinceName(p.getProvinceName());
+        vo.setAdmin2Name(p.getAdmin2Name());
         vo.setRegionId(p.getRegionId());
         vo.setProvinceRegionId(p.getProvinceRegionId());
         vo.setLatitude(p.getLatitude());

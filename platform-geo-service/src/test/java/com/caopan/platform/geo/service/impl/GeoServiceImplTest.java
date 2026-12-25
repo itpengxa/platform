@@ -1,6 +1,7 @@
 package com.caopan.platform.geo.service.impl;
 
 import com.caopan.platform.api.vo.PostalCodeVO;
+import com.caopan.platform.api.vo.RegionSearchVO;
 import com.caopan.platform.common.exception.BizException;
 import com.caopan.platform.common.exception.ErrorCode;
 import com.caopan.platform.geo.entity.GeoCountry;
@@ -20,6 +21,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -95,6 +97,26 @@ class GeoServiceImplTest {
     }
 
     @Test
+    void search_emptyPrefixFallsBackToLooseWordMatch() {
+        GeoRegion hit = new GeoRegion();
+        hit.setId(30210871L);
+        hit.setPath("/102/20009711/30210871/");
+        hit.setName("Kota Denpasar");
+        hit.setNameEn("KOTA DENPASAR");
+        hit.setCountryCode("ID");
+        hit.setLevel(3);
+        when(geoDataCache.search(eq("Denpasar"), eq("ID"), eq(3), eq(20))).thenReturn(Collections.emptyList());
+        when(geoDataCache.searchLoose("Denpasar", "ID", 20)).thenReturn(List.of(hit));
+        when(geoDataCache.listByIds(anyList())).thenReturn(Collections.emptyList());
+        when(geoDataCache.countChildren(anyList())).thenReturn(Collections.emptyMap());
+
+        List<RegionSearchVO> result = geoService.search("Denpasar", "id", 3, 20, "zh");
+
+        assertEquals(1, result.size());
+        assertEquals("Kota Denpasar", result.get(0).getName());
+    }
+
+    @Test
     void getPath_invalidId() {
         assertThrows(BizException.class, () -> geoService.getPath(-1L, "en"));
     }
@@ -136,6 +158,21 @@ class GeoServiceImplTest {
         assertEquals(30000000L, list.get(0).getRegionId());
         assertEquals("VN_DIACHI_2026", list.get(0).getSource());
         verify(geoPostalCodeCache).searchByCity("VN", "badinh", null, 20);
+    }
+
+    @Test
+    void lookupPostalCodes_byCity_admin2Mapped() {
+        when(geoDataCache.listCountries(null)).thenReturn(List.of(country("ID")));
+        GeoPostalCode row = postal("ID", "80114", "Dauh Puri Kelod", "Provinsi Bali");
+        row.setAdmin2Name("Kota Denpasar");
+        when(geoPostalCodeCache.searchByCity("ID", "denpasar", null, 20)).thenReturn(List.of(row));
+
+        List<PostalCodeVO> list = geoService.lookupPostalCodes("id", "Denpasar", null, 20);
+
+        assertEquals(1, list.size());
+        assertEquals("80114", list.get(0).getPostalCode());
+        assertEquals("Kota Denpasar", list.get(0).getAdmin2Name());
+        assertEquals("Provinsi Bali", list.get(0).getProvinceName());
     }
 
     @Test

@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  *   <li>NFKC 归一 + trim + 小写；特殊拉丁字母折叠（đ→d、ø→o、ß→ss 等）</li>
  *   <li>NFD 分解并去掉组合音标（去音调）</li>
  *   <li>非字母/数字字符（含标点、空白）归一为空格并压缩</li>
- *   <li>去掉一次前导行政前缀（thanh pho / tinh / phuong / xa / quan / huyen / thi tran / dac khu / tp）</li>
+ *   <li>去掉一次前导行政前缀（越南 thanh pho/tinh/phuong/xa/...；印尼 kota administrasi/kota/kabupaten/kecamatan/kelurahan/provinsi）</li>
  *   <li>去掉全部空格，得到检索键</li>
  * </ol>
  * <p>例如：{@code "Thành phố Hà Nội" → "hanoi"}、{@code "Phường Ba Đình" → "badinh"}、
@@ -33,7 +33,9 @@ public final class PostalCodeNormalizer {
 
     private static final String[] ADMIN_PREFIXES = {
             "thanh pho ", "tinh ", "phuong ", "xa ", "quan ",
-            "huyen ", "thi tran ", "dac khu ", "tp "
+            "huyen ", "thi tran ", "dac khu ", "tp ",
+            "kota administrasi ", "kota adm. ", "kota ", "kabupaten ",
+            "kecamatan ", "kelurahan ", "provinsi "
     };
 
     private PostalCodeNormalizer() {

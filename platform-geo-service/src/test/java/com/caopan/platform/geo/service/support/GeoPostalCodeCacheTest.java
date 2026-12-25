@@ -50,7 +50,7 @@ class GeoPostalCodeCacheTest {
         row.setCountryCode("VN");
         row.setPostalCode("11120");
         row.setCityName("Phường Ba Đình");
-        when(mapper.searchByCity("VN", "badinh", null, 20)).thenReturn(List.of(row));
+        when(mapper.searchByCity("VN", "badinh", null, false, 20)).thenReturn(List.of(row));
 
         List<GeoPostalCode> first = cache.searchByCity("vn", "badinh", null, 20);
         awaitLocalWarm();
@@ -58,17 +58,33 @@ class GeoPostalCodeCacheTest {
 
         assertEquals(1, first.size());
         assertEquals(1, second.size());
-        verify(mapper, times(1)).searchByCity("VN", "badinh", null, 20);
+        verify(mapper, times(1)).searchByCity("VN", "badinh", null, false, 20);
     }
 
     @Test
     void searchByCity_emptyResultNegativeCached() {
-        when(mapper.searchByCity("VN", "nowhere", null, 20)).thenReturn(List.of());
+        when(mapper.searchByCity("VN", "nowhere", null, false, 20)).thenReturn(List.of());
 
         assertTrue(cache.searchByCity("VN", "nowhere", null, 20).isEmpty());
         assertTrue(cache.searchByCity("VN", "nowhere", null, 20).isEmpty());
 
-        verify(mapper, times(1)).searchByCity("VN", "nowhere", null, 20);
+        verify(mapper, times(1)).searchByCity("VN", "nowhere", null, false, 20);
+    }
+
+    @Test
+    void searchByCity_inId_enablesAdmin2Ranking() {
+        GeoPostalCode row = new GeoPostalCode();
+        row.setCountryCode("ID");
+        row.setPostalCode("80114");
+        row.setCityName("Dauh Puri Kelod");
+        row.setAdmin2Name("Kota Denpasar");
+        when(mapper.searchByCity("ID", "denpasar", null, true, 20)).thenReturn(List.of(row));
+
+        List<GeoPostalCode> rows = cache.searchByCity("id", "denpasar", null, 20);
+
+        assertEquals(1, rows.size());
+        assertEquals("Kota Denpasar", rows.get(0).getAdmin2Name());
+        verify(mapper, times(1)).searchByCity("ID", "denpasar", null, true, 20);
     }
 
     @Test

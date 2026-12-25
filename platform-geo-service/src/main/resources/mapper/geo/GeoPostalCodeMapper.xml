@@ -7,6 +7,7 @@
         id, country_code AS countryCode, postal_code AS postalCode,
         city_name AS cityName, city_name_norm AS cityNameNorm,
         province_name AS provinceName, province_name_norm AS provinceNameNorm,
+        admin2_name AS admin2Name, admin2_norm AS admin2Norm,
         region_id AS regionId, province_region_id AS provinceRegionId,
         latitude, longitude, source, source_id AS sourceId, status
     </sql>
@@ -16,6 +17,8 @@
       - 归一化城市名精确/前缀匹配；输入为省/直辖市名时走 province_name_norm 精确/前缀匹配（如 Hà Nội → 河内各坊邮编、서울 → 서울특별시）；
       - 排序：主键城市精确 → 备选城市精确 → 主键城市前缀 → 备选城市前缀 → 主键省级精确 → 备选省级精确 → 主键省级前缀 → 备选省级前缀。
       - cityAlt 用于“Ho Chi Minh City”等带尾部 city 的输入，由 PostalCodeNormalizer.queryVariants 生成。
+      - IN/ID（admin2Ranking）：GeoNames 的 place_name 是邮局/乡镇/村，admin2 才是城市/县；
+        改按 admin2 精确 → 省名精确 → admin2 前缀 → 城市名精确/前缀，同档按邮编升序（见脚本 44 回填）。
     -->
     <select id="searchByCity" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
         SELECT <include refid="PostalColumns"/>
@@ -29,30 +32,74 @@
               OR city_name_norm LIKE CONCAT(#{cityAlt}, '%')
               OR province_name_norm LIKE CONCAT(#{cityAlt}, '%')
             </if>
+            <if test="admin2Ranking">
+              OR admin2_norm LIKE CONCAT(#{cityNorm}, '%')
+              <if test="cityAlt != null and cityAlt != ''">
+                OR admin2_norm LIKE CONCAT(#{cityAlt}, '%')
+              </if>
+            </if>
           )
         ORDER BY
-          CASE
-            WHEN city_name_norm = #{cityNorm} THEN 0
-            <if test="cityAlt != null and cityAlt != ''">
-              WHEN city_name_norm = #{cityAlt} THEN 1
-            </if>
-            WHEN city_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 2
-            <if test="cityAlt != null and cityAlt != ''">
-              WHEN city_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 3
-            </if>
-            WHEN province_name_norm = #{cityNorm} THEN 4
-            <if test="cityAlt != null and cityAlt != ''">
-              WHEN province_name_norm = #{cityAlt} THEN 5
-            </if>
-            WHEN province_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 6
-            <if test="cityAlt != null and cityAlt != ''">
-              WHEN province_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 7
-            </if>
-            ELSE 8
-          END,
-          city_name_norm ASC,
-          postal_code ASC,
-          id ASC
+        <choose>
+          <when test="admin2Ranking">
+            <!-- IN/ID：GeoNames place_name 为邮局/乡镇/村，admin2 才是城市/县（Mumbai/Kota Bandung/Kota Denpasar）；
+                 先 admin2 精确 → 省名精确（Delhi/Bali/Jakarta）→ admin2 前缀 → 城市名精确/前缀；同档按邮编升序。 -->
+            CASE
+              WHEN admin2_norm = #{cityNorm} THEN 0
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN admin2_norm = #{cityAlt} THEN 0
+              </if>
+              WHEN province_name_norm = #{cityNorm} THEN 1
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN province_name_norm = #{cityAlt} THEN 1
+              </if>
+              WHEN admin2_norm LIKE CONCAT(#{cityNorm}, '%') THEN 2
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN admin2_norm LIKE CONCAT(#{cityAlt}, '%') THEN 2
+              </if>
+              WHEN city_name_norm = #{cityNorm} THEN 3
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN city_name_norm = #{cityAlt} THEN 3
+              </if>
+              WHEN city_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 4
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN city_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 4
+              </if>
+              ELSE 5
+            END,
+            postal_code ASC,
+            id ASC
+          </when>
+          <otherwise>
+            CASE
+              <!-- 同名省/州优先：如 ES Madrid（Madrid 省 28001+ vs Andalucia 同名村 04810）、US New York（NY 州） -->
+              WHEN city_name_norm = #{cityNorm} AND province_name_norm = #{cityNorm} THEN 0
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN city_name_norm = #{cityAlt} AND province_name_norm = #{cityAlt} THEN 1
+              </if>
+              WHEN city_name_norm = #{cityNorm} THEN 2
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN city_name_norm = #{cityAlt} THEN 3
+              </if>
+              WHEN city_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 4
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN city_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 5
+              </if>
+              WHEN province_name_norm = #{cityNorm} THEN 6
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN province_name_norm = #{cityAlt} THEN 7
+              </if>
+              WHEN province_name_norm LIKE CONCAT(#{cityNorm}, '%') THEN 8
+              <if test="cityAlt != null and cityAlt != ''">
+                WHEN province_name_norm LIKE CONCAT(#{cityAlt}, '%') THEN 9
+              </if>
+              ELSE 10
+            END,
+            city_name_norm ASC,
+            postal_code ASC,
+            id ASC
+          </otherwise>
+        </choose>
         LIMIT #{limit}
     </select>
 
@@ -63,6 +110,22 @@
         WHERE status = 1
           AND country_code = #{countryCode}
           AND province_name_norm LIKE CONCAT(#{provinceNorm}, '%')
+        ORDER BY
+          CASE WHEN province_name_norm = #{provinceNorm} THEN 0 ELSE 1 END,
+          province_name_norm ASC,
+          city_name_norm ASC,
+          postal_code ASC,
+          id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- L2 兜底最后回退：邮编省名包含区划名（如 DE "Land Berlin" ← "Berlin"） -->
+    <select id="listByProvinceNameContains" resultType="com.caopan.platform.geo.entity.GeoPostalCode">
+        SELECT <include refid="PostalColumns"/>
+        FROM geo_postal_code
+        WHERE status = 1
+          AND country_code = #{countryCode}
+          AND province_name_norm LIKE CONCAT('%', #{provinceNorm}, '%')
         ORDER BY
           CASE WHEN province_name_norm = #{provinceNorm} THEN 0 ELSE 1 END,
           province_name_norm ASC,
@@ -95,6 +158,7 @@
         SELECT p.id, p.country_code AS countryCode, p.postal_code AS postalCode,
                p.city_name AS cityName, p.city_name_norm AS cityNameNorm,
                p.province_name AS provinceName, p.province_name_norm AS provinceNameNorm,
+               p.admin2_name AS admin2Name, p.admin2_norm AS admin2Norm,
                p.region_id AS regionId, p.province_region_id AS provinceRegionId,
                p.latitude, p.longitude, p.source, p.source_id AS sourceId, p.status
         FROM geo_postal_code p

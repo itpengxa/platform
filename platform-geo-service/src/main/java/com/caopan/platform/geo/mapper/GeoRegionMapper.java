@@ -76,6 +76,20 @@ public interface GeoRegionMapper extends BaseMapper<GeoRegion> {
                           @Param("limit") Integer limit);
 
     /**
+     * 词边界宽松搜索（仅 L2/L3，反查向上匹配兜底）：匹配名称中以完整词出现的 keyword，
+     * 如 "Denpasar" → "Kota Denpasar"、"Medan" → "Kota Medan"、"Jakarta Selatan" →
+     * "Kota Administrasi Jakarta Selatan"；避免 "Mitte" 误命中 "Mittelsachsen"。
+     *
+     * @param keyword     关键词（原始名，自动 trim）
+     * @param countryCode 国家 ISO2
+     * @param limit       条数上限（按 level DESC 优先更细节点）
+     * @return 命中列表
+     */
+    List<GeoRegion> searchLoose(@Param("keyword") String keyword,
+                                @Param("countryCode") String countryCode,
+                                @Param("limit") Integer limit);
+
+    /**
      * 批量统计各父节点下的启用子节点数量。
      *
      * @param parentIds 父节点 ID 列表

@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 高保功能本地自测（只读 HTTP；不写库）：
-  A. 部署健康：/actuator/health、OpenAPI 51 paths、页面入口、CN 国家启用
+  A. 部署健康：/actuator/health、OpenAPI 51 paths + 分组 api/admin + Swagger 下拉、页面入口、CN 启用
   B. 功能一：IP → 经纬度 → 详细地址（必带邮编）  /api/geo/v1/geocode/ip
   C. 功能二：国家 + 城市 / 区划 → 邮政编码        /api/geo/v1/postal-codes
   D. 回归：VN 反查含邮编、CN 反查（含/不含 countryCode）、JP 邮编
+  E. 多国重点（越南/印度/印尼/欧洲）：反查、城市/区划邮编、区域搜索兜底、多国 IP 定位
 
 默认针对本地 test profile（ http://127.0.0.1:8088 ，无鉴权）；online 可加 --token。
 用法：
@@ -102,6 +103,21 @@ def main():
     cn = next((x for x in countries if x.get("iso2") == "CN"), None)
     record(PASS if st == 200 and cn and cn.get("maxLevel") == 5 and len(countries) == 228 else FAIL,
            "A7 国家列表含 CN 且 maxLevel=5", f"count={len(countries)}, CN={cn}")
+    st1, g_api = c.get("/v3/api-docs/api")
+    st2, g_admin = c.get("/v3/api-docs/admin")
+    st3, cfg = c.get("/v3/api-docs/swagger-config")
+    api_paths = set((g_api or {}).get("paths", {})) if isinstance(g_api, dict) else set()
+    admin_paths = set((g_admin or {}).get("paths", {})) if isinstance(g_admin, dict) else set()
+    urls = (cfg or {}).get("urls") or []
+    ok = (st1 == 200 and st2 == 200 and st3 == 200
+          and len(api_paths) == 10 and all(p.startswith("/api/") for p in api_paths)
+          and len(admin_paths) == 41 and all(p.startswith("/admin/") for p in admin_paths)
+          and [u.get("name") for u in urls] == ["API 接口", "Admin 管理接口"]
+          and [u.get("url") for u in urls] == ["/v3/api-docs/api", "/v3/api-docs/admin"]
+          and {"/api/geo/v1/geocode/ip", "/api/platform/v1/auth/token/issue"} <= api_paths
+          and {"/admin/geo/v1/regions", "/admin/platform/v1/stats/overview"} <= admin_paths)
+    record(PASS if ok else FAIL, "A8 Swagger 分组下拉：API 接口(10) / Admin 管理接口(41)",
+           f"api={len(api_paths)}, admin={len(admin_paths)}, urls={urls}")
 
     # ---------------- B. 功能一：IP → 经纬度 → 详细地址+邮编 ----------------
     def ip_lookup(ip, lang):
@@ -346,6 +362,220 @@ def main():
     x = (d or {}).get("data") or {}
     ok = st == 200 and d.get("code") == 0 and x.get("class") == "local" and "北京市" in (x.get("display_name") or "")
     record(PASS if ok else FAIL, "D3 回归 CN 反查（不传 countryCode）→ 中国/北京市（市级）", f"class={x.get('class')}, display={x.get('display_name')}")
+
+    # ---------------- E. 多国重点（VN / IN / ID / 欧洲） ----------------
+    def rev(lat, lon, cc):
+        st, d = c.get("/api/geo/v1/geocode/reverse",
+                      {"lat": lat, "lon": lon, "lang": "zh", "countryCode": cc})
+        x = (d or {}).get("data") or {}
+        return st, (d or {}), x, (x.get("address") or {})
+
+    def rev_ok(x, a, display_parts, postcode=None, cls=None):
+        dn = x.get("display_name") or ""
+        ok = (x.get("postcode") and a.get("postcode") == x.get("postcode")
+              and all(p in dn for p in display_parts))
+        if postcode is not None:
+            ok = ok and x.get("postcode") == postcode
+        if cls is not None:
+            ok = ok and x.get("class") == cls
+        return ok
+
+    # E1 VN 反查（本库坐标）
+    st, d, x, a = rev(21.0285, 105.8542, "VN")
+    st2, d2, x2, a2 = rev(10.7769, 106.7009, "VN")
+    ok = (st == 200 and d.get("code") == 0 and rev_ok(x, a, ["越南", "河内市"], "11018", "local")
+          and st2 == 200 and rev_ok(x2, a2, ["越南", "胡志明市"], None, "local"))
+    record(PASS if ok else FAIL, "E1 越南反查：Hà Nội → 11018 / Hồ Chí Minh → 本地路径+邮编",
+           f"Hanoi={x.get('display_name')}|{x.get('postcode')}; HCMC={x2.get('display_name')}|{x2.get('postcode')}")
+
+    # E2 IN 反查
+    st, d, x, a = rev(28.6139, 77.2090, "IN")
+    st2, d2, x2, a2 = rev(19.0760, 72.8777, "IN")
+    st3, d3, x3, a3 = rev(12.9716, 77.5946, "IN")
+    # 印度邮编来自 Nominatim 原始地址（城市内点位不同可能 560001/560027 等），断言 6 位且与 address 一致
+    ok = (rev_ok(x, a, ["印度", "Delhi", "New Delhi"])
+          and rev_ok(x2, a2, ["印度", "Maharashtra", "Mumbai"])
+          and rev_ok(x3, a3, ["印度", "Karnataka"])
+          and all(re.fullmatch(r"\d{6}", v.get("postcode") or "") is not None for v in (x, x2, x3)))
+    record(PASS if ok else FAIL, "E2 印度反查：New Delhi / Mumbai / Bengaluru Karnataka（6 位邮编）",
+           f"Delhi={x.get('postcode')}, Mumbai={x2.get('postcode')}, Bengaluru={x3.get('postcode')}")
+
+    # E3 ID 反查
+    st, d, x, a = rev(-6.2088, 106.8456, "ID")
+    st2, d2, x2, a2 = rev(-8.6705, 115.2126, "ID")
+    st3, d3, x3, a3 = rev(-7.2575, 112.7521, "ID")
+    ok = (rev_ok(x, a, ["印度尼西亚", "Jakarta Selatan"], "12850")
+          and rev_ok(x2, a2, ["印度尼西亚", "Bali", "Kota Denpasar"], "80114")
+          and rev_ok(x3, a3, ["印度尼西亚", "Kota Surabaya"], "60136"))
+    record(PASS if ok else FAIL, "E3 印尼反查：Jakarta Selatan 12850 / Denpasar 80114 / Surabaya 60136",
+           f"Jakarta={x.get('display_name')}|{x.get('postcode')}; Denpasar={x2.get('postcode')}; Surabaya={x3.get('postcode')}")
+
+    # E4 欧洲反查（法/德/西/英）
+    rev_cases = [
+        ("法国巴黎", 48.8566, 2.3522, "FR", ["法国", "Île-de-France", "Paris"], "75004"),
+        ("法国里昂", 45.7640, 4.8357, "FR", ["法国", "Auvergne-Rhône-Alpes", "Rhône", "Lyon"], "69002"),
+        ("法国马赛", 43.2965, 5.3698, "FR", ["法国", "Bouches-du-Rhône", "Marseille"], "13002"),
+        ("德国柏林", 52.5200, 13.4050, "DE", ["德国", "Berlin"], "10178"),
+        ("西班牙马德里", 40.4168, -3.7038, "ES", ["西班牙", "Madrid", "Madrid"], "28013"),
+        ("英国伦敦", 51.5074, -0.1278, "GB", ["英国", "England", "Westminster"], "WC2N 5DU"),
+        ("意大利罗马", 41.9028, 12.4964, "IT", ["意大利", "Roma"], "00184"),
+        ("荷兰阿姆斯特丹", 52.3676, 4.9041, "NL", ["荷兰", "Noord-Holland", "Amsterdam"], "1011 RD"),
+        ("波兰华沙", 52.2297, 21.0122, "PL", ["波兰", "województwo mazowieckie", "Warszawa"], "00-510"),
+        ("奥地利维也纳", 48.2082, 16.3738, "AT", ["奥地利", "Wien", "Wien"], "1010"),
+        ("瑞士苏黎世", 47.3769, 8.5417, "CH", ["瑞士", "Zürich", "Zürich"], "8001"),
+    ]
+    bad_rev = []
+    for label, lat, lon, cc, parts, pc in rev_cases:
+        st, d, x, a = rev(lat, lon, cc)
+        if not (st == 200 and d.get("code") == 0 and rev_ok(x, a, parts, pc)):
+            bad_rev.append((label, x.get("display_name"), x.get("postcode")))
+    record(PASS if not bad_rev else FAIL,
+           f"E4 欧洲反查（{len(rev_cases)} 城市：法/德/西/英/意/荷/波/奥/瑞士）",
+           "全部命中路径+邮编" if not bad_rev else f"异常: {bad_rev}")
+
+    # E5 印度城市邮编（admin2 优先）
+    in_cases = [("Mumbai", "400001", "Mumbai"), ("New Delhi", "110001", "New Delhi"),
+                ("Delhi", "110001", None), ("Bengaluru", "560001", "Bengaluru"),
+                ("Chennai", "600001", "Chennai"), ("Kolkata", "700001", "Kolkata")]
+    bad = []
+    for city, code, a2 in in_cases:
+        st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "IN", "city": city, "limit": 10})
+        rows = (d or {}).get("data") or []
+        hit = next((r for r in rows if r.get("postalCode") == code), None)
+        if not (st == 200 and d.get("code") == 0 and hit is not None and (a2 is None or hit.get("admin2Name") == a2)):
+            bad.append((city, code, [(r.get("postalCode"), r.get("admin2Name")) for r in rows[:2]]))
+    record(PASS if not bad else FAIL, f"E5 印度城市邮编（admin2：{len(in_cases)} 城）",
+           "Mumbai/New Delhi/Delhi/Bengaluru/Chennai/Kolkata 全部命中" if not bad else f"异常: {bad}")
+
+    # E6 印尼城市邮编（admin2 优先：Kota/Kabupaten）
+    id_cases = [("Jakarta", "10110", None), ("Jakarta Selatan", "12110", "Kota Administrasi Jakarta Selatan"),
+                ("Bandung", "40111", "Kota Bandung"), ("Surabaya", "60111", "Kota Surabaya"),
+                ("Denpasar", "80111", "Kota Denpasar"), ("Medan", "20111", "Kota Medan"),
+                ("Bali", "80111", None), ("Badung", "80351", "Kabupaten Badung"),
+                ("Yogyakarta", "55111", "Kota Yogyakarta")]
+    bad = []
+    for city, code, a2 in id_cases:
+        st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "ID", "city": city, "limit": 10})
+        rows = (d or {}).get("data") or []
+        hit = next((r for r in rows if r.get("postalCode") == code), None)
+        if not (st == 200 and d.get("code") == 0 and hit is not None and (a2 is None or hit.get("admin2Name") == a2)):
+            bad.append((city, code, [(r.get("postalCode"), r.get("admin2Name")) for r in rows[:2]]))
+    record(PASS if not bad else FAIL, f"E6 印尼城市邮编（admin2：{len(id_cases)} 城/县）",
+           "Jakarta/Jakarta Selatan/Bandung/Surabaya/Denpasar/Medan/Bali/Badung/Yogyakarta 全部命中" if not bad else f"异常: {bad}")
+
+    # E7 欧洲城市邮编
+    eu_cases = [("DE", "Berlin", "10115"), ("DE", "München", "80331"), ("FR", "Paris", "75000"),
+                ("FR", "Marseille", "13000"), ("GB", "London", "E1W"), ("IT", "Roma", "00118"),
+                ("ES", "Madrid", "28001"), ("ES", "Barcelona", "08001"), ("NL", "Amsterdam", "1011"),
+                ("PL", "Warszawa", "00-002"), ("CH", "Zürich", "8000"), ("AT", "Wien", "1000"),
+                ("BE", "Bruxelles", "1000"), ("PT", "Lisboa", "1000-001"), ("SE", "Stockholm", "100 04"),
+                ("DK", "København", "0900"), ("FI", "Helsinki", "00002"), ("NO", "Oslo", "0001"),
+                ("CZ", "Praha", "103 00"), ("RO", "București", "020122")]
+    bad = []
+    for cc, city, code in eu_cases:
+        st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": cc, "city": city, "limit": 10})
+        rows = (d or {}).get("data") or []
+        if not (st == 200 and d.get("code") == 0 and any(r.get("postalCode") == code for r in rows)):
+            bad.append((cc, city, code, [r.get("postalCode") for r in rows[:2]]))
+    record(PASS if not bad else FAIL, f"E7 欧洲城市邮编（{len(eu_cases)} 国 20 城）",
+           "全部命中（含 ES Madrid 28001 同省优先）" if not bad else f"异常: {bad}")
+    # E7 已知/数据特性：ES Madrid 首条应为 28001；NL Rotterdam 含 3011（首条 2761 为 GeoNames 数据特性）
+    st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "ES", "city": "Madrid", "limit": 3})
+    rows = (d or {}).get("data") or []
+    record(PASS if rows and rows[0].get("postalCode") == "28001" else FAIL,
+           "E7b 西班牙 Madrid 同省优先：首条 = 28001", f"rows={[(r.get('postalCode'), r.get('cityName')) for r in rows[:3]]}")
+    st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "NL", "city": "Rotterdam", "limit": 5})
+    rows = (d or {}).get("data") or []
+    record(PASS if any(r.get("postalCode") == "3011" for r in rows) else FAIL,
+           "E7c 荷兰 Rotterdam 含 3011（首条 2761 为 GeoNames 数据特性，不硬凑）",
+           f"rows={[(r.get('postalCode'), r.get('cityName')) for r in rows[:5]]}")
+    # 已知缺口 INFO：GR 无邮编源；英文旧称 Munich 非 GeoNames 本地名（应查 München）
+    st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "GR", "city": "Athina", "limit": 5})
+    record(INFO, "E7d 已知缺口：GR Athina 邮编返回 0 条（GeoNames 无希腊数据，未硬凑）",
+           f"rows={len((d or {}).get('data') or [])}")
+    st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": "DE", "city": "Munich", "limit": 5})
+    record(INFO, "E7e 本地名核对：DE city=Munich 返回 0（GeoNames 用 München；未造英文别名）",
+           f"rows={len((d or {}).get('data') or [])}")
+
+    # E8 区划节点 × 邮编（FR/ID/IN/DE/GB）
+    def region_lookup(cc, kw, pick):
+        st, d = c.get("/api/geo/v1/regions/search", {"countryCode": cc, "keyword": kw, "limit": 10})
+        rows = (d or {}).get("data") or []
+        return pick(rows)
+
+    fr_paris = region_lookup("FR", "Paris", lambda rs: next((r for r in rs if r.get("level") == 3 and r.get("name") == "Paris"
+                                                              and "Île-de-France" in (r.get("fullPathName") or "")), None))
+    id_denpasar = region_lookup("ID", "Denpasar", lambda rs: next((r for r in rs if "Kota Denpasar" in (r.get("fullPathName") or "")), None))
+    id_surabaya = region_lookup("ID", "Surabaya", lambda rs: next((r for r in rs if r.get("name") == "Kota Surabaya"), None))
+    in_mumbai = region_lookup("IN", "Mumbai", lambda rs: next((r for r in rs if r.get("name") == "Mumbai" and r.get("level") == 3), None))
+    de_berlin = region_lookup("DE", "Berlin", lambda rs: next((r for r in rs if r.get("level") == 2 and r.get("name") == "Berlin"), None))
+    gb_west = region_lookup("GB", "Westminster", lambda rs: next((r for r in rs if r.get("level") == 3 and r.get("name") == "Westminster"), None))
+    checks = []
+    for label, cc, node, expect in [
+            ("FR Paris L3", "FR", fr_paris, "75000"), ("ID Denpasar L4", "ID", id_denpasar, None),
+            ("ID Surabaya L3", "ID", id_surabaya, "60261"), ("IN Mumbai L3", "IN", in_mumbai, "400001"),
+            ("DE Berlin L2", "DE", de_berlin, None), ("GB Westminster L3", "GB", gb_west, "SW1")]:
+        if node is None:
+            checks.append((label, "region-not-found", None))
+            continue
+        st, d = c.get("/api/geo/v1/postal-codes", {"countryCode": cc, "regionId": node["id"], "limit": 100})
+        rows = (d or {}).get("data") or []
+        ok = st == 200 and d.get("code") == 0 and len(rows) > 0
+        if expect:
+            ok = ok and any(r.get("postalCode") == expect for r in rows)
+        if label == "DE Berlin L2":
+            ok = ok and all(r.get("provinceName") == "Land Berlin" for r in rows)
+        checks.append((label, len(rows), ok))
+    bad = [x for x in checks if x[2] is not True]
+    record(PASS if not bad else FAIL, "E8 区划节点×邮编：FR/ID/IN/DE/GB（含 Berlin L2 省名包含兜底）",
+           f"checks={checks}" if not bad else f"异常: {bad}")
+
+    # E9 区域搜索多国（含 ID Kota 前缀词边界兜底）
+    # name=None 表示只要求路径包含 path_part（ID Denpasar 前缀命中 Denpasar Selatan 等 L4 分区，属正常）
+    searches = [("FR", "Paris", "Paris", "Île-de-France"), ("ID", "Surabaya", "Kota Surabaya", None),
+                ("ID", "Denpasar", None, "Kota Denpasar"), ("IN", "Mumbai", "Mumbai", "Maharashtra")]
+    bad = []
+    for cc, kw, name, path_part in searches:
+        st, d = c.get("/api/geo/v1/regions/search", {"countryCode": cc, "keyword": kw, "limit": 10})
+        rows = (d or {}).get("data") or []
+        hit = next((r for r in rows
+                    if (name is None or r.get("name") == name)
+                    and (path_part is None or path_part in (r.get("fullPathName") or ""))), None)
+        if hit is None:
+            bad.append((cc, kw, [(r.get("name"), r.get("fullPathName")) for r in rows[:2]]))
+    record(PASS if not bad else FAIL, "E9 多国区域搜索：FR Paris / ID Surabaya·Denpasar / IN Mumbai",
+           "全部命中（ID 前缀无结果时词边界兜底）" if not bad else f"异常: {bad}")
+
+    # E10 多国 IP 定位（IP→经纬度→详细地址+邮编）
+    ip_cases = [
+        ("203.113.131.1", "VN", ["越南", "河内"], r"\d{5}", "11508"),
+        ("122.160.0.1", "IN", ["印度", "New Delhi"], r"\d{6}", "110020"),
+        ("36.66.0.1", "ID", ["印度尼西亚", "Jakarta", "Gambir"], r"\d{5}", "10110"),
+        ("85.214.0.1", "DE", ["Berlin"], r"\d{5}", "10587"),
+        ("90.0.0.1", "FR", ["Beauvais"], r"\d{5}", "60000"),
+        ("212.58.244.1", "GB", ["Westminster"], r"^[A-Z0-9 ]{3,8}$", "W1B"),
+        ("82.85.0.1", "IT", ["Milano"], r"\d{5}", "20121"),
+        ("80.58.0.1", "ES", ["Madrid"], r"\d{5}", "28050"),
+        ("145.0.0.1", "NL", ["Utrecht"], r"^\d{4}", "3511"),
+        ("83.1.0.1", "PL", ["Warszawa"], r"^\d{2}-\d{3}$", "03-808"),
+    ]
+    bad = []
+    for ip, cc, parts, pat, exact_pc in ip_cases:
+        st, d = c.get("/api/geo/v1/geocode/ip", {"ip": ip, "lang": "zh"})
+        x = (d or {}).get("data") or {}
+        a = x.get("address") or {}
+        dn = x.get("displayName") or ""
+        pc = x.get("postalCode") or ""
+        ok = (st == 200 and d.get("code") == 0 and x.get("countryCode") == cc
+              and all(p in dn for p in parts)
+              and re.fullmatch(pat, pc) is not None
+              and a.get("postcode") == pc
+              and (exact_pc is None or pc == exact_pc)
+              and bool(x.get("displayName")) and bool(x.get("source")))
+        if not ok:
+            bad.append((ip, cc, x.get("countryCode"), dn, pc, a.get("postcode")))
+    record(PASS if not bad else FAIL, f"E10 多国 IP→详细地址+邮编（VN/IN/ID/DE/FR/GB/IT/ES/NL/PL 共 {len(ip_cases)} 个）",
+           "10/10 国家/路径/邮编匹配" if not bad else f"异常: {bad}")
 
     # ---------------- 汇总 ----------------
     print("-" * 78)

@@ -45,6 +45,8 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
     tags-sorter: alpha
+    # 顶部分组下拉（「Select a definition」）：GroupedOpenApi bean 自动注册 api/admin 两个分组，
+    # 名称取 displayName（API 接口 / Admin 管理接口）；下拉顺序 api → admin，默认选中首个 API 接口。
   show-actuator: false
 
 # 可观测性：Actuator + Prometheus（/actuator/health、/actuator/prometheus；线上建议仅内网/监控采集可达）

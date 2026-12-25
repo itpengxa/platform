@@ -19,16 +19,21 @@ public interface GeoPostalCodeMapper extends BaseMapper<GeoPostalCode> {
      * 按国家 + 归一化城市名查询邮编。
      * <p>匹配优先级：城市精确 → 备选键精确（如去掉尾部 city）→ 城市前缀 →
      * 省级名精确（城市名输入为省/直辖市时返回该省下邮编）→ 备选键省级精确。</p>
+     * <p>{@code admin2Ranking=true}（IN/ID）：优先 admin2 精确（Kota Bandung/Kota Denpasar/Mumbai 等），
+     * 其次省名精确（Delhi/Bali/Jakarta 等），再城市名精确/前缀（地方/邮局名）；结果按邮编升序。
+     * 其他国家保持原排序。</p>
      *
-     * @param countryCode 国家 ISO2（大写）
-     * @param cityNorm    归一化主键
-     * @param cityAlt     归一化备选键（可空，如 "ho chi minh city" → "hochiminh"）
-     * @param limit       条数上限
+     * @param countryCode   国家 ISO2（大写）
+     * @param cityNorm      归一化主键
+     * @param cityAlt       归一化备选键（可空，如 "ho chi minh city" → "hochiminh"）
+     * @param admin2Ranking 是否启用 admin2 优先排序（IN/ID）
+     * @param limit         条数上限
      * @return 邮编列表
      */
     List<GeoPostalCode> searchByCity(@Param("countryCode") String countryCode,
                                      @Param("cityNorm") String cityNorm,
                                      @Param("cityAlt") String cityAlt,
+                                     @Param("admin2Ranking") boolean admin2Ranking,
                                      @Param("limit") int limit);
 
     /**
@@ -43,6 +48,14 @@ public interface GeoPostalCodeMapper extends BaseMapper<GeoPostalCode> {
     List<GeoPostalCode> listByProvinceName(@Param("countryCode") String countryCode,
                                            @Param("provinceNorm") String provinceNorm,
                                            @Param("limit") int limit);
+
+    /**
+     * 按省级名包含匹配（词内兜底，如 DE 区划 "Berlin" ↔ 邮编省名 "Land Berlin"）；
+     * 仅用于 L2 区划查询在前缀/子树未命中时的最后回退。
+     */
+    List<GeoPostalCode> listByProvinceNameContains(@Param("countryCode") String countryCode,
+                                                   @Param("provinceNorm") String provinceNorm,
+                                                   @Param("limit") int limit);
 
     /**
      * 按省级区划节点查询该省下邮编（VN 为 L2）。

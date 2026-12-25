@@ -12,6 +12,8 @@
      https://download.geonames.org/export/zip/allCountries.zip
      仅导入 geo_country 中启用的国家；VN 由官方数据覆盖，不导入 GeoNames VN（仅 14 条且旧）。
      按（国家 + 城市名）检索；不强行绑定 geo_region 节点（region_id 为空）。
+     GeoNames fields: admin2（IN 县/ID 市·县）写入 admin2_name/admin2_norm；place_name 为邮局/乡镇/村。
+     IN/ID 城市查询按 admin2 优先（见 44_backfill_postal_admin2.py 与 GeoPostalCodeMapper.xml）。
 
 用法：
   python3 30_import_postal_codes.py                      # dry-run：只校验与统计，不写库
@@ -51,6 +53,7 @@ GEONAMES_BATCH_SIZE = 5000
 _SECONDARY_INDEXES = {
     "idx_country_city": "ALTER TABLE geo_postal_code ADD INDEX idx_country_city (country_code, city_name_norm)",
     "idx_country_province": "ALTER TABLE geo_postal_code ADD INDEX idx_country_province (country_code, province_name_norm)",
+    "idx_country_admin2": "ALTER TABLE geo_postal_code ADD INDEX idx_country_admin2 (country_code, admin2_norm)",
     "idx_country_postal": "ALTER TABLE geo_postal_code ADD INDEX idx_country_postal (country_code, postal_code)",
     "idx_region": "ALTER TABLE geo_postal_code ADD INDEX idx_region (region_id)",
     "idx_province_region": "ALTER TABLE geo_postal_code ADD INDEX idx_province_region (province_region_id)",
@@ -65,6 +68,8 @@ _SPECIAL = str.maketrans({
 _PREFIXES = (
     "thanh pho ", "tinh ", "phuong ", "xa ", "quan ",
     "huyen ", "thi tran ", "dac khu ", "tp ",
+    "kota administrasi ", "kota adm. ", "kota ", "kabupaten ",
+    "kecamatan ", "kelurahan ", "provinsi ",
 )
 
 
@@ -253,8 +258,9 @@ def load_geonames(conn, zip_path, active_iso2, apply, limit=0):
 
     sql = (
         "INSERT IGNORE INTO geo_postal_code (country_code, postal_code, city_name, city_name_norm, "
-        "province_name, province_name_norm, region_id, province_region_id, latitude, longitude, source, source_id) "
-        "VALUES (%s,%s,%s,%s,%s,%s,NULL,NULL,%s,%s,%s,NULL)"
+        "province_name, province_name_norm, admin2_name, admin2_norm, "
+        "region_id, province_region_id, latitude, longitude, source, source_id) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL,%s,%s,%s,NULL)"
     )
     batch = []
     stat = Counter()
@@ -279,6 +285,7 @@ def load_geonames(conn, zip_path, active_iso2, apply, limit=0):
                     postal = parts[1].strip()
                     place = parts[2].strip() or parts[5].strip()
                     admin1 = parts[3].strip()
+                    admin2 = parts[5].strip() if len(parts) > 5 else ""
                     if cc == "VN":
                         stat["skip_vn"] += 1
                         continue
@@ -293,14 +300,16 @@ def load_geonames(conn, zip_path, active_iso2, apply, limit=0):
                         stat["skip_empty"] += 1
                         continue
                     prov_norm = norm_name(admin1)
+                    admin2_norm = norm_name(admin2)
                     row = (
                         cc, postal, place, city_norm, admin1 or None, prov_norm,
+                        admin2 or None, admin2_norm or None,
                         _float_or_none(parts[9]), _float_or_none(parts[10]), SOURCE_GEONAMES,
                     )
                     stat["candidate"] += 1
                     per_country[cc] += 1
                     if len(sample) < 3:
-                        sample.append((cc, postal, place, admin1, city_norm))
+                        sample.append((cc, postal, place, admin1, admin2, city_norm))
                     if limit and stat["candidate"] > limit:
                         break
                     if apply:

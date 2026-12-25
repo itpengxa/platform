@@ -48,7 +48,9 @@ public class GeoPostalCodeCache {
         List<GeoPostalCode> rows = tieredCache.get(key, POSTAL_LIST, GeoCacheKeys.L2_POSTAL_TTL, () -> {
             log.info("L3 load postal by city, countryCode={}, cityNorm={}, alt={}, limit={}",
                     cc, cityNorm, cityAlt, limit);
-            List<GeoPostalCode> list = geoPostalCodeMapper.searchByCity(cc, cityNorm, cityAlt, limit);
+            boolean admin2Ranking = "IN".equals(cc) || "ID".equals(cc);
+            List<GeoPostalCode> list = geoPostalCodeMapper.searchByCity(
+                    cc, cityNorm, cityAlt, admin2Ranking, limit);
             return list == null || list.isEmpty() ? null : list;
         });
         return rows == null ? Collections.emptyList() : rows;
@@ -79,6 +81,21 @@ public class GeoPostalCodeCache {
             log.info("L3 load postal by province name, countryCode={}, provinceNorm={}, limit={}",
                     cc, provinceNorm, limit);
             List<GeoPostalCode> list = geoPostalCodeMapper.listByProvinceName(cc, provinceNorm, limit);
+            return list == null || list.isEmpty() ? null : list;
+        });
+        return rows == null ? Collections.emptyList() : rows;
+    }
+
+    /**
+     * 按省级名包含匹配（L2 最后回退，如 DE "Berlin" → "Land Berlin"；走缓存，独立 key 前缀 %）。
+     */
+    public List<GeoPostalCode> listByProvinceNameContains(String countryCode, String provinceNorm, int limit) {
+        String cc = countryCode == null ? "" : countryCode.trim().toUpperCase();
+        String key = GeoCacheKeys.postalProvinceName(cc, "%" + provinceNorm + "%", limit);
+        List<GeoPostalCode> rows = tieredCache.get(key, POSTAL_LIST, GeoCacheKeys.L2_POSTAL_TTL, () -> {
+            log.info("L3 load postal by province name contains, countryCode={}, provinceNorm={}, limit={}",
+                    cc, provinceNorm, limit);
+            List<GeoPostalCode> list = geoPostalCodeMapper.listByProvinceNameContains(cc, provinceNorm, limit);
             return list == null || list.isEmpty() ? null : list;
         });
         return rows == null ? Collections.emptyList() : rows;
