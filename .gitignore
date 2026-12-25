@@ -15,3 +15,7 @@ scripts/geo/clean/
 
 # 前端工程依赖（frontend 构建产物在 platform-bootstrap/src/main/resources/static/，随仓库提交）
 frontend/node_modules/
+
+# Python 缓存（门禁 py_compile 生成）
+__pycache__/
+*.pyc
