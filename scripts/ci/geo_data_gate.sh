@@ -71,11 +71,24 @@ offline() {
     "scripts/geo/data/geonames_countryInfo_20261225.txt"
     "docs/geo/邮编缺口分析与补全方案_20261225.md"
     "docs/geo/postal_gap_analysis_20261225.csv"
+    "Dockerfile"
+    ".dockerignore"
+    ".gitlab-ci.yml"
+    "docs/deploy/中台基座迁移与部署规划_20261225.md"
+    "script/deploy/prod.env.example"
+    "script/deploy/nginx-geo.conf.example"
+    "script/deploy/backup-db.sh"
+    "script/deploy/README.md"
+    "script/bin/platform.sh"
+    "script/docker/docker-compose.yml"
   )
   local f
   for f in "${required[@]}"; do
     [[ -f "$ROOT/$f" ]] || { echo "[gate] MISSING $f" >&2; exit 2; }
   done
+  if command -v bash >/dev/null 2>&1; then
+    bash -n "$ROOT/script/bin/platform.sh" "$ROOT/script/deploy/backup-db.sh"
+  fi
   echo "[gate] offline OK"
 }
 

@@ -19,3 +19,11 @@ frontend/node_modules/
 # Python 缓存（门禁 py_compile 生成）
 __pycache__/
 *.pyc
+
+# 部署敏感文件（中台基座）
+script/deploy/prod.env
+script/deploy/*.env
+!script/deploy/*.example
+platform-bootstrap.jar
+/data/platform/
+script/deploy/backups/

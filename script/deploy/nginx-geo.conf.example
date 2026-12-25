@@ -1,0 +1,59 @@
+# =============================================================================
+# platform（GEO 数据服务）Nginx 反代示例（中台基座）
+# 建议使用独立子域（如 geo.example.com）：应用内管理端 /admin/、API /api/、Swagger 路径保持不变，
+# 避免与 mid-console 等现有站点的 /admin 路由冲突。
+# 将证书、域名、监控网段替换后放到 /docker/nginx/conf/conf.d/ 并 nginx -t && nginx -s reload。
+# =============================================================================
+server {
+    listen 80;
+    server_name geo.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name geo.example.com;
+
+    ssl_certificate     /docker/nginx/cert/geo.example.com.pem;
+    ssl_certificate_key /docker/nginx/cert/geo.example.com.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    client_max_body_size 2m;
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript application/xml image/svg+xml;
+
+    # 仅监控/内网可抓取指标；health 可供 LB/监控探测
+    location = /actuator/health {
+        proxy_pass http://127.0.0.1:8088;
+        access_log off;
+    }
+    location /actuator/ {
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        deny all;
+        proxy_pass http://127.0.0.1:8088;
+    }
+
+    # 管理端建议再加一层来源限制（按中台规范：办公网/VPN/SSO 网关）；示例：
+    # location /admin/ {
+    #     allow 10.0.0.0/8;
+    #     deny all;
+    #     proxy_pass http://127.0.0.1:8088;
+    #     include /etc/nginx/proxy_params;
+    # }
+
+    location / {
+        proxy_pass http://127.0.0.1:8088;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        # 必须重写 XFF（防止客户端伪造）；应用仅在 127.0.0.1 监听，并开启 trust-forwarded-headers
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout    60s;
+    }
+}

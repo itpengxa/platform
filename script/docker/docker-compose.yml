@@ -1,0 +1,40 @@
+# =============================================================================
+# platform（GEO 数据服务）Docker Compose（中台基座宿主机；与 mid-console /docker 约定对齐）
+# 使用：
+#   cp script/deploy/prod.env.example script/deploy/prod.env && chmod 600 script/deploy/prod.env
+#   # 编辑 prod.env（可复用中台 MySQL/Redis；确认 MYSQL_URL/REDIS_* 与 host 模式可达）
+#   docker compose -f script/docker/docker-compose.yml up -d --build
+#   curl -fsS http://127.0.0.1:8088/actuator/health
+# 说明：默认 network_mode: host（与 mid-console 的 docker-compose 一致），应用只监听 127.0.0.1:8088；
+#       由宿主机 Nginx 443 反代（script/deploy/nginx-geo.conf.example）。
+#       若中台采用独立 Docker 网络，请改 ports: ["127.0.0.1:8088:8088"] 并设置 MYSQL/REDIS 可达地址。
+# =============================================================================
+services:
+  platform:
+    image: ${PLATFORM_IMAGE:-middle-platform/platform:local}
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: ${PLATFORM_CONTAINER_NAME:-platform}
+    restart: unless-stopped
+    env_file:
+      - ../deploy/prod.env
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-online}
+      SERVER_PORT: ${SERVER_PORT:-8088}
+      LOG_PATH: /data/platform/logs
+    network_mode: host
+    volumes:
+      - /data/platform/logs:/data/platform/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:${SERVER_PORT:-8088}/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"

@@ -1,0 +1,75 @@
+# =============================================================================
+# GitLab CI（中台基座 / middle-platform；GitLab 14.0.11）
+# 对应原 GitHub Actions：.github/workflows/ci.yml（单测/前端检查/离线数据门禁）
+# 说明：
+#   - 当前实例共享 runner 处于 offline；需在「中台基座」注册 group/project runner 后流水线才会执行；
+#   - 部署到中台基座建议由 script/bin/platform.sh 或 script/docker 手工/发布任务执行，
+#     见 docs/deploy/中台基座迁移与部署规划_20261225.md（镜像构建/部署 job 待 runner 与 registry 就绪后启用）。
+# =============================================================================
+stages:
+  - verify
+  - package
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+default:
+  interruptible: true
+
+variables:
+  MAVEN_REPO: "$CI_PROJECT_DIR/.m2/repository"
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+.maven-cache: &maven-cache
+  key: "maven-${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+
+maven-test:
+  stage: verify
+  image: maven:3.9-eclipse-temurin-21
+  cache: *maven-cache
+  script:
+    - mvn -B -ntp -Dmaven.repo.local="$MAVEN_REPO" test
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - "**/target/surefire-reports/"
+
+frontend-check:
+  stage: verify
+  image: node:24-bookworm
+  cache:
+    key: "npm-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - frontend/node_modules
+  script:
+    - cd frontend
+    - npm ci --no-audit --no-fund
+    - npm run check
+
+data-gate-offline:
+  stage: verify
+  image: python:3.11-slim
+  script:
+    - PYTHON=python3 scripts/ci/geo_data_gate.sh --offline
+
+package-jar:
+  stage: package
+  image: maven:3.9-eclipse-temurin-21
+  cache: *maven-cache
+  script:
+    - mvn -B -ntp -Dmaven.repo.local="$MAVEN_REPO" -DskipTests package
+    - cp platform-bootstrap/target/platform-bootstrap-*.jar platform-bootstrap.jar
+  artifacts:
+    expire_in: 14 days
+    paths:
+      - platform-bootstrap.jar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'

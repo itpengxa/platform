@@ -340,6 +340,8 @@ curl -s http://127.0.0.1:8088/v3/api-docs | head
 | 管理控制台 | http://localhost:8088/admin/ |
 | Swagger UI | http://localhost:8088/swagger-ui.html （online 默认关闭） |
 
+> 中台基座（GitLab `middle-platform`）迁移/生产部署：见 [`docs/deploy/中台基座迁移与部署规划_20261225.md`](docs/deploy/中台基座迁移与部署规划_20261225.md) 与 [`script/deploy/README.md`](script/deploy/README.md)；产线环境变量从 `script/deploy/prod.env.example` 复制（`prod.env` 不入库）。
+
 冒烟示例（test 默认无鉴权）：
 
 ```bash
@@ -449,6 +451,7 @@ mvn test
 | **多国高保功能测试与修复报告（Swagger 分组/VN/IN/ID/欧洲/FR 层级/admin2/回滚/限制）** | [`docs/geo/多国高保功能测试与修复报告_20261225.md`](docs/geo/多国高保功能测试与修复报告_20261225.md) |
 | **Swagger 接口说明与字段说明完善（16 中文 Tag/55 接口/97 参数/20 请求体/75 Schema/417 字段）** | [`docs/geo/Swagger接口文档完善说明_20261225.md`](docs/geo/Swagger接口文档完善说明_20261225.md) |
 | **邮编缺口分析与补全方案（116 国无数据：71 可补/45 待核验；95 国节点缺口；阶段 A~D + OSM 试点）** | [`docs/geo/邮编缺口分析与补全方案_20261225.md`](docs/geo/邮编缺口分析与补全方案_20261225.md) |
+| **中台基座迁移与部署规划（GitLab `middle-platform/platform`、CI runner、镜像/Compose/JAR、22.5GiB 数据迁移、回滚）** | [`docs/deploy/中台基座迁移与部署规划_20261225.md`](docs/deploy/中台基座迁移与部署规划_20261225.md) |
 | **中国大陆行政区划 L1–L5 与邮编接入报告（官方 DMFW/坐标/社区邮编/回滚/限制）** | [`docs/geo/中国大陆行政区划数据_L1-L5_20261225.md`](docs/geo/中国大陆行政区划数据_L1-L5_20261225.md) |
 | 中国大陆数据快照与来源（SHA-256/许可/已知边界） | [`scripts/geo/data/cn_admin/SOURCE.md`](scripts/geo/data/cn_admin/SOURCE.md) |
 | **城市级邮编覆盖与补全报告（高保功能/IP/补全前后/剩余缺口/回滚）** | [`docs/geo/城市级邮编覆盖与补全报告.md`](docs/geo/城市级邮编覆盖与补全报告.md) |

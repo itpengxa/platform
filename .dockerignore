@@ -1,0 +1,15 @@
+.git
+.gitignore
+.dockerignore
+.idea
+.DS_Store
+**/target
+**/*.log
+logs
+docs
+scripts
+frontend/node_modules
+frontend/dist
+.m2
+*.tar.gz
+*.zip
