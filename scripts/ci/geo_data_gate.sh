@@ -33,6 +33,7 @@ offline() {
     "$ROOT/scripts/geo/43_import_cn_postal.py" \
     "$ROOT/scripts/geo/44_backfill_postal_admin2.py" \
     "$ROOT/scripts/geo/45_repair_fr_hierarchy.py" \
+    "$ROOT/scripts/geo/46_postal_gap_analysis.py" \
     "$ROOT/scripts/geo/geo_batch.py"
   local required=(
     "sql/geo_postal_code_007.sql"
@@ -67,6 +68,9 @@ offline() {
     "docs/geo/city_postal_audit_20261225_multi.md"
     "docs/geo/Swagger接口文档完善说明_20261225.md"
     "docs/geo/swagger_docs_completeness_20261225.txt"
+    "scripts/geo/data/geonames_countryInfo_20261225.txt"
+    "docs/geo/邮编缺口分析与补全方案_20261225.md"
+    "docs/geo/postal_gap_analysis_20261225.csv"
   )
   local f
   for f in "${required[@]}"; do

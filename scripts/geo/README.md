@@ -37,7 +37,9 @@
 | `42_import_cn_admin.py` | **中国大陆 L1–L5 导入**（默认 dry-run；`--apply` 备份 3 表+批次+事务；GCJ→WGS 坐标；同步 `geo_region_point` 3,207 点；`--rollback` 已实测；`--sync-points` 可重建 CN 空间点） |
 | `43_import_cn_postal.py` | **中国大陆邮编（GeoNames CN，CC BY 4.0 社区源）**：2,352 行按省+4 位地码+拼音匹配官方节点（2,089 行绑定；263 行仅省级）；`--apply` 备份+批次；`--rollback` 已实测 |
 | `44_backfill_postal_admin2.py` | **IN/ID 邮编 admin2 回填**（GeoNames allCountries，CC BY 4.0；默认 dry-run；`--apply` 备份 `geo_postal_code_admin2_bak_<suffix>` + 批次；回填 235,017 行 + ID province norm 28,868 行；`--rollback` 已实测） |
+| `46_postal_gap_analysis.py` | **邮编缺口分析（只读）**：启用/有数据/无数据国家、71 有邮编体系 vs 45 无格式、95 国节点缺口（源稀疏/未绑定/仅省绑）、输出 CSV；可选读 `37 --json` 与 GeoNames `countryInfo`；不改库 |
 | `45_repair_fr_hierarchy.py` | **法国 L3 省→L2 大区 61 处错挂修复 + L4 path 重建**（INSEE 省码→大区码；默认 dry-run；`--apply` 备份 `geo_region_fr_bak_<suffix>` + 批次；`--rollback` 已实测） |
+| `data/geonames_countryInfo_20261225.txt` | GeoNames `countryInfo.txt` 快照（CC BY 4.0，32KB）：用于识别各国 Postal Code Format/Regex（区分有邮编体系与无格式）；`46_postal_gap_analysis.py` 默认读取 |
 | `data/cn_admin/` | CN 快照与来源：官方 DMFW CSV/manifest、坐标/拼音 CSV/manifest、GeoNames `CN.txt`+readme、`SOURCE.md`（哈希/许可/边界/已知缺口） |
 | `geo_batch.py` | 批次台账辅助（`geo_import_batch`）：`30/32/34/36/38/39` 的 `--apply` 自动记录 job/来源/行数/备份引用/耗时；表缺失时降级跳过 |
 

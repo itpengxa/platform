@@ -1,0 +1,231 @@
+﻿bucket,iso2,name_ch,name_en,enabled,max_level,postal_format,postal_regex,postal_rows,postal_codes,region_bound_rows,province_bound_rows,nodes_l2_l4,audit_effective,audit_missing,coverage_pct,note
+HAS_DATA_OK,AD,安道尔,Andorra,1,3,AD###,^(?:AD)*(\d{3})$,7,7,0,7,7,7,0,100.0,
+HAS_DATA_PARTIAL,AE,阿拉伯联合酋长国,United Arab Emirates,1,4,##### #####,^\d{5}-\d{5}$,178171,178171,112444,112444,135,14,121,10.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,AF,阿富汗,Afghanistan,1,3,,,0,0,0,0,427,0,427,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,AG,安提瓜和巴布达,Antigua and Barbuda,1,3,,,0,0,0,0,8,0,8,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_UNBOUND,AI,安圭拉,Anguilla,1,2,AI-####,^(?:AI-)*(\d{4})$,1,1,0,0,14,0,14,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,AL,阿尔巴尼亚,Albania,1,3,####,^(\d{4})$,494,489,393,482,429,395,34,92.1,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,AM,亚美尼亚,Armenia,1,3,####,^(\d{4})$,772,772,501,772,94,87,7,92.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,AO,安哥拉,Angola,1,3,,,0,0,0,0,48,0,48,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,AR,阿根廷,Argentina,1,4,@####@@@,"^[A-Z]?\d{4}[A-Z]{0,3}$",20259,1976,1413,20259,958,767,191,80.1,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,AS,美属萨摩亚,American Samoa,1,4,#####-####,96799,1,1,0,0,20,0,20,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,AT,奥地利,Austria,1,3,####,^(\d{4})$,18677,2500,2377,18677,2102,1803,299,85.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,AU,澳大利亚,Australia,1,3,####,^(\d{4})$,18525,3170,15077,18525,14797,14753,44,99.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,AX,奥兰群岛,Aland Islands,1,3,#####,^(?:FI)*(\d{5})$,37,37,19,37,19,18,1,94.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,AZ,阿塞拜疆,Azerbaijan,1,3,AZ ####,^(?:AZ )*(\d{4})$,1186,1186,445,1034,160,120,40,75.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,BA,波斯尼亚和黑塞哥维那,Bosnia and Herzegovina,1,4,#####,^(\d{5})$,0,0,0,0,37,0,37,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,BB,巴巴多斯,Barbados,1,3,BB#####,^(?:BB)*(\d{5})$,0,0,0,0,11,0,11,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,BD,孟加拉,Bangladesh,1,5,####,^(\d{4})$,1349,1349,1063,1123,542,542,0,100.0,
+HAS_DATA_PARTIAL,BE,比利时,Belgium,1,3,####,^(\d{4})$,2785,1147,473,473,625,517,108,82.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,BF,布基纳法索,Burkina Faso,1,4,,,0,0,0,0,57,0,57,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,BG,保加利亚,Bulgaria,1,3,####,^(\d{4})$,5300,4359,287,287,292,287,5,98.3,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,BH,巴林,Bahrain,1,3,####|###,^(\d{3}\d?)$,0,0,0,0,4,0,4,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,BI,布隆迪,Burundi,1,4,,,0,0,0,0,46,0,46,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,BJ,贝宁,Benin,1,4,,,0,0,0,0,90,0,90,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_OK,BM,百慕大,Bermuda,1,3,@@ ##,^([A-Z]{2}\d{2})$,133,102,0,56,11,11,0,100.0,
+NO_POSTAL_WITH_FORMAT,BN,文莱,Brunei,1,3,@@####,^([A-Z]{2}\d{4})$,0,0,0,0,31,0,31,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,BO,玻利维亚,Bolivia,1,5,,,0,0,0,0,120,0,120,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,BQ,博内尔岛、圣尤斯特歇斯和萨巴岛,"Bonaire, Sint Eustatius and Saba",1,3,,,0,0,0,0,3,0,3,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,BR,巴西,Brazil,1,4,#####-###,^\d{5}-\d{3}$,5525,5525,5403,5525,16296,16001,295,98.2,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,BS,巴哈马,The Bahamas,1,3,,,0,0,0,0,33,0,33,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,BT,不丹,Bhutan,1,3,#####,^(\d{5})$,0,0,0,0,225,0,225,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,BW,博茨瓦纳,Botswana,1,3,,,0,0,0,0,18,0,18,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,BY,白俄罗斯,Belarus,1,3,######,^(\d{6})$,3131,3123,478,2800,135,130,5,96.3,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,BZ,伯利兹,Belize,1,3,,,0,0,0,0,6,0,6,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,CA,加拿大,Canada,1,5,@#@ #@#,^([ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ]) ?(\d[ABCEGHJKLMNPRSTVWXYZ]\d)$,1657,1653,485,1653,5465,605,4860,11.1,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,CD,刚果（金）,Democratic Republic of the Congo,1,4,#######,^(\d{7})$,0,0,0,0,100,0,100,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,CF,中非,Central African Republic,1,4,,,0,0,0,0,18,0,18,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,CG,刚果,Congo,1,4,,,0,0,0,0,69,0,69,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,CH,瑞士,Switzerland,1,3,####,^(\d{4})$,4483,3358,2882,2943,2205,2141,64,97.1,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,CI,科特迪瓦,Ivory Coast,1,4,,,0,0,0,0,45,0,45,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,CK,库克群岛,Cook Islands,1,1,,,0,0,0,0,11,0,11,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,CL,智利,Chile,1,4,#######,^(\d{7})$,346,346,324,345,417,412,5,98.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,CM,喀麦隆,Cameroon,1,3,,,0,0,0,0,430,0,430,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,CN,中国,China,1,5,######,^(\d{6})$,2352,2349,2089,2352,3209,3062,147,95.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,CO,哥伦比亚,Colombia,1,5,######,^(\d{6})$,3681,3681,3477,3676,3205,3192,13,99.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,CR,哥斯达黎加,Costa Rica,1,4,#####,^(\d{5})$,473,473,472,472,490,489,1,99.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,CU,古巴,Cuba,1,3,CP #####,^(?:CP)*(\d{5})$,0,0,0,0,182,0,182,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,CV,佛得角,Cape Verde,1,3,####,^(\d{4})$,0,0,0,0,58,0,58,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,CY,塞浦路斯,Cyprus,1,3,####,^(?:CY-?)*(\d{4})$,1127,1125,888,1055,673,55,618,8.2,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,CZ,捷克,Czech Republic,1,3,### ##,^\d{3}\s?\d{2}$,15507,2694,6195,15507,5360,5358,2,100.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,DE,德国,Germany,1,3,#####,^(\d{5})$,23295,10815,12094,18173,10732,10725,7,99.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,DJ,吉布提,Djibouti,1,3,#####,^(\d{5})$,0,0,0,0,15,0,15,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,DK,丹麦,Denmark,1,3,####,^(\d{4})$,1159,1159,626,632,104,78,26,75.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,DM,多米尼加,Dominica,1,3,,,0,0,0,0,10,0,10,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_UNBOUND,DO,多明尼加共和国,Dominican Republic,1,5,#####,^(\d{5})$,544,207,0,0,32,0,32,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,DZ,阿尔及利亚,Algeria,1,4,#####,^(\d{5})$,15951,3162,4250,15239,619,461,158,74.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,EC,厄瓜多尔,Ecuador,1,4,######,^(\d{6})$,1225,1225,532,1221,243,226,17,93.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PROVINCE_ONLY,EE,爱沙尼亚,Estonia,1,3,#####,^(\d{5})$,5398,5293,0,5398,94,15,79,16.0,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+NO_POSTAL_WITH_FORMAT,EG,埃及,Egypt,1,3,#####,^(\d{5})$,0,0,0,0,27,0,27,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,ER,厄立特里亚,Eritrea,1,3,,,0,0,0,0,6,0,6,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,ES,西班牙,Spain,1,3,#####,^(\d{5})$,37866,11150,8377,17330,8184,7322,862,89.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,ET,埃塞俄比亚,Ethiopia,1,4,####,^(\d{4})$,0,0,0,0,104,0,104,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,FI,芬兰,Finland,1,3,#####,^(?:FI)*(\d{5})$,3576,3576,1137,1692,330,297,33,90.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,FJ,斐济,Fiji Islands,1,4,,,0,0,0,0,19,0,19,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_UNBOUND,FM,密克罗尼西亚,Micronesia,1,3,#####,^(\d{5})$,4,4,0,0,4,0,4,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_OK,FO,法罗群岛,Faroe Islands,1,3,###,^(?:FO)*(\d{3})$,130,130,121,121,35,35,0,100.0,
+HAS_DATA_PARTIAL,FR,法国,France,1,3,#####,^(\d{5})$,51582,20418,18740,51581,34994,34571,423,98.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,GA,加蓬,Gabon,1,3,##,^(\d{2})$,0,0,0,0,52,0,52,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,GB,英国,United Kingdom,1,4,@# #@@|@## #@@|@@# #@@|@@## #@@|@#@ #@@|@@#@ #@@|GIR0AA,"^([Gg][Ii][Rr]\s?0[Aa]{2})|((([A-Za-z][0-9]{1,2})|(([A-Za-z][A-Ha-hJ-Yj-y][0-9]{1,2})|(([A-Za-z][0-9][A-Za-z])|([A-Za-z][A-Ha-hJ-Yj-y][0-9]?[A-Za-z]))))\s?[0-9][A-Za-z]{2})$",27448,3002,19193,27353,8715,8712,3,100.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,GD,格林纳达,Grenada,1,3,,,0,0,0,0,7,0,7,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,GE,格鲁吉亚,Georgia,1,3,####,^(\d{4})$,0,0,0,0,91,0,91,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,GF,法属圭亚那,French Guiana,1,3,#####,^((97|98)3\d{2})$,77,77,0,77,2,2,0,100.0,
+HAS_DATA_UNBOUND,GG,根西岛,Guernsey,1,3,@# #@@|@## #@@|@@# #@@|@@## #@@|@#@ #@@|@@#@ #@@|GIR0AA,^((?:(?:[A-PR-UWYZ][A-HK-Y]\d[ABEHMNPRV-Y0-9]|[A-PR-UWYZ]\d[A-HJKPS-UW0-9])\s\d[ABD-HJLNP-UW-Z]{2})|GIR\s?0AA)$,14,10,0,0,12,0,12,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_WITH_FORMAT,GH,加纳,Ghana,1,3,@@-###-####|@@-###,^([A-Z]{2}-\d{3}(?:-\d{4})?)$,0,0,0,0,279,0,279,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_UNBOUND,GL,格陵兰岛,Greenland,1,3,####,^(\d{4})$,33,33,0,0,8,0,8,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_NO_FORMAT,GM,冈比亚,The Gambia,1,3,,,0,0,0,0,47,0,47,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,GN,几内亚,Guinea,1,4,###,^(\d{3})$,0,0,0,0,42,0,42,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,GP,瓜德罗普岛,Guadeloupe,1,3,#####,^((97|98)\d{3})$,105,105,0,105,2,2,0,100.0,
+NO_POSTAL_NO_FORMAT,GQ,赤道几内亚,Equatorial Guinea,1,3,,,0,0,0,0,20,0,20,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,GR,希腊,Greece,1,3,### ##,^(\d{5})$,0,0,0,0,422,0,422,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,GT,危地马拉,Guatemala,1,3,#####,^(\d{5})$,548,548,315,315,333,313,20,94.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,GU,关岛,Guam,1,3,969##,^(969\d{2})$,21,21,0,0,20,0,20,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_WITH_FORMAT,GW,几内亚比绍,Guinea-Bissau,1,3,####,^(\d{4})$,0,0,0,0,48,0,48,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,GY,圭亚那,Guyana,1,3,#######,^(\d{7})$,0,0,0,0,125,0,125,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_UNBOUND,HK,中国-香港,Hong Kong S.A.R.,1,3,######,^(\d{6})$,1,1,0,0,21,0,21,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,HN,洪都拉斯,Honduras,1,3,#####,^(\d{6})$,38,37,33,30,289,51,238,17.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,HR,克罗地亚,Croatia,1,3,#####,^(?:HR)*(\d{5})$,6774,309,651,761,576,558,18,96.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,HT,海地,Haiti,1,4,HT####,^(?:HT)*(\d{4})$,236,230,0,0,10,0,10,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_OK,HU,匈牙利,Hungary,1,3,####,^(\d{4})$,3571,3046,3560,3571,3175,3175,0,100.0,
+HAS_DATA_PARTIAL,ID,印度尼西亚,Indonesia,1,5,#####,^(\d{5})$,81049,8266,17693,37931,2335,2215,120,94.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,IE,爱尔兰,Ireland,1,3,@@@ @@@@,^(D6W|[AC-FHKNPRTV-Y][0-9]{2})\s?([AC-FHKNPRTV-Y0-9]{4}),139,139,79,79,212,92,120,43.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,IL,以色列,Israel,1,3,#######,^(\d{7}|\d{5})$,0,0,0,0,241,0,241,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,IM,马恩岛,Man (Isle of),1,3,@# #@@|@## #@@|@@# #@@|@@## #@@|@#@ #@@|@@#@ #@@|GIR0AA,^((?:(?:[A-PR-UWYZ][A-HK-Y]\d[ABEHMNPRV-Y0-9]|[A-PR-UWYZ]\d[A-HJKPS-UW0-9])\s\d[ABD-HJLNP-UW-Z]{2})|GIR\s?0AA)$,87,9,38,38,36,36,0,100.0,
+HAS_DATA_PARTIAL,IN,印度,India,1,4,######,^(\d{6})$,155537,19238,39076,153843,4599,4371,228,95.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,IQ,伊拉克,Iraq,1,3,#####,^(\d{5})$,0,0,0,0,558,0,558,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,IR,伊朗,Iran,1,4,##########,^(\d{10})$,0,0,0,0,3679,0,3679,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,IS,冰岛,Iceland,1,3,###,^(\d{3})$,195,195,2,2,72,4,68,5.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,IT,意大利,Italy,1,3,#####,^(\d{5})$,18413,4736,8619,8619,8010,7768,242,97.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,JE,泽西岛,Jersey,1,3,@# #@@|@## #@@|@@# #@@|@@## #@@|@#@ #@@|@@#@ #@@|GIR0AA,^((?:(?:[A-PR-UWYZ][A-HK-Y]\d[ABEHMNPRV-Y0-9]|[A-PR-UWYZ]\d[A-HJKPS-UW0-9])\s\d[ABD-HJLNP-UW-Z]{2})|GIR\s?0AA)$,5,4,0,0,12,0,12,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_NO_FORMAT,JM,牙买加,Jamaica,1,3,,,0,0,0,0,31,0,31,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,JO,约旦,Jordan,1,3,#####,^(\d{5})$,0,0,0,0,102,0,102,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,JP,日本,Japan,1,3,###-####,^\d{3}-\d{4}$,271289,263302,124842,134268,110725,110713,12,100.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,KE,肯尼亚,Kenya,1,3,#####,^(\d{5})$,890,877,335,885,343,245,98,71.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,KG,吉尔吉斯斯坦,Kyrgyzstan,1,3,######,^(\d{6})$,0,0,0,0,68,0,68,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,KH,柬埔寨,Cambodia,1,4,######,^(\d{6})$,0,0,0,0,226,0,226,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,KI,基里巴斯,Kiribati,1,3,@@####,^([A-Z]{2}\d{4})$,0,0,0,0,3,0,3,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,KM,科摩罗,Comoros,1,3,,,0,0,0,0,20,0,20,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,KN,圣基茨和尼维斯,Saint Kitts and Nevis,1,3,KN####,^(?:KN)*(\d{4})$,0,0,0,0,14,0,14,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,KP,朝鲜,North Korea,1,4,###-###,^(\d{6})$,0,0,0,0,208,0,208,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,KR,韩国,South Korea,1,5,#####,^(\d{5})$,35583,34249,31419,31419,2155,2145,10,99.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,KW,科威特,Kuwait,1,3,#####,^(\d{5})$,0,0,0,0,193,0,193,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,KY,开曼群岛,Cayman Islands,1,3,KY#-####,^KY\d-\d{4}$,0,0,0,0,6,0,6,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,KZ,哈萨克斯坦,Kazakhstan,1,4,######,^(\d{6})$,0,0,0,0,237,0,237,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,LA,寮人民民主共和国,Laos,1,3,#####,^(\d{5})$,0,0,0,0,165,0,165,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,LB,黎巴嫩,Lebanon,1,3,#### ####|####,^(\d{4}(\d{4})?)$,0,0,0,0,31,0,31,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,LC,圣卢西亚,Saint Lucia,1,3,LC###-###,^LC\d{3}-\d{3}$,0,0,0,0,556,0,556,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,LI,列支敦士登,Liechtenstein,1,3,94##,^((94\d{2}))$,13,13,12,12,13,13,0,100.0,
+HAS_DATA_PARTIAL,LK,斯里兰卡,Sri Lanka,1,5,#####,^(\d{5})$,1837,1833,38,1649,34,32,2,94.1,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,LR,利比里亚,Liberia,1,3,####,^(\d{4})$,0,0,0,0,153,0,153,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,LS,莱索托,Lesotho,1,3,###,^(\d{3})$,0,0,0,0,10,0,10,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,LT,立陶宛,Lithuania,1,3,LT-#####,^(?:LT)*(\d{5})$,21860,2023,19957,21280,572,328,244,57.3,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,LU,卢森堡,Luxembourg,1,3,L-####,^(?:L-)?\d{4}$,4637,4438,3034,4637,113,100,13,88.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PROVINCE_ONLY,LV,拉脱维亚,Latvia,1,3,LV-####,^(?:LV)*(\d{4})$,6067,697,0,79,43,7,36,16.3,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+NO_POSTAL_NO_FORMAT,LY,利比亚,Libya,1,3,,,0,0,0,0,23,0,23,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,MA,摩洛哥,Morocco,1,4,#####,^(\d{5})$,1325,1325,1099,1280,1934,1440,494,74.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_OK,MC,摩纳哥,Monaco,1,3,#####,^(\d{5})$,29,1,0,29,1,1,0,100.0,
+HAS_DATA_PROVINCE_ONLY,MD,摩尔多瓦,Moldova,1,3,MD-####,^MD-\d{4}$,1753,1215,0,1487,37,33,4,89.2,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+NO_POSTAL_WITH_FORMAT,ME,黑山,Montenegro,1,3,#####,^(\d{5})$,0,0,0,0,282,0,282,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,MG,马达加斯加,Madagascar,1,5,###,^(\d{3})$,0,0,0,0,689,0,689,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_UNBOUND,MH,马绍尔群岛,Marshall Islands,1,3,#####-####,^969\d{2}(-\d{4})$,2,2,0,0,25,0,25,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,MK,北馬其頓,North Macedonia,1,3,####,^(\d{4})$,220,220,21,21,131,52,79,39.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,ML,马里,Mali,1,4,,,0,0,0,0,62,0,62,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,MM,缅甸,Myanmar,1,4,#####,^(\d{5})$,0,0,0,0,154,0,154,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,MN,蒙古,Mongolia,1,3,#####,^(\d{5})$,354,354,192,201,306,174,132,56.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,MO,中国-澳门,Macau S.A.R.,1,2,######,^(\d{6})$,1,1,0,0,12,0,12,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PROVINCE_ONLY,MP,北马里亚纳群岛,Northern Mariana Islands,1,1,#####,^9695\d{1}$,3,3,0,3,17,3,14,17.6,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+HAS_DATA_OK,MQ,马提尼克岛,Martinique,1,3,#####,^(\d{5})$,100,95,0,100,2,2,0,100.0,
+NO_POSTAL_NO_FORMAT,MR,毛里塔尼亚,Mauritania,1,3,,,0,0,0,0,26,0,26,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,MS,蒙特塞拉特,Montserrat,1,2,MSR####,^(?:MSR)*(\d{4})$,0,0,0,0,3,0,3,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PROVINCE_ONLY,MT,马耳他,Malta,1,3,@@@ ####,^[A-Z]{3}\s?\d{4}$,73,73,0,7,68,7,61,10.3,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+NO_POSTAL_WITH_FORMAT,MU,毛里求斯,Mauritius,1,3,#####,^(\d{5})$,0,0,0,0,176,0,176,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,MV,马尔代夫,Maldives,1,3,#####,^(\d{5})$,0,0,0,0,21,0,21,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_OK,MW,马拉维,Malawi,1,4,######,^(\d{6})$,491,491,260,491,31,31,0,100.0,
+HAS_DATA_PARTIAL,MX,墨西哥,Mexico,1,5,#####,^(\d{5})$,144623,32448,124798,143992,297591,297571,20,100.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,MY,马来西亚,Malaysia,1,4,#####,^(\d{5})$,2812,2757,1158,2806,213,156,57,73.2,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,MZ,莫桑比克,Mozambique,1,4,####,^(\d{4})$,0,0,0,0,175,0,175,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,NA,纳米比亚,Namibia,1,3,#####,^(\d{5})$,0,0,0,0,14,0,14,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,NC,新喀里多尼亚,New Caledonia,1,3,#####,^(\d{5})$,52,50,21,47,41,34,7,82.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,NE,尼日尔,Niger,1,4,####,^(\d{4})$,0,0,0,0,49,0,49,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,NG,尼日利亚,Nigeria,1,4,######,^(\d{6})$,0,0,0,0,3393,0,3393,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,NI,尼加拉瓜,Nicaragua,1,4,#####,^(\d{5})$,0,0,0,0,170,0,170,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,NL,荷兰,Netherlands,1,3,#### @@,^(\d{4}\s?[a-zA-Z]{2})$,4321,4086,1605,2712,354,246,108,69.5,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,NO,挪威,Norway,1,3,####,^(\d{4})$,5132,5132,2268,4323,378,275,103,72.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,NP,尼泊尔,Nepal,1,4,#####,^(\d{5})$,0,0,0,0,84,0,84,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,NR,瑙鲁,Nauru,1,3,NRU68,NRU68,1,1,1,1,29,2,27,6.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,NZ,新西兰,New Zealand,1,3,####,^(\d{4})$,1738,1737,186,1565,84,61,23,72.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,OM,阿曼,Oman,1,3,###,^(\d{3})$,0,0,0,0,73,0,73,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,PA,巴拿马,Panama,1,4,#####,^(\d{5})$,729,729,463,602,486,484,2,99.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,PE,秘鲁,Peru,1,4,#####,^(\d{5})$,96779,2669,13060,88835,1957,1951,6,99.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,PF,法属波利尼西亚,French Polynesia,1,4,#####,^((97|98)7\d{2})$,206,83,84,137,53,38,15,71.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,PG,巴布亚新几内亚,Papua New Guinea,1,4,###,^(\d{3})$,0,0,0,0,106,0,106,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,PH,菲律宾,Philippines,1,5,####,^(\d{4})$,2316,2190,1887,2126,2778,2770,8,99.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,PK,巴基斯坦,Pakistan,1,4,#####,^(\d{5})$,2563,2559,932,2470,765,601,164,78.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_OK,PL,波兰,Poland,1,3,##-###,^\d{2}-\d{3}$,72509,20384,28633,33815,2600,2600,0,100.0,
+HAS_DATA_OK,PM,圣皮埃尔和密克隆,Saint Pierre and Miquelon,1,3,#####,^(97500)$,2,1,0,2,2,2,0,100.0,
+NO_POSTAL_WITH_FORMAT,PN,皮特凯恩群岛,Pitcairn Island,0,1,PCRN 1ZZ,PCRN 1ZZ,0,0,0,0,1,0,1,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PROVINCE_ONLY,PR,波多黎各,Puerto Rico,1,3,#####-####,^00[679]\d{2}(?:-\d{4})?$,177,177,0,177,980,78,902,8.0,仅省级绑定，基层节点大量未覆盖（补绑定/坐标/名称）
+NO_POSTAL_WITH_FORMAT,PS,巴勒斯坦,Palestinian Territory Occupied,1,3,P#######|P###,^(P\d{7}|P\d{3})$,0,0,0,0,18,0,18,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,PT,葡萄牙,Portugal,1,3,####-###,"^\d{4}-\d{3}\s?[a-zA-Z]{0,25}$",206942,197772,165149,8342,3186,3183,3,99.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,PW,帕劳,Palau,1,3,96940,^(96940)$,1,1,0,0,16,0,16,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,PY,巴拉圭,Paraguay,1,4,######,^(\d{6})$,8644,2887,1485,1374,149,135,14,90.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,QA,卡塔尔,Qatar,1,3,,,0,0,0,0,8,0,8,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_OK,RE,留尼汪岛,Reunion,1,3,#####,^((97|98)(4|7|8)\d{2})$,152,151,0,145,2,2,0,100.0,
+HAS_DATA_PARTIAL,RO,罗马尼亚,Romania,1,3,######,^(\d{6})$,37915,37914,11699,37915,2842,2835,7,99.8,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,RS,塞尔维亚,Serbia,1,3,#####,^(\d{5})$,1155,1149,218,218,193,190,3,98.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,RU,俄罗斯联邦,Russia,1,4,######,^(\d{6})$,43538,43538,0,0,2727,0,2727,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_NO_FORMAT,RW,卢旺达,Rwanda,1,5,,,0,0,0,0,388,0,388,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,SA,沙特阿拉伯,Saudi Arabia,1,3,#####,^(\d{5})$,0,0,0,0,162,0,162,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,SB,所罗门群岛,Solomon Islands,1,3,,,0,0,0,0,76,0,76,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,SC,塞舌尔,Seychelles,1,3,,,0,0,0,0,27,0,27,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,SD,苏丹,Sudan,1,3,#####,^(\d{5})$,0,0,0,0,145,0,145,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,SE,瑞典,Sweden,1,3,### ##,^(?:SE)?\d{3}\s\d{2}$,18887,18887,12339,12339,311,291,20,93.6,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,SG,新加坡,Singapore,0,3,######,^(\d{6})$,0,0,0,0,50,0,50,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,SH,圣赫勒拿,Saint Helena,1,2,STHL 1ZZ,^(STHL1ZZ)$,0,0,0,0,3,0,3,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_UNBOUND,SI,斯洛文尼亚,Slovenia,1,3,####,^(?:SI)*(\d{4})$,556,556,0,0,212,0,212,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+HAS_DATA_PARTIAL,SJ,斯瓦尔巴和扬马延群岛,Svalbard and Jan Mayen Islands,1,1,####,^(\d{4})$,8,8,3,8,6,5,1,83.3,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,SK,斯洛伐克,Slovakia,1,3,### ##,^\d{3}\s?\d{2}$,5233,3480,2966,2966,2934,2764,170,94.2,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_NO_FORMAT,SL,塞拉利昂,Sierra Leone,1,4,,,0,0,0,0,22,0,22,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_UNBOUND,SM,圣马力诺,San Marino,1,3,4789#,^(4789\d)$,26,10,0,0,9,0,9,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_WITH_FORMAT,SN,塞内加尔,Senegal,1,4,#####,^(\d{5})$,0,0,0,0,605,0,605,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,SO,索马里,Somalia,1,3,@@  #####,^([A-Z]{2}\d{5})$,0,0,0,0,95,0,95,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,SR,苏里南,Suriname,1,3,,,0,0,0,0,72,0,72,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,SS,南苏丹,South Sudan,1,3,,,0,0,0,0,92,0,92,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_NO_FORMAT,ST,圣多美和普林西比,Sao Tome and Principe,1,3,,,0,0,0,0,14,0,14,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,SV,萨尔瓦多,El Salvador,1,3,CP ####,^(?:CP)*(\d{4})$,0,0,0,0,271,0,271,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,SY,叙利亚,Syria,1,4,,,0,0,0,0,290,0,290,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,SZ,斯威士兰,Eswatini,1,3,@###,^([A-Z]\d{3})$,0,0,0,0,57,0,57,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,TD,乍得,Chad,1,3,,,0,0,0,0,30,0,30,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,TF,法属南部领地,French Southern Territories,1,3,#####,^(\d{5})$,0,0,0,0,10,0,10,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,TG,多哥,Togo,1,3,,,0,0,0,0,20,0,20,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,TH,泰国,Thailand,1,4,#####,^(\d{5})$,903,771,577,903,1790,1024,766,57.2,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,TJ,塔吉克斯坦,Tajikistan,1,3,######,^(\d{6})$,0,0,0,0,68,0,68,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,TK,托克劳,Tokelau,1,1,,,0,0,0,0,4,0,4,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,TL,东帝汶,Timor-Leste,1,4,TL#####,^(?:TL)*(\d{5})$,0,0,0,0,84,0,84,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,TM,土库曼斯坦,Turkmenistan,1,3,######,^(\d{6})$,0,0,0,0,56,0,56,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,TN,突尼斯,Tunisia,1,4,####,^(\d{4})$,0,0,0,0,289,0,289,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,TO,汤加,Tonga,1,3,,,0,0,0,0,26,0,26,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,TR,土耳其,Turkey,1,4,#####,^(\d{5})$,36306,2953,13408,31967,9767,9713,54,99.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,TT,特立尼达和多巴哥,Trinidad and Tobago,1,3,######,^(\d{6})$,0,0,0,0,51,0,51,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,TV,图瓦卢,Tuvalu,1,3,,,0,0,0,0,8,0,8,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+NO_POSTAL_WITH_FORMAT,TW,中国-台湾,Taiwan,1,5,#####,^(\d{5})$,0,0,0,0,19,0,19,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,TZ,坦桑尼亚,Tanzania,1,4,#####,^(\d{5})$,0,0,0,0,223,0,223,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,UA,乌克兰,Ukraine,1,4,#####,^(\d{5})$,29571,26579,2988,3158,606,386,220,63.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,UG,乌干达,Uganda,1,5,#####,^(\d{5})$,0,0,0,0,165,0,165,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,UM,美国本土外小岛屿,United States Minor Outlying Islands,1,2,,,0,0,0,0,9,0,9,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,US,美国,United States,1,4,#####-####,^\d{5}(-\d{4})?$,41490,41488,35137,40980,35326,35233,93,99.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_PARTIAL,UY,乌拉圭,Uruguay,1,3,#####,^(\d{5})$,1964,122,644,1964,618,568,50,91.9,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,UZ,乌兹别克斯坦,Uzbekistan,1,4,######,^(\d{6})$,0,0,0,0,214,0,214,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,VC,圣文森特和格林纳丁斯,Saint Vincent and the Grenadines,1,3,VC####,^(?:VC)*(\d{4})$,0,0,0,0,5,0,5,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_WITH_FORMAT,VE,委内瑞拉,Venezuela,1,4,####,^(\d{4})$,0,0,0,0,1300,0,1300,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+HAS_DATA_PARTIAL,VI,维尔京群岛（美国）,Virgin Islands (US),1,3,#####-####,^008\d{2}(?:-\d{4})?$,16,16,7,7,23,3,20,13.0,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_OK,VN,越南,Vietnam,1,4,######,^(\d{6})$,3321,3321,3321,3321,59461,59461,0,100.0,
+NO_POSTAL_NO_FORMAT,VU,瓦努阿图,Vanuatu,1,3,,,0,0,0,0,6,0,6,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_PARTIAL,WF,瓦利斯群岛和富图纳群岛,Wallis and Futuna Islands,1,4,#####,^(986\d{2})$,3,3,2,2,9,4,5,44.4,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+HAS_DATA_UNBOUND,WS,萨摩亚,Samoa,1,3,AS 96799,AS 96799,1,1,0,0,20,0,20,0.0,已有邮编行但完全未绑定节点（本地名/英文名/坐标不匹配，优先修复绑定）
+NO_POSTAL_WITH_FORMAT,XK,科索沃,Kosovo,1,3,#####,^(\d{5})$,0,0,0,0,45,0,45,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,YE,也门,Yemen,1,4,,,0,0,0,0,354,0,354,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
+HAS_DATA_OK,YT,马约特,Mayotte,1,3,#####,^(\d{5})$,21,11,0,20,17,17,0,100.0,
+HAS_DATA_PARTIAL,ZA,南非,South Africa,1,5,####,^(\d{4})$,3908,3266,485,485,292,218,74,74.7,部分节点缺失（源粒度/名称/坐标/边界缺口，可补绑定或补源）
+NO_POSTAL_WITH_FORMAT,ZM,赞比亚,Zambia,1,4,#####,^(\d{5})$,0,0,0,0,128,0,128,0.0,有邮编体系但无数据源（待接入官方/OSM/OpenAddresses）
+NO_POSTAL_NO_FORMAT,ZW,津巴布韦,Zimbabwe,1,4,,,0,0,0,0,69,0,69,0.0,GeoNames 无邮编格式（多为无邮编体系/仅 PO Box，需逐国核验，不编造）
