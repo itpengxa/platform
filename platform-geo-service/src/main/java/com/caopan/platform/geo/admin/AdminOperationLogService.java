@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.caopan.platform.common.api.PageResult;
 import com.caopan.platform.geo.entity.PlatformAdminOperationLog;
 import com.caopan.platform.geo.mapper.PlatformAdminOperationLogMapper;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -184,21 +185,37 @@ public class AdminOperationLogService {
         }
     }
 
+    @Schema(description = "管理端操作审计日志分页元素")
     public record OpLogView(
+            @Schema(description = "操作日志主键 ID", example = "1024")
             Long id,
+            @Schema(description = "业务模块：region 区划、region_l5 L5 街道、client 接入方、token 令牌、admin 管理员、cache 缓存、config 运行配置、report 上报审核", example = "region")
             String module,
+            @Schema(description = "操作动作：CREATE 新建、UPDATE 修改、STATUS 改状态、UPSERT 保存、RESET 重置、RELOAD 重载、CLEAR 清理缓存、EVICT 驱逐缓存、ISSUE 签发令牌、REVOKE 吊销令牌、APPROVE 审核通过、REJECT 审核驳回、RESET_PASSWORD 重置密码", example = "CREATE")
             String action,
+            @Schema(description = "资源类型：geo_region、geo_region_l5、platform_access_client、platform_access_token、platform_admin_user、platform_runtime_config、geo_cache、geo_region_report 等，未指定时为 unknown", example = "geo_region")
             String resourceType,
+            @Schema(description = "资源业务主键或标识（如区划 ID、上报记录 ID、配置键、缓存清理 scope 等；可空）", example = "20006493")
             String resourceId,
+            @Schema(description = "脱敏后的请求入参摘要（超出 2000 字符会截断）", example = "parentId=20000001, name=北京市, status=1")
             String requestSummary,
+            @Schema(description = "变更前数据快照（JSON 或键值文本，超出 8000 字符会截断；无快照时为 null）", example = "status=1")
             String beforeData,
+            @Schema(description = "变更后数据快照（JSON 或键值文本，超出 8000 字符会截断；无快照时为 null）", example = "status=1")
             String afterData,
+            @Schema(description = "操作结果：true 成功，false 失败", example = "true")
             boolean success,
+            @Schema(description = "失败时的错误信息（超出 512 字符会截断；成功时为 null）", example = "区划不存在")
             String errorMsg,
+            @Schema(description = "操作人标识（管理员用户名、legacy-secret 或 unknown；可空）", example = "admin")
             String operator,
+            @Schema(description = "操作人管理员用户 ID（传统密钥或系统操作等无对应用户时为 null）", example = "1")
             Long operatorId,
+            @Schema(description = "操作来源客户端 IP（可空）", example = "10.0.0.8")
             String clientIp,
+            @Schema(description = "操作耗时（毫秒，可空）", example = "35")
             Integer costMs,
+            @Schema(description = "操作发生时间", example = "2026-01-15T10:30:00")
             LocalDateTime createdAt
     ) {
     }

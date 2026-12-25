@@ -26,6 +26,12 @@
             <version>${jackson.version}</version>
             <optional>true</optional>
         </dependency>
+        <!-- OpenAPI 文档注解（仅注解，无运行期依赖；Java 8 兼容；与 springdoc 2.6.0 的 swagger-core 2.2.22 对齐） -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <version>${swagger-annotations.version}</version>
+        </dependency>
     </dependencies>
 
     <build>

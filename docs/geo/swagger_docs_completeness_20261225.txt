@@ -1,0 +1,247 @@
+# Swagger/OpenAPI 接口与字段说明完整性验证（2026-12-25，第 6 轮）
+# 运行实例：本地 test profile，8088，PID 42680（与提交同包构建；验证轮 8090 同包已复核）
+# 抓取接口：/v3/api-docs（聚合） /v3/api-docs/api（API 接口） /v3/api-docs/admin（Admin 管理接口）
+
+- 聚合 /v3/api-docs: paths=51, operations=55, params=97, requestBodies=20, schemas=75, fields=417, tags=16
+  缺接口说明=0, 缺参数说明=0, 缺请求体说明=0, 缺字段说明=0, 默认controller类名Tag=0
+- API 分组 /v3/api-docs/api: paths=10, operations=10, params=26, requestBodies=2, schemas=19, fields=137, tags=5
+  缺接口说明=0, 缺参数说明=0, 缺请求体说明=0, 缺字段说明=0, 默认controller类名Tag=0
+- Admin 分组 /v3/api-docs/admin: paths=41, operations=45, params=71, requestBodies=18, schemas=57, fields=283, tags=11
+  缺接口说明=0, 缺参数说明=0, 缺请求体说明=0, 缺字段说明=0, 默认controller类名Tag=0
+
+## 1. 中文业务 Tag（16 个；替代原 *-controller 类名）
+- 令牌签发（1）: POST /api/platform/v1/auth/token/issue
+- 区划查询（5）: GET /api/geo/v1/regions/{id}/path; GET /api/geo/v1/regions/tree; GET /api/geo/v1/regions/search; GET /api/geo/v1/regions/children; GET /api/geo/v1/countries
+- 地理编码与反查（2）: GET /api/geo/v1/geocode/reverse; GET /api/geo/v1/geocode/ip
+- 管理端-L5 街道管理（5）: GET /admin/geo/v1/regions-l5/{id}; PUT /admin/geo/v1/regions-l5/{id}; POST /admin/geo/v1/regions-l5; PATCH /admin/geo/v1/regions-l5/{id}/status; GET /admin/geo/v1/regions-l5/page
+- 管理端-区划管理（5）: GET /admin/geo/v1/regions/{id}; PUT /admin/geo/v1/regions/{id}; POST /admin/geo/v1/regions; PATCH /admin/geo/v1/regions/{id}/status; GET /admin/geo/v1/regions/page
+- 管理端-接入客户端（4）: PUT /admin/platform/v1/clients/{id}; POST /admin/platform/v1/clients; PATCH /admin/platform/v1/clients/{id}/status; GET /admin/platform/v1/clients/page
+- 管理端-操作日志（1）: GET /admin/platform/v1/operation-logs
+- 管理端-管理员账号（4）: PUT /admin/platform/v1/admins/{id}/password; POST /admin/platform/v1/admins; PATCH /admin/platform/v1/admins/{id}/status; GET /admin/platform/v1/admins/page
+- 管理端-缓存运维（7）: GET /admin/geo/v1/cache/query; POST /admin/geo/v1/cache/query; POST /admin/geo/v1/cache/evict; POST /admin/geo/v1/cache/clear; POST /admin/geo/v1/cache/build-key; GET /admin/geo/v1/cache/stats; GET /admin/geo/v1/cache/key-types
+- 管理端-缺省上报审核（3）: POST /admin/geo/v1/reports/{id}/reject; POST /admin/geo/v1/reports/{id}/approve; GET /admin/geo/v1/reports/page
+- 管理端-认证（3）: POST /admin/platform/v1/auth/logout; POST /admin/platform/v1/auth/login; GET /admin/platform/v1/auth/me
+- 管理端-访问令牌（3）: POST /admin/platform/v1/tokens/{id}/revoke; POST /admin/platform/v1/tokens/issue; GET /admin/platform/v1/tokens/page
+- 管理端-调用统计（4）: GET /admin/platform/v1/stats/timeline; GET /admin/platform/v1/stats/overview; GET /admin/platform/v1/stats/hot-regions; GET /admin/platform/v1/stats/by-client
+- 管理端-运行配置（6）: GET /admin/platform/v1/configs; PUT /admin/platform/v1/configs; POST /admin/platform/v1/configs/reset; POST /admin/platform/v1/configs/reload; POST /admin/platform/v1/configs/create; GET /admin/platform/v1/configs/{group}
+- 缺省上报（1）: POST /api/geo/v1/report/missing
+- 邮政编码（1）: GET /api/geo/v1/postal-codes
+
+## 2. 接口摘要（55 个操作，全部有 summary/description）
+- [管理端-缓存运维] POST /admin/geo/v1/cache/build-key :: 构建缓存键
+- [管理端-缓存运维] POST /admin/geo/v1/cache/clear :: 按范围清理地理缓存
+- [管理端-缓存运维] POST /admin/geo/v1/cache/evict :: 按缓存键驱逐缓存
+- [管理端-缓存运维] GET /admin/geo/v1/cache/key-types :: 查询缓存键类型目录
+- [管理端-缓存运维] GET /admin/geo/v1/cache/query :: 按缓存键查询缓存内容
+- [管理端-缓存运维] POST /admin/geo/v1/cache/query :: 按键或类型查询缓存内容
+- [管理端-缓存运维] GET /admin/geo/v1/cache/stats :: 查询缓存统计信息
+- [管理端-区划管理] POST /admin/geo/v1/regions :: 创建区划
+- [管理端-L5 街道管理] POST /admin/geo/v1/regions-l5 :: 创建 L5 街道
+- [管理端-L5 街道管理] GET /admin/geo/v1/regions-l5/page :: 分页查询 L5 街道列表
+- [管理端-L5 街道管理] GET /admin/geo/v1/regions-l5/{id} :: 查询 L5 街道详情
+- [管理端-L5 街道管理] PUT /admin/geo/v1/regions-l5/{id} :: 修改 L5 街道
+- [管理端-L5 街道管理] PATCH /admin/geo/v1/regions-l5/{id}/status :: 启用或停用 L5 街道
+- [管理端-区划管理] GET /admin/geo/v1/regions/page :: 分页查询区划列表
+- [管理端-区划管理] GET /admin/geo/v1/regions/{id} :: 查询区划详情
+- [管理端-区划管理] PUT /admin/geo/v1/regions/{id} :: 修改区划
+- [管理端-区划管理] PATCH /admin/geo/v1/regions/{id}/status :: 启用或停用区划
+- [管理端-缺省上报审核] GET /admin/geo/v1/reports/page :: 分页查询上报记录
+- [管理端-缺省上报审核] POST /admin/geo/v1/reports/{id}/approve :: 通过上报并创建区划
+- [管理端-缺省上报审核] POST /admin/geo/v1/reports/{id}/reject :: 驳回上报记录
+- [管理端-管理员账号] POST /admin/platform/v1/admins :: 创建管理员账号
+- [管理端-管理员账号] GET /admin/platform/v1/admins/page :: 分页查询管理员账号
+- [管理端-管理员账号] PUT /admin/platform/v1/admins/{id}/password :: 重置管理员密码
+- [管理端-管理员账号] PATCH /admin/platform/v1/admins/{id}/status :: 启用或停用管理员账号
+- [管理端-认证] POST /admin/platform/v1/auth/login :: 管理员登录
+- [管理端-认证] POST /admin/platform/v1/auth/logout :: 管理员登出
+- [管理端-认证] GET /admin/platform/v1/auth/me :: 获取当前登录管理员
+- [管理端-接入客户端] POST /admin/platform/v1/clients :: 创建接入客户端
+- [管理端-接入客户端] GET /admin/platform/v1/clients/page :: 分页查询接入客户端
+- [管理端-接入客户端] PUT /admin/platform/v1/clients/{id} :: 修改接入客户端
+- [管理端-接入客户端] PATCH /admin/platform/v1/clients/{id}/status :: 启用或停用接入客户端
+- [管理端-运行配置] GET /admin/platform/v1/configs :: 查询全部运行配置
+- [管理端-运行配置] PUT /admin/platform/v1/configs :: 批量保存运行配置
+- [管理端-运行配置] POST /admin/platform/v1/configs/create :: 新增自定义运行配置
+- [管理端-运行配置] POST /admin/platform/v1/configs/reload :: 重载运行配置
+- [管理端-运行配置] POST /admin/platform/v1/configs/reset :: 重置运行配置为默认值
+- [管理端-运行配置] GET /admin/platform/v1/configs/{group} :: 按分组查询运行配置
+- [管理端-操作日志] GET /admin/platform/v1/operation-logs :: 分页查询操作日志
+- [管理端-调用统计] GET /admin/platform/v1/stats/by-client :: 按接入方统计调用量
+- [管理端-调用统计] GET /admin/platform/v1/stats/hot-regions :: 查询热门区划排行
+- [管理端-调用统计] GET /admin/platform/v1/stats/overview :: 查询调用统计总览
+- [管理端-调用统计] GET /admin/platform/v1/stats/timeline :: 查询调用量时间线
+- [管理端-访问令牌] POST /admin/platform/v1/tokens/issue :: 签发访问令牌
+- [管理端-访问令牌] GET /admin/platform/v1/tokens/page :: 分页查询访问令牌
+- [管理端-访问令牌] POST /admin/platform/v1/tokens/{id}/revoke :: 撤销访问令牌
+- [区划查询] GET /api/geo/v1/countries :: 查询国家列表
+- [地理编码与反查] GET /api/geo/v1/geocode/ip :: IP 定位到详细地址
+- [地理编码与反查] GET /api/geo/v1/geocode/reverse :: 经纬度反查详细地址
+- [邮政编码] GET /api/geo/v1/postal-codes :: 查询邮政编码
+- [区划查询] GET /api/geo/v1/regions/children :: 查询直属子级区划
+- [区划查询] GET /api/geo/v1/regions/search :: 搜索行政区划
+- [区划查询] GET /api/geo/v1/regions/tree :: 查询行政区划树
+- [区划查询] GET /api/geo/v1/regions/{id}/path :: 查询区划祖先链
+- [缺省上报] POST /api/geo/v1/report/missing :: 上报缺失/错误数据
+- [令牌签发] POST /api/platform/v1/auth/token/issue :: 签发访问令牌
+
+## 3. 关键接口说明采样
+### GET /api/geo/v1/postal-codes — 查询邮政编码
+说明: 按「国家 + 城市名」或「区划节点 ID」查询邮政编码列表；city 与 regionId 至少传一个，countryCode 必填（ISO2）。city：城市/省州/县名，支持去音调与行政前缀（Hà Nội / Hanoi / Thành phố Hà Nội；ID 的 Kota/Kabupaten/Provinsi）；IN/ID 按 admin2 城市/县优先（Mumbai、Kota Bandung、Kota Denpasar、Kota Surabaya）。regionId：L1 全国/L2 省/L3 市县的直绑或子树聚合/L4、L5 继承父级邮编（如 CN 街道继承区县、VN L4 继承城市）。limit 1~100、缺省 20；按相关度+邮编升序返回，PostalCodeVO 含 admin2Name 便于核对；参数缺失/非法返回 PARAM_INVALID；该国家/城市无数据时返回空列表（非错误）。
+  - 参数 countryCode (query): 国家 ISO2 编码（必填，两位字母） [example=CN]
+  - 参数 city (query): 城市/省州名（可空；与 regionId 至少一个；支持去音调及行政前缀） [example=Hà Nội]
+  - 参数 regionId (query): 区划节点 ID（可空；与 city 至少一个，>0） [example=30165578]
+  - 参数 limit (query): 返回条数上限 1~100（缺省 20） [example=20]
+
+### GET /api/geo/v1/geocode/reverse — 经纬度反查详细地址
+说明: 经纬度 → 行政区划路径 + 邮编（postcode/postcodes/address.postcode）。优先本库 geo_region 坐标近邻（reverseSource=local）；无覆盖时回退 Nominatim，并按原始地址向上匹配 L2/L3/L4（跨阶段择优、同省/州优先、整词兜底）。lat 必填，lon 与 lng 二选一；lang=local/en/zh；countryCode 可选（ISO2，用于缩小近邻与同省优先范围，传错/缺失国别可能导致跨省误匹配，建议与坐标同国传入）。缺少经度或坐标越界返回 PARAM_INVALID。
+  - 参数 lat (query): 纬度（WGS84，-90~90，必填） [example=48.8566]
+  - 参数 lon (query): 经度（WGS84，-180~180；与 lng 二选一） [example=2.3522]
+  - 参数 lng (query): 经度别名（兼容 lng；与 lon 二选一） [example=2.3522]
+  - 参数 lang (query): 语言偏好：local/en/zh（缺省 local） [example=zh]
+  - 参数 countryCode (query): 国家 ISO2 过滤（可选，建议传；如 FR、CN、US） [example=FR]
+
+### GET /api/geo/v1/geocode/ip — IP 定位到详细地址
+说明: IP → 经纬度 → 详细地址 + 邮编（GEO-004 高保）。ip 不传时取请求 remoteAddr（经网关部署请显式传客户端 IP）；仅接受公网 IPv4/IPv6，内网/保留/非法地址返回 PARAM_INVALID。IP 定位供应商（ip-api，失败回退 ipinfo）给出经纬度/城市/邮编，再复用本库反查或 Nominatim 补齐详细地址；返回 latitude/longitude、countryCode、displayName、address、postalCode/postcodes（必带邮编）、source、reverseSource。供应商均不可用返回 IP_LOCATE_FAILED；同一 IP+lang 结果缓存（platform:geo:ip:*），受 IP 限流约束。
+  - 参数 ip (query): 公网 IPv4/IPv6 字面量（可空；为空时取 remoteAddr） [example=8.8.8.8]
+  - 参数 lang (query): 语言偏好：local/en/zh（缺省 local） [example=zh]
+
+### POST /api/geo/v1/report/missing — 上报缺失/错误数据
+说明: 提交缺失区划、缺失邮编或错误数据反馈；请求体 ReportMissingRequest（字段说明见 Schema）。返回 ReportResponse（含上报记录 id、处理状态等）；记录写入平台上报统计并进入管理端审核列表。需用户侧 Token（test 可关）；必填字段缺失/格式错误返回 PARAM_INVALID；同一接入方超过每小时上报上限返回限流错误（rate-limit-per-token-per-hour）。
+  - 请求体: 缺省/错误数据上报内容（字段含义见 ReportMissingRequest Schema）
+
+### POST /api/platform/v1/auth/token/issue — 签发访问令牌
+说明: 为接入方签发长效访问令牌（默认有效期 365 天，可配置）。请求体可选，字段 clientCode/clientName；当配置了 platform.geo.auth.issue-secret 时，必须携带请求头 X-Platform-Issue-Secret，否则返回 401。同一客户 60 秒内重复签发受签发锁限制（issue-lock-seconds），避免并发重复发令牌。返回 data 字段：clientCode（接入方编码）、token（明文令牌，仅本次返回，请立即保存）、tokenPrefix（前缀，用于展示/定位）。
+  - 请求体: 签发请求体（可空）：clientCode 接入方编码、clientName 接入方名称
+
+### POST /admin/platform/v1/auth/login — 管理员登录
+说明: 使用管理员账号密码登录；校验通过后吊销该账号原有活跃会话并创建新会话，返回 token、username、displayName 与 expireAt（ISO-8601 本地时间字符串，会话有效期由运行配置 platform.geo.admin.session-ttl-days 决定）。后续管理端请求通过请求头 X-Admin-Token 或 Authorization: Bearer <token> 携带令牌；登录接口免鉴权。用户名或密码为空返回业务码 40000；账号不存在、已停用或密码错误返回 HTTP 401（业务码 40101）。
+  - 请求体: 管理员登录请求体。字段：username（必填，管理员用户名，示例 admin）；password（必填，密码明文）。示例 JSON：{"username":"admin","password":"Admin@123"}
+
+### POST /admin/geo/v1/regions — 创建区划
+说明: 在指定父区划下创建 L2–L4 区划（主表不含 L5，L5 请走 /regions-l5）。parentId 必填且须为已启用的 L1–L3 父节点，否则返回业务码 40013（PARENT_INVALID）；name 必填非空；同父节点下 name 或 nameEn 重复返回业务码 40012（REGION_DUPLICATE）。新层级自动取 parent.level+1，countryCode 继承父节点，source 固定 admin，status 缺省 1，sort 缺省 0，并将父节点 isLeaf 置 0、失效相关缓存。返回新建的 GeoRegionAdminVO。缺参/参数非法返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
+  - 请求体: 创建区划请求体。字段：parentId（必填，已启用的 L1–L3 父区划 ID，示例 1001）；name（必填，区划名称）；nameEn（可空，英文名）；nameCh（可空，中文名）；code（可空，区划编码）；latitude（可空，纬度）；longitude（可空，经度）；sort（可空，排序值，缺省 0）；status（可空，1=启用/0=停用，缺省 1）。示例 JSON：{"parentId":1001,"name":"西湖区","nameEn":"Xihu","nameCh":"西湖区","code":"330106","latitude":30.259,"longitude":120.130,"sort":1,"status":1}
+
+### POST /admin/geo/v1/cache/clear — 按范围清理地理缓存
+说明: 清理 Redis L2 缓存并广播失效本机/集群 L1 缓存。scope 必填、大小写不敏感：ALL=清理全部地理缓存模式；COUNTRY=按 2 位 ISO2 国家码清理树/国家/邮编/搜索关联键（countryCode 必填且长度为 2，否则业务码 40000）；REGION=按 regionId（必填且 >0）及可选 parentId、countryCode 精确清理关联键；不支持 KEYS（请使用 /evict）。dryRun=true 时只统计匹配键数，不删除、不广播、不记操作日志。返回 ClearResult（scope、dryRun、deletedRedisKeys、localL1Cleared、broadcast、instanceId、elapsedMs）。scope 非法或必填参数缺失返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
+  - 请求体: 缓存清理请求体（ClearRequest）。字段：scope（必填，ALL / COUNTRY / REGION，大小写不敏感）；countryCode（COUNTRY 必填，2 位 ISO2 国家码；REGION 可选）；regionId（REGION 必填，正整数区划 ID）；parentId（REGION 可选，父区划 ID）；dryRun（可空，true=仅预演统计不执行，默认 false）。示例 JSON：{"scope":"REGION","regionId":1001,"parentId":1000,"countryCode":"CN","dryRun":false}
+
+## 4. 关键 Schema 字段说明采样
+### PostalCodeVO — 邮政编码视图（GEO-003）：按「国家 + 城市/区划」查询的邮编结果项；邮编与行政区划多对多（一城多码）故返回列表；regionId/provinceRegionId 为已对齐的区划节点 ID（未对齐为 null）
+  - countryCode: 国家 ISO2 编码（大写） [example=VN]
+  - postalCode: 邮政编码（VN 为 5 位新邮编；JP 为 7 位；US 为 5 位；BR 形如 69945-000；其他国家按来源原样） [example=11120]
+  - cityName: 城市/坊社/地名（本地名；JP 为市区町村/町域，US 为城市名） [example=Phường Ba Đình]
+  - provinceName: 省/州/直辖市名（本地名，可空） [example=Thành phố Hà Nội]
+  - admin2Name: 二级行政区名（GeoNames admin2，可空；如 IN 县、ID 市/县，用于核对） [example=Kota Bandung]
+  - regionId: 命中的基层区划节点 ID（已对齐时）：VN 为 L3 坊/社，JP 为 L3/L4 市区町村/町域，GEONAMES 补全后部分 L3/L4 亦可对齐；未对齐为 null [example=30000000]
+  - provinceRegionId: 命中的省级区划节点 ID（已对齐时）：VN/JP 为 L2 省/都道府县；未对齐为 null [example=20000000]
+  - latitude: 纬度（WGS84，可空） [example=21.0314718]
+  - longitude: 经度（WGS84，可空） [example=105.8407847]
+  - source: 数据来源编码：VN_DIACHI_2026（越南官方 2025 新邮编）、JP_JAPANPOST_2026（日本郵便官方 KEN_ALL）、GEONAMES（全球社区兜底） [example=VN_DIACHI_2026]
+
+### IpLocationVO — IP 定位结果（GEO-004）：IP → 经纬度 → 详细地址 + 邮编；合并 IP 定位供应商（ip-api/ipinfo）与国家省市、本库/地图反查的分层地址及邮编（postalCode/postcodes/address.postcode）
+  - ip: 归一化后的查询 IP（经校验为公网 IPv4/IPv6 字面量；私网/回环/保留/非法地址返回 40004 IP_INVALID） [example=8.8.8.8]
+  - latitude: 纬度（WGS84，IP 定位供应商给出的城市级估算坐标、非 GPS 精确位置；范围 -90~90） [example=39.03]
+  - longitude: 经度（WGS84，IP 定位供应商给出的城市级估算坐标；范围 -180~180） [example=-77.5]
+  - countryCode: 国家/地区 ISO2 编码（大写；IP 供应商返回，缺失时尝试由 address.country_code 补齐） [example=US]
+  - country: 国家名（IP 供应商返回，通常为英文名；供应商缺失时回退 address.country 的本地化名称） [example=United States]
+  - region: 一级行政区名（IP 供应商 region，如 California / Virginia） [example=Virginia]
+  - city: 城市名（IP 供应商 city；本库反查可补齐） [example=Ashburn]
+  - postalCode: 主邮编：IP 供应商 ZIP 优先，其次本库/地图反查邮编或 address.postcode；能获取到邮编时必写入并同步 address.postcode，上游均无邮编时为 null [example=20149]
+  - postcodes: 候选邮编列表（主邮编在前、去重、最多 20 条）；仅当反查达到城市/街道级细节时才并入反查候选，粗匹配（仅州/国家）只保留主邮编 [example=['20149', '20147']]
+  - displayName: 详细地址展示串：反查命中城市/街道级细节时用其完整路径（如 Australia/Queensland/Brisbane (C)/South Brisbane），否则用 IP 供应商的「市, 州, 国家」拼接（如 Ashburn, Virginia, United States）；均无时回退 IP [example=Ashburn, Virginia, United States]
+  - address: 分层地址键值对：合并本库/地图反查的 address 与 IP 供应商字段，可能含 country、country_code、state、state_code/state_type、city、city_code/city_type、county、county_code/county_type、road、road_code/road_type、ISO3166-2-lvl4 等；能获取到邮编时必写入 postcode 键 [example={'country': '美国', 'country_code': 'us', 'state': 'Virginia', 'state_code': 'US-VA', 'city': 'Ashburn', 'postcode': '20149'}]
+  - regionId: 本库反查命中的区划节点 ID（通常为 L2~L5）；未命中或反查异常时为 null [example=20006487]
+  - addresstype: 本库反查命中的地址类型（如 STATE/CITY/DISTRICT/STREET 等 regionType；未命中为 null） [example=STATE]
+  - source: IP 定位来源（如 ip-api / ipinfo） [example=ip-api]
+  - reverseSource: 详细地址来源：local=本库反查命中；nominatim 等=回退地图供应商；ip-only=反查异常仅返回 IP 供应商字段（少数情况为 none） [example=nominatim]
+  - licence: 数据许可/来源说明（本库反查命中为本地数据说明，回退地图供应商为 OSM 等许可说明） [example=本库坐标未命中，已回退地图供应商（OpenStreetMap 等）名匹配；供应商数据可能不准确。]
+  - timezone: IP 供应商返回的时区（可空，如 America/New_York） [example=America/New_York]
+  - isp: IP 供应商返回的运营商/组织（可空，如 Google LLC） [example=Google LLC]
+
+### ReverseGeocodeVO — 经纬度反查结果（GEO-004，Nominatim 风格精简结构）：优先本库 geo_region 坐标近邻（clazz=local），无覆盖时回退地图供应商；返回分层地址与邮编（postcode/postcodes/address.postcode）
+  - id: 命中区划 ID：本库命中为 geo_region.id；回退地图供应商时为供应商 place_id；无命中为 null [example=30000017]
+  - licence: 数据许可/来源说明：本库命中为本地数据说明，回退地图供应商为 OSM 等许可说明 [example=结果来自本库 geo_region 坐标近邻；仅当本库无坐标覆盖时才会回退地图供应商。]
+  - lat: 请求纬度（字符串，保留 7 位小数，对齐 Nominatim 命名；范围 -90~90） [example=21.0314718]
+  - lon: 请求经度（字符串，保留 7 位小数；范围 -180~180） [example=105.8407847]
+  - importance: 地点重要度（Nominatim importance，约 0~1）；本库命中通常为 null，回退地图供应商时带回 [example=0.55]
+  - addresstype: 地址类型：本库命中为末级节点 regionType（如 COUNTRY/PROVINCE/STATE/CITY/DISTRICT/COUNTY/STREET/WARD 等）；回退供应商时为供应商 addressType/type；无结果为 null [example=WARD]
+  - name: 地点/区划名称：本库命中为路径末级 displayName；回退供应商时为供应商 name（缺失回退 display_name）；无结果为 null [example=Phường Văn Miếu - Quốc Tử Giám]
+  - osm: 保留字段：精简接口固定为 null（不回传供应商大对象）
+  - address: 分层地址键值对：本库命中由祖先链生成，可能含 country、country_code、state、state_code/state_type、city 或 county 及 _code/_type、road 及 _code/_type、ISO3166-2-lvl4；回退供应商时为供应商 address 原键值；有主邮编时写入 postcode 键 [example={'country': '越南', 'country_code': 'vn', 'state': '河内市', 'state_code': '01', 'state_type': 'CITY', 'county': 'Phường Văn Miếu - Quốc Tử Giám', 'county_code': '00226', 'county_type': 'WARD', 'ISO3166-2-lvl4': 'VN-01', 'postcode': '11508'}]
+  - boundingbox: 边界框（Nominatim boundingbox，字符串数组，顺序为南纬、北纬、西经、东经）；本库命中时为空数组 [] [example=[]]
+  - postcode: 主邮编：优先地图供应商返回的 address.postcode，其次本库按命中区划（L2~L5）反查所得；同时写入 address.postcode；无邮编时为 null [example=11508]
+  - postcodes: 候选邮编列表（主邮编在前、去重、最多 20 条）：地图供应商 postcode 与本库按命中区划反查的邮编合并；无邮编时为空数组 [] [example=['11508']]
+  - class: 反查来源标识（JSON 字段名 class，对齐 Nominatim）：local=本库坐标近邻命中；nominatim 等=回退地图供应商；无结果时通常为当前供应商名 [example=local]
+  - place_rank: 地点重要度排名（JSON 字段名 place_rank）：本库命中按层级映射（L1=4、L2=8、L3=14、L4=18、L5=26，街道类型=26）；回退供应商时取供应商 place_rank；无结果为 null [example=14]
+  - display_name: 完整展示名（JSON 字段名 display_name）：本库命中为祖先链 displayName 用 / 拼接（如 越南/河内市/Phường Văn Miếu - Quốc Tử Giám）；回退供应商时为供应商 display_name；无结果为 null [example=越南/河内市/Phường Văn Miếu - Quốc Tử Giám]
+
+### RegionVO — 行政区划平级视图（GEO-001）：用于直属子级列表、祖先链回显以及搜索/树节点；displayName 按请求 lang 解析，ID 号段随数据来源分配（L1 约 1~250，VN L2~L5 为 2/3/4/5 亿+，CN 为 600000701 起）
+  - id: 区划节点主键 ID（L1 约 1~250；L2~L5 按数据来源分配，如 VN 为 2/3/4/5 亿+、CN 为 600000701 起） [example=600000701]
+  - parentId: 父节点 ID；国家级（L1）节点固定为 0 [example=45]
+  - countryCode: 所属国家/地区 ISO2 编码（大写） [example=CN]
+  - code: 行政编码（非邮编；如 CN 为 6 位 NBS 风格码 110000/110101，US 州为 US-CA，VN 为 GSO 码；部分节点可空） [example=110000]
+  - name: 本地/缺省名称 [example=北京市]
+  - nameEn: 英文名称（可空） [example=Beijing]
+  - nameCh: 中文名称（可空） [example=北京市]
+  - displayName: 按请求 lang（local/en/zh）解析后的展示名；缺省或非法 lang 回退本地名，目标语言名称缺失时回退 name [example=北京市]
+  - level: 层级：1=国家、2=省/州/直辖市、3=城市/地级、4=区县、5=街道/乡镇 [example=2]
+  - regionType: 区划类型枚举字符串（对应 RegionType）：常见 COUNTRY/PROVINCE/MUNICIPALITY/STATE/PREFECTURE/CITY/DISTRICT/COUNTY/STREET/TOWN/TOWNSHIP 等；OSM 导入数据还可能出现 WARD/VILLAGE/HAMLET/NEIGHBOURHOOD 等，用户上报自动创建节点为小写 province/city/district/street，实际值以数据为准 [example=MUNICIPALITY]
+  - path: 物化路径（从根到当前节点，含首尾 /），如 /45/600000701/；可据此一次取整条祖先链 [example=/45/600000701/]
+  - isLeaf: 是否末级节点（无子节点）；children/search/path 按实际子节点数判定，tree 按本次 depth 加载到的 children 判定（被 depth 截断的节点也可能为 true） [example=False]
+  - latitude: 纬度（WGS84，可空；L5 街道/乡镇等节点通常无坐标） [example=39.9027752]
+  - longitude: 经度（WGS84，可空） [example=116.4011438]
+
+### ReportMissingRequest — 用户侧缺省区划上报请求（GEO-002）：parentId 与 missingName 必填，其余可选；父节点须存在且启用（自动建区时父节点层级 ≤4），同父同名已存在时返回 ALREADY_EXISTS
+  - parentId: 挂载的父区划节点 ID（必填，>0 且对应启用节点；自动建区要求父节点层级 ≤4） [example=600000702]
+  - missingName: 缺失区划名称（必填，非空；作为新节点 name，最长 128 字符） [example=新街道]
+  - missingNameEn: 缺失区划英文名称（可空；作为新节点 nameEn，最长 128 字符） [example=Xin Jie Dao]
+  - missingNameCh: 缺失区划中文名称（可空；作为新节点 nameCh，最长 128 字符） [example=新街道]
+  - remark: 上报备注/说明（可空；最长 512 字符，便于管理端审核） [example=地图与官方数据均未收录该街道，建议补充]
+
+### GeoRegionAdminVO — 管理端区划信息（分页元素、详情与新建返回；主表 L1–L4）
+  - id: 区划 ID（主键；层级以 level 字段为准，不按 ID 段推断） [example=20006493]
+  - parentId: 父节点区划 ID，国家节点为 0 [example=20000001]
+  - countryCode: 所属国家 ISO2 代码（大写） [example=CN]
+  - name: 区划名称（本地/缺省展示名） [example=北京市]
+  - nameEn: 英文名称 [example=Beijing]
+  - nameCh: 中文名称 [example=北京市]
+  - code: 行政区划编码（如国标码） [example=110000]
+  - level: 层级：1 国家、2 省/州、3 城市、4 区县（L5 街镇见 regions-l5 接口） [example=3]
+  - path: 物化路径（以 / 开头和结尾的 ID 链，末位为当前节点 ID） [example=/1/20000001/20006493/]
+  - isLeaf: 是否末级节点：1 是（无子节点），0 否 [example=0]
+  - latitude: 纬度（WGS84，十进制度；可为空） [example=39.9042]
+  - longitude: 经度（WGS84，十进制度；可为空） [example=116.4074]
+  - status: 状态：1 启用，0 停用 [example=1]
+  - sort: 排序值（升序，越小越靠前，默认 0） [example=0]
+  - source: 数据来源/溯源标识（如 admin 管理端创建、user_report 缺省上报自动创建、GADM/OSM 等导入源） [example=admin]
+  - createdAt: 创建时间
+  - updatedAt: 更新时间
+  - fullPathName: 完整路径名称（按 path 解析祖先链名称并以 " / " 拼接；分页列表与新建接口返回 null，详情接口返回） [example=中国 / 北京市 / 北京市]
+
+### ConfigItemView — 运行时配置项视图（当前生效值 + 元数据）
+  - key: 配置键 [example=platform.geo.report.max-parent-distance-km]
+  - group: 配置分组：report、rate-limit、auth、access-log、admin、cache 或自定义分组 [example=report]
+  - valueType: 值类型：STRING、BOOL、INT、LONG、DOUBLE、SECRET [example=DOUBLE]
+  - secret: 是否敏感配置：true 时 value 脱敏为 ******（无值则为空字符串），写入后加密存储 [example=False]
+  - hotReload: 是否支持热生效：true 修改后无需重启；false 需重启服务（只读项为 false） [example=True]
+  - writable: 是否可写：false 为只读项（如 Redis key 前缀等由代码/配置固定的项） [example=True]
+  - description: 配置项中文说明 [example=上报父节点最大距离(km)]
+  - min: 数值下限（仅数值类型且配置了范围时非空） [example=0.1]
+  - max: 数值上限（仅数值类型且配置了范围时非空） [example=500]
+  - enums: 可选枚举值列表（仅枚举型配置非空，元素为允许的取值） [example=['nominatim', 'google']]
+  - value: 当前生效值（secret=true 且有值时返回 ******；无值时返回空字符串） [example=50]
+  - hasValue: 当前是否已有生效值（生效值为非空字符串） [example=True]
+  - masked: 当前展示值是否已脱敏（secret=true 时为 true） [example=False]
+  - overridden: 是否被 DB 覆盖或为自定义配置（true 表示非 yml 默认值） [example=False]
+  - source: 配置来源：DEFAULT 使用 yml/代码默认值、DB 使用数据库覆盖、CUSTOM 数据库自定义配置 [example=DEFAULT]
+  - custom: 是否为自定义配置（不在静态注册表中的 DB 扩展配置） [example=False]
+
+### ResultIpLocationVO — 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429
+  - code: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404） [example=0]
+  - message: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found） [example=success]
+  - data: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema） [example=$ref:IpLocationVO]
+
+## 5. 验证结论
+- 聚合 51 paths / 55 操作、API 分组 10 paths / 10 操作、Admin 分组 41 paths / 45 操作；接口 summary/description、参数、请求体、Schema 类/字段说明全部非空，0 缺失；无默认 controller 类名 Tag。
+- 泛型包装 `Result<T>` 展开的 `ResultXxx.data` 原为裸 `$ref`（swagger-core 序列化丢弃 description），已由 `OpenApiConfig.resultWrapperSchemaCustomizer()` 转为 `allOf: [$ref] + description`（聚合与分组文档均生效）。
+- 8088 线上复测（2026-12-25）：/v3/api-docs 51 paths / 55 ops / 75 schemas / 417 fields，缺失接口/参数/请求体/字段说明=0；/v3/api-docs/swagger-config 下拉=[API 接口, Admin 管理接口]。

@@ -10,6 +10,7 @@ import com.caopan.platform.geo.mapper.GeoRegionL5Mapper;
 import com.caopan.platform.geo.mapper.GeoRegionMapper;
 import com.caopan.platform.geo.service.support.GeoDataCache;
 import com.caopan.platform.geo.service.support.PathUtil;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -264,23 +265,85 @@ public class GeoRegionL5AdminService {
         return StringUtils.hasText(s) ? s.trim() : null;
     }
 
+    @Schema(description = "管理端 L5 街/镇区划信息（分页元素、详情与新建返回；表 geo_region_l5）")
     public record GeoRegionL5AdminVO(
-            Long id, Long parentId, String countryCode,
-            String name, String nameEn, String nameCh, String code,
-            Integer level, String path, Integer isLeaf,
-            BigDecimal latitude, BigDecimal longitude,
-            Integer status, Integer sort, String source,
-            LocalDateTime createdAt, LocalDateTime updatedAt,
+            @Schema(description = "L5 街/镇区划 ID（主键，来自全局序列）", example = "50000001")
+            Long id,
+            @Schema(description = "父节点区划 ID（指向 geo_region 主表中的 L4 区县节点）", example = "40000001")
+            Long parentId,
+            @Schema(description = "所属国家 ISO2 代码（大写）", example = "CN")
+            String countryCode,
+            @Schema(description = "街/镇名称（本地/缺省展示名）", example = "三里屯街道")
+            String name,
+            @Schema(description = "英文名称", example = "Sanlitun Subdistrict")
+            String nameEn,
+            @Schema(description = "中文名称", example = "三里屯街道")
+            String nameCh,
+            @Schema(description = "行政编码（可为空）", example = "110105001")
+            String code,
+            @Schema(description = "层级，固定为 5（街/镇）", example = "5")
+            Integer level,
+            @Schema(description = "物化路径（以 / 开头和结尾的 ID 链，末位为当前 L5 节点 ID；新建时由父节点 path 追加当前 ID）", example = "/1/20000001/30000001/40000001/50000001/")
+            String path,
+            @Schema(description = "是否末级节点：1 是（无子节点），0 否", example = "1")
+            Integer isLeaf,
+            @Schema(description = "纬度（WGS84，十进制度；可为空）", example = "39.933800")
+            BigDecimal latitude,
+            @Schema(description = "经度（WGS84，十进制度；可为空）", example = "116.455100")
+            BigDecimal longitude,
+            @Schema(description = "状态：1 启用，0 停用", example = "1")
+            Integer status,
+            @Schema(description = "排序值（升序，越小越靠前，默认 0）", example = "0")
+            Integer sort,
+            @Schema(description = "数据来源/溯源标识（如 admin 管理端创建、user_report 缺省上报自动创建、OSM 等导入源）", example = "admin")
+            String source,
+            @Schema(description = "创建时间", example = "2026-01-15T10:30:00")
+            LocalDateTime createdAt,
+            @Schema(description = "更新时间", example = "2026-01-16T09:15:00")
+            LocalDateTime updatedAt,
+            @Schema(description = "完整路径名称（按 path 解析祖先链名称并拼接当前节点，以 \" / \" 分隔；分页列表与新建接口返回 null，详情接口返回）", example = "中国 / 北京市 / 北京市 / 朝阳区 / 三里屯街道")
             String fullPathName) {
     }
 
+    @Schema(description = "新建 L5 街/镇请求（写入 geo_region_l5，父节点须为 L4 区县）")
     public record GeoRegionL5CreateRequest(
-            Long parentId, String name, String nameEn, String nameCh, String code,
-            BigDecimal latitude, BigDecimal longitude, Integer sort, Integer status) {
+            @Schema(description = "父节点区划 ID（必填；必须是启用状态的 L4 区县节点）", example = "40000001", requiredMode = Schema.RequiredMode.REQUIRED)
+            Long parentId,
+            @Schema(description = "街/镇名称（必填；同一父节点下 name/nameEn 不可与已有记录重复）", example = "三里屯街道", requiredMode = Schema.RequiredMode.REQUIRED)
+            String name,
+            @Schema(description = "英文名称（可选；提供后参与同级查重）", example = "Sanlitun Subdistrict")
+            String nameEn,
+            @Schema(description = "中文名称（可选）", example = "三里屯街道")
+            String nameCh,
+            @Schema(description = "行政编码（可选）", example = "110105001")
+            String code,
+            @Schema(description = "纬度（可选，WGS84 十进制度）", example = "39.933800")
+            BigDecimal latitude,
+            @Schema(description = "经度（可选，WGS84 十进制度）", example = "116.455100")
+            BigDecimal longitude,
+            @Schema(description = "排序值（可选，默认 0，越小越靠前）", example = "0")
+            Integer sort,
+            @Schema(description = "状态（可选，默认 1）：1 启用，0 停用", example = "1")
+            Integer status) {
     }
 
+    @Schema(description = "更新 L5 街/镇请求（按字段增量更新，未传或为 null 的字段保持不变）")
     public record GeoRegionL5UpdateRequest(
-            String name, String nameEn, String nameCh, String code,
-            BigDecimal latitude, BigDecimal longitude, Integer sort, Integer status) {
+            @Schema(description = "街/镇名称（可选；传非空值才更新，空白值忽略；更新时校验同级重名）", example = "三里屯街道")
+            String name,
+            @Schema(description = "英文名称（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "Sanlitun Subdistrict")
+            String nameEn,
+            @Schema(description = "中文名称（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "三里屯街道")
+            String nameCh,
+            @Schema(description = "行政编码（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "110105001")
+            String code,
+            @Schema(description = "纬度（可选；传 null 不修改，WGS84 十进制度）", example = "39.933800")
+            BigDecimal latitude,
+            @Schema(description = "经度（可选；传 null 不修改，WGS84 十进制度）", example = "116.455100")
+            BigDecimal longitude,
+            @Schema(description = "排序值（可选；传 null 不修改，越小越靠前）", example = "0")
+            Integer sort,
+            @Schema(description = "状态（可选；传 null 不修改）：1 启用，0 停用", example = "1")
+            Integer status) {
     }
 }

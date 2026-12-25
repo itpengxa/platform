@@ -9,6 +9,7 @@ import com.caopan.platform.geo.entity.PlatformAdminSession;
 import com.caopan.platform.geo.entity.PlatformAdminUser;
 import com.caopan.platform.geo.mapper.PlatformAdminSessionMapper;
 import com.caopan.platform.geo.mapper.PlatformAdminUserMapper;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -203,6 +204,15 @@ public class AdminAuthService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    public record LoginResult(String token, String username, String displayName, LocalDateTime expireAt) {
+    @Schema(description = "管理员登录结果")
+    public record LoginResult(
+            @Schema(description = "管理员会话令牌明文（仅登录响应返回一次；后续管理端请求请放入 Header X-Admin-Token 或 Authorization: Bearer）", example = "Rk8xMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4", requiredMode = Schema.RequiredMode.REQUIRED)
+            String token,
+            @Schema(description = "登录管理员用户名", example = "admin", requiredMode = Schema.RequiredMode.REQUIRED)
+            String username,
+            @Schema(description = "管理员显示名称", example = "系统管理员")
+            String displayName,
+            @Schema(description = "会话过期时间（创建时间 + session-ttl-days 天）", example = "2026-02-14T10:30:00", requiredMode = Schema.RequiredMode.REQUIRED)
+            LocalDateTime expireAt) {
     }
 }

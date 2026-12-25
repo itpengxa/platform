@@ -11,7 +11,7 @@
 | 契约兼容 | `platform-api` / `platform-geo-client` 可按 **JDK 8** 编译接入 |
 | 默认端口 | **8088** |
 | 数据规模 | 约 250 国家 + 主表 1,015 万行（含中国大陆 **41,909** 行 L1–L5）+ L5 拆表 3,594 万行 + 邮编 **184.2 万条**（VN 官方 3,321 + JP 官方 124,842 + GeoNames 1,713,885=原 1,711,533 + 中国大陆 2,352）；第五轮后 **36 表 / 22.52 GiB**（含 FR 层级/admin2 两备份表；详见 `docs/geo/`） |
-| 前端 / 文档 / 迁移 | `frontend/`（Vite，picker v1.1.7 收敛）→ 构建到 `platform-bootstrap/static`；OpenAPI **51 paths** + Swagger 双分组下拉（API 10 / Admin 41）；Flyway 基线 8（V9~V13）；IP 定位 + 经纬度反查均返回邮编；**中国大陆 L1–L5 官方数据 + 社区邮编**；越南/印度/印尼/欧洲多国重点测试与修复 |
+| 前端 / 文档 / 迁移 | `frontend/`（Vite，picker v1.1.7 收敛）→ 构建到 `platform-bootstrap/static`；OpenAPI **51 paths** + Swagger 双分组下拉（API 10 / Admin 41）+ **55 操作/417 字段中文说明与示例**；Flyway 基线 8（V9~V13）；IP 定位 + 经纬度反查均返回邮编；**中国大陆 L1–L5 官方数据 + 社区邮编**；越南/印度/印尼/欧洲多国重点测试与修复 |
 
 详细文档见本仓 `docs/geo/`（结构评审、邮编接口与覆盖）及 `~/Documents/AICoding/GEO-001/`。
 
@@ -26,8 +26,8 @@
 - 关键词前缀搜索（**强制国家维度**，禁止 `%`/`_`；2 分钟短缓存 + 写操作按国清理）
 - 邮政编码查询：`国家 + 城市名` 或 `国家 + 区划节点` → 邮编列表（VN 官方 2025 新邮编 3,321 坊/社 100% 对齐；JP 官方 KEN_ALL 124,842 行；**中国大陆 GeoNames 社区源 2,352 行** + 官方区划 41,909 节点；其他 110 国 GeoNames 兜底；L2/L3/L4 城市级有效覆盖 94.7%，中国大陆 95.4%；L5 继承父 L4 邮编）
 - **中国大陆 L1–L5**：`CN` 已启用（`max_level=5`）：31 省 / 333 地级 / 2,845 县级 / 38,699 乡级（官方国家地名信息库快照，含和康县/和安县/两江新区）；L2–L4 坐标 3,207 点，`geo_region_point` 空间同步；`countryCode=CN` 反查支持 L4 区县 15km 兜底（直辖市/省直辖县）
-- **Swagger 分组下拉（第五轮）**：`/swagger-ui.html` 顶部 `Select a definition` 切换 **API 接口（`/v3/api-docs/api`，10 paths：`/api/geo/**` + Token 签发）** 与 **Admin 管理接口（`/v3/api-docs/admin`，41 paths）**；聚合 `/v3/api-docs` 保留 51 paths 兼容；`online` 由 `PLATFORM_OPENAPI_ENABLED` 控制
-- **多国高保（第五轮）**：越南/印度/印尼/欧洲重点国家反查、城市/区划邮编、多国 IP→详细地址+邮编；IN/ID 邮编按 GeoNames **admin2** 城市/县优先（`Kota Bandung/Kota Denpasar/Mumbai/New Delhi`；V13）；FR 61 个省错挂修复（Paris 归 Île-de-France）；反查跨阶段/同省上下文/整词兜底；多国自测 **52 项（49 PASS / 0 FAIL / 3 INFO）**
+- **Swagger 分组下拉 + 接口/字段说明（第五/六轮）**：`/swagger-ui.html` 顶部 `Select a definition` 切换 **API 接口（`/v3/api-docs/api`，10 paths：`/api/geo/**` + Token 签发）** 与 **Admin 管理接口（`/v3/api-docs/admin`，41 paths）**；聚合 `/v3/api-docs` 保留 51 paths 兼容；`online` 由 `PLATFORM_OPENAPI_ENABLED` 控制。**第 6 轮补全全部文档说明**：16 个中文业务 Tag、55/55 接口摘要+详细说明、97/97 参数说明、20/20 请求体说明、75/75 Schema 类说明、417/417 字段说明与示例（含含 admin2、检索/匹配/错误码/数据来源等实际语义）；泛型 `Result.data` 用 `allOf+description` 兜底；详见 [`docs/geo/Swagger接口文档完善说明_20261225.md`](docs/geo/Swagger接口文档完善说明_20261225.md)
+- **多国高保（第五/六轮）**：越南/印度/印尼/欧洲重点国家反查、城市/区划邮编、多国 IP→详细地址+邮编；IN/ID 邮编按 GeoNames **admin2** 城市/县优先（`Kota Bandung/Kota Denpasar/Mumbai/New Delhi`；V13）；FR 61 个省错挂修复（Paris 归 Île-de-France）；反查跨阶段/同省上下文/整词兜底；多国自测 **53 项（50 PASS / 0 FAIL / 3 INFO）**（含 Swagger 文档完整性校验）
 - **高保功能**：`GET /api/geo/v1/geocode/ip` IP→经纬度→详细地址（必带邮编，`address.postcode` + `postalCode/postcodes`）；`/geocode/reverse` 同步返回邮编；`/geocode/ip` 支持主/备 IP 源自动回退（ip-api/ipinfo）
 - 多语言展示名：`lang=local|en|zh`（缓存 Key 不含 lang，Service 层计算 `displayName`）
 - 三级缓存：Caffeine → Redis → DB（singleflight + TTL 抖动 + 负缓存）
@@ -207,7 +207,7 @@ DDL 见 `sql/schema.sql`；交付灌库 SQL 见文档目录 `交付/配置/`；F
 | Actuator | `management.endpoints.web.exposure.include`：默认/本地 `health,info,metrics,prometheus`；online 仅 `health,prometheus`；`show-details: never` |
 | 自定义指标（`GeoMetrics`） | `geo_api_requests_total{controller,result}`、`geo_api_duration_seconds`（sum/count/max）、`geo_cache_requests_total{layer,result}`（L1/L2/L3/singleflight 等）、`geo_rate_limit_requests_total{bucket,result}`、`geo_reverse_requests_total{source}` |
 | 健康检查 | `GET /actuator/health` → `{"status":"UP"}`（本地已验证） |
-| OpenAPI | springdoc 2.6.0：`GET /v3/api-docs`（聚合 **51 paths**）；**分组** `/v3/api-docs/api`（10：`/api/geo/**` + Token 签发）与 `/v3/api-docs/admin`（41：`/admin/**`）；Swagger UI 顶部「Select a definition」下拉切换（`swagger-config.urls` 2 项：API 接口 / Admin 管理接口）；`OpenApiConfig` 元信息 `Platform GEO API 1.0.0`；`IpLocationVO`/`ReverseGeocodeVO` 含 postcode 字段；`PostalCodeVO` 增 `admin2Name`；`RegionType` 增 `MUNICIPALITY/PREFECTURE/TOWNSHIP`；快照 `docs/geo/openapi.*` 已更新（51 paths） |
+| OpenAPI | springdoc 2.6.0：聚合 **51 paths / 55 操作**；**分组** `/v3/api-docs/api`（10 paths / 10 操作）与 `/v3/api-docs/admin`（41 paths / 45 操作）；Swagger UI 顶部「Select a definition」下拉切换；**接口/字段说明全量补全（第 6 轮）**：16 个中文业务 Tag（替代 `*-controller`）、55 接口 summary+description、97 参数、20 请求体、75 Schema / 417 字段全部中文说明+示例；`OpenApiConfig` 元信息 `Platform GEO API 1.0.0` + `resultWrapperSchemaCustomizer`（泛型 `ResultXxx.data` → `allOf+description`）；`PostalCodeVO` 含 `admin2Name`；`RegionType` 增 `MUNICIPALITY/PREFECTURE/TOWNSHIP`；快照 `docs/geo/openapi.*` 已更新（51 paths）；详见 [`docs/geo/Swagger接口文档完善说明_20261225.md`](docs/geo/Swagger接口文档完善说明_20261225.md) |
 | 开关 | `springdoc.api-docs.enabled=${PLATFORM_OPENAPI_ENABLED:true}`；online 默认 `false`；`show-actuator: false` |
 | 快照 | `docs/geo/openapi.json` / `openapi.yaml`（2026-12-25 本机 test 启动生成）；online 开启会暴露全部管理与用户接口文档，仅内网/受控环境开启 |
 | 指标验证 | 本机调用 countries/children/search/postal/reverse 后 Prometheus 出现 `geo_api_requests_total`、`geo_cache_requests_total`（L1/L2/L3 命中/回源）、`geo_rate_limit_requests_total`、`geo_reverse_requests_total{source="local"}` |
@@ -325,8 +325,8 @@ curl -s http://127.0.0.1:8088/v3/api-docs | head
 
 # 6) 高保功能本地自测（需服务已启动；只读 HTTP，test 默认无需 token；online 加 --token）
 /usr/bin/python3 scripts/ci/smoke_high_trust_local.py
-# 覆盖：A 部署/OpenAPI/Swagger 双分组下拉(8) + B IP→详细地址+邮编(8) + C 国家/城市/区划→邮编(19)
-#       + D 反查回归(3) + E 多国重点 VN/IN/ID/欧洲(14 组) = 52 项（49 PASS / 0 FAIL / 3 INFO）
+# 覆盖：A 部署/OpenAPI/Swagger 双分组+文档说明完整性(9) + B IP→详细地址+邮编(8) + C 国家/城市/区划→邮编(19)
+#       + D 反查回归(3) + E 多国重点 VN/IN/ID/欧洲(14 组) = 53 项（50 PASS / 0 FAIL / 3 INFO）
 # 结果存档：docs/geo/multi_country_self_test_20261225.txt
 ```
 
@@ -406,7 +406,7 @@ curl -s -H "X-Platform-Token: $TOKEN" \
 mvn test
 ```
 
-当前 **32 个测试类、168 个用例**：`168 tests, 0 failures, 0 errors, 1 skipped`（`GeoDataMigrationsTest` 无 Docker 时由 `@Testcontainers(disabledWithoutDocker=true)` 跳过；有 Docker 的 CI 会跑 MySQL 8 容器：baseline 8 → V9~V13 → 幂等 → 台账/来源/CN 开关/admin2 列断言）。GEO-003 新增 `PostalCodeNormalizerTest`、`GeoPostalCodeCacheTest`、`GeoPostalCodeControllerTest`；GEO-004 新增 `RegionIdAllocatorTest`、`GeoAdminStartupGuardTest`，扩展 `GeoDataCacheTest`（search 缓存/树边界/树默认深度）；第二轮新增 `GeoApiContractTest`、`AdminApiBoundaryTest`、`GeoDataMigrationsTest`，扩展 `GeoIpRateLimitFilterTest`/`GeoDataCacheTest`；第三轮新增 `GeoIpClientTest`、`IpLocationServiceTest`、`ReversePostcodeEnrichTest`，扩展 `GeoGeocodeControllerTest`/`GeoServiceImplTest`（L4 直绑/L3 子树/L2 子树）/`GeoPostalCodeCacheTest`/`GeoCacheKeysTest`；第四轮扩展 `GeoServiceImplTest`（L5 继承父 L4）、`GeoDataMigrationsTest`（V12/CN 启用）；第五轮新增 `OpenApiGroupsTest`，扩展 `StreetUpwardMatcherTest`（跨阶段/同省/距离/整词）、`GeoPostalCodeCacheTest`（IN/ID admin2）、`GeoServiceImplTest`（admin2 映射/搜索兜底）、`PostalCodeNormalizerTest`（印尼前缀）、`GeoDataMigrationsTest`（V13）；`RegionType` 增 `MUNICIPALITY/PREFECTURE/TOWNSHIP`。
+当前 **33 个测试类、169 个用例**：`169 tests, 0 failures, 0 errors, 1 skipped`（`GeoDataMigrationsTest` 无 Docker 时由 `@Testcontainers(disabledWithoutDocker=true)` 跳过；有 Docker 的 CI 会跑 MySQL 8 容器：baseline 8 → V9~V13 → 幂等 → 台账/来源/CN 开关/admin2 列断言）。GEO-003 新增 `PostalCodeNormalizerTest`、`GeoPostalCodeCacheTest`、`GeoPostalCodeControllerTest`；GEO-004 新增 `RegionIdAllocatorTest`、`GeoAdminStartupGuardTest`，扩展 `GeoDataCacheTest`（search 缓存/树边界/树默认深度）；第二轮新增 `GeoApiContractTest`、`AdminApiBoundaryTest`、`GeoDataMigrationsTest`，扩展 `GeoIpRateLimitFilterTest`/`GeoDataCacheTest`；第三轮新增 `GeoIpClientTest`、`IpLocationServiceTest`、`ReversePostcodeEnrichTest`，扩展 `GeoGeocodeControllerTest`/`GeoServiceImplTest`（L4 直绑/L3 子树/L2 子树）/`GeoPostalCodeCacheTest`/`GeoCacheKeysTest`；第四轮扩展 `GeoServiceImplTest`（L5 继承父 L4）、`GeoDataMigrationsTest`（V12/CN 启用）；第五轮新增 `OpenApiGroupsTest`，扩展 `StreetUpwardMatcherTest`（跨阶段/同省/距离/整词）、`GeoPostalCodeCacheTest`（IN/ID admin2）、`GeoServiceImplTest`（admin2 映射/搜索兜底）、`PostalCodeNormalizerTest`（印尼前缀）、`GeoDataMigrationsTest`（V13）；**第六轮新增 `OpenApiDocumentationTest`**（55 操作/51 paths、接口/参数/请求体/75 Schema/417 字段说明/16 中文 Tag/关键字段抽查，读取 `docs/geo/openapi.json` 快照）；`RegionType` 增 `MUNICIPALITY/PREFECTURE/TOWNSHIP`。
 
 | 模块 | 覆盖重点 |
 |------|----------|
@@ -447,12 +447,13 @@ mvn test
 | 项目结构评审与改进建议（含数据质量核查与 2026-12-25 实施结果） | [`docs/geo/项目结构评审与改进建议.md`](docs/geo/项目结构评审与改进建议.md) |
 | 邮政编码接口与数据覆盖报告 | [`docs/geo/邮政编号接口与数据覆盖.md`](docs/geo/邮政编号接口与数据覆盖.md) |
 | **多国高保功能测试与修复报告（Swagger 分组/VN/IN/ID/欧洲/FR 层级/admin2/回滚/限制）** | [`docs/geo/多国高保功能测试与修复报告_20261225.md`](docs/geo/多国高保功能测试与修复报告_20261225.md) |
+| **Swagger 接口说明与字段说明完善（16 中文 Tag/55 接口/97 参数/20 请求体/75 Schema/417 字段）** | [`docs/geo/Swagger接口文档完善说明_20261225.md`](docs/geo/Swagger接口文档完善说明_20261225.md) |
 | **中国大陆行政区划 L1–L5 与邮编接入报告（官方 DMFW/坐标/社区邮编/回滚/限制）** | [`docs/geo/中国大陆行政区划数据_L1-L5_20261225.md`](docs/geo/中国大陆行政区划数据_L1-L5_20261225.md) |
 | 中国大陆数据快照与来源（SHA-256/许可/已知边界） | [`scripts/geo/data/cn_admin/SOURCE.md`](scripts/geo/data/cn_admin/SOURCE.md) |
 | **城市级邮编覆盖与补全报告（高保功能/IP/补全前后/剩余缺口/回滚）** | [`docs/geo/城市级邮编覆盖与补全报告.md`](docs/geo/城市级邮编覆盖与补全报告.md) |
 | 城市级审计基线与补全后 | [`docs/geo/city_postal_audit_before_20261225.md`](docs/geo/city_postal_audit_before_20261225.md)、[`docs/geo/city_postal_audit_20261225.md`](docs/geo/city_postal_audit_20261225.md)、[`docs/geo/city_postal_audit_20261225_cn.md`](docs/geo/city_postal_audit_20261225_cn.md) |
 | 中国大陆抓取/导入/审计证据 | [`docs/geo/cn_dmfw_fetch_20261225.txt`](docs/geo/cn_dmfw_fetch_20261225.txt)、[`docs/geo/cn_admin_import_20261225.txt`](docs/geo/cn_admin_import_20261225.txt)、[`docs/geo/cn_postal_import_20261225.txt`](docs/geo/cn_postal_import_20261225.txt)、[`docs/geo/data_audit_20261225_cn.txt`](docs/geo/data_audit_20261225_cn.txt) |
-| 多国/欧洲测试与修复证据（第五轮） | [`docs/geo/multi_country_self_test_20261225.txt`](docs/geo/multi_country_self_test_20261225.txt)、[`docs/geo/swagger_groups_20261225.txt`](docs/geo/swagger_groups_20261225.txt)、[`docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt`](docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt)、[`docs/geo/data_audit_20261225_multi.txt`](docs/geo/data_audit_20261225_multi.txt)、[`docs/geo/city_postal_audit_20261225_multi.md`](docs/geo/city_postal_audit_20261225_multi.md) |
+| 多国/欧洲测试与修复证据（第五/六轮） | [`docs/geo/multi_country_self_test_20261225.txt`](docs/geo/multi_country_self_test_20261225.txt)、[`docs/geo/swagger_groups_20261225.txt`](docs/geo/swagger_groups_20261225.txt)、[`docs/geo/swagger_docs_completeness_20261225.txt`](docs/geo/swagger_docs_completeness_20261225.txt)、[`docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt`](docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt)、[`docs/geo/data_audit_20261225_multi.txt`](docs/geo/data_audit_20261225_multi.txt)、[`docs/geo/city_postal_audit_20261225_multi.md`](docs/geo/city_postal_audit_20261225_multi.md) |
 | 街道拆表迁移方案 / 评估输出（未执行） | [`docs/geo/街道拆表迁移方案.md`](docs/geo/街道拆表迁移方案.md)、[`docs/geo/street_split_assessment_20261225.txt`](docs/geo/street_split_assessment_20261225.txt) |
 | OpenAPI 契约快照（51 paths，含 `/geocode/ip`） | [`docs/geo/openapi.yaml`](docs/geo/openapi.yaml)、[`docs/geo/openapi.json`](docs/geo/openapi.json) |
 | 前端工程说明 | [`frontend/README.md`](frontend/README.md) |

@@ -7,6 +7,7 @@ import com.caopan.platform.geo.cache.CacheInvalidationMessage;
 import com.caopan.platform.geo.cache.GeoCacheKeyType;
 import com.caopan.platform.geo.cache.GeoCacheKeys;
 import com.caopan.platform.geo.cache.TieredCache;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -255,22 +256,36 @@ public class GeoCacheAdminService {
         return List.copyOf(keys);
     }
 
+    @Schema(description = "地理数据缓存清理请求（按范围清理 Redis L2 与本机/集群 L1）")
     public record ClearRequest(
+            @Schema(description = "清理范围（必填，大小写不敏感）：ALL 全部地理数据缓存、COUNTRY 指定国家、REGION 指定区划节点；精确 key 清理请使用 /admin/geo/v1/cache/evict 接口", example = "COUNTRY", requiredMode = Schema.RequiredMode.REQUIRED)
             String scope,
+            @Schema(description = "国家 ISO2 代码（scope=COUNTRY 时必填，2 位；scope=REGION 时可选，用于清理该国家下的树缓存）", example = "CN")
             String countryCode,
+            @Schema(description = "区划 ID（scope=REGION 时必填，>0；用于清理该区划本身与祖先链缓存，并按 countryCode 清理树缓存）", example = "20006493")
             Long regionId,
+            @Schema(description = "父节点 ID（scope=REGION 时可选；用于一并清理其子级列表缓存与父节点自身缓存）", example = "20000001")
             Long parentId,
+            @Schema(description = "是否仅预演（可选，默认 false）：true 只统计匹配的缓存数量不删除；false 实际清理并广播失效", example = "false")
             Boolean dryRun
     ) {
     }
 
+    @Schema(description = "地理数据缓存清理结果")
     public record ClearResult(
+            @Schema(description = "实际执行的清理范围：ALL、COUNTRY、REGION 或 KEYS（精确 key 清理）", example = "COUNTRY")
             String scope,
+            @Schema(description = "是否预演模式：true 表示未实际删除", example = "false")
             boolean dryRun,
+            @Schema(description = "Redis 中匹配/删除的 key 数量（dryRun=true 时为匹配或待删除数量；false 时为实际删除数量）", example = "128")
             long deletedRedisKeys,
+            @Schema(description = "是否已清理本机 L1 本地缓存（dryRun=true 时为 false）", example = "true")
             boolean localL1Cleared,
+            @Schema(description = "是否已向集群广播缓存失效消息（未启用广播或 dryRun=true 时为 false）", example = "true")
             boolean broadcast,
+            @Schema(description = "执行清理的实例 ID（用于集群失效广播去重与排障）", example = "geo-7f9c8d-0")
             String instanceId,
+            @Schema(description = "本次清理耗时（毫秒）", example = "42")
             long elapsedMs
     ) {
     }

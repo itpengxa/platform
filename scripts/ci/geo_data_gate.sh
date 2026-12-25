@@ -65,6 +65,8 @@ offline() {
     "docs/geo/eu_hierarchy_and_admin2_repair_20261225.txt"
     "docs/geo/data_audit_20261225_multi.txt"
     "docs/geo/city_postal_audit_20261225_multi.md"
+    "docs/geo/Swagger接口文档完善说明_20261225.md"
+    "docs/geo/swagger_docs_completeness_20261225.txt"
   )
   local f
   for f in "${required[@]}"; do

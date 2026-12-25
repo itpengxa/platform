@@ -8,6 +8,7 @@ import com.caopan.platform.geo.entity.GeoRegion;
 import com.caopan.platform.geo.mapper.GeoRegionMapper;
 import com.caopan.platform.geo.service.support.GeoDataCache;
 import com.caopan.platform.geo.service.support.PathUtil;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -268,23 +269,85 @@ public class GeoAdminService {
         };
     }
 
+    @Schema(description = "管理端区划信息（分页元素、详情与新建返回；主表 L1–L4）")
     public record GeoRegionAdminVO(
-            Long id, Long parentId, String countryCode,
-            String name, String nameEn, String nameCh, String code,
-            Integer level, String path, Integer isLeaf,
-            BigDecimal latitude, BigDecimal longitude,
-            Integer status, Integer sort, String source,
-            LocalDateTime createdAt, LocalDateTime updatedAt,
+            @Schema(description = "区划 ID（主键；层级以 level 字段为准，不按 ID 段推断）", example = "20006493")
+            Long id,
+            @Schema(description = "父节点区划 ID，国家节点为 0", example = "20000001")
+            Long parentId,
+            @Schema(description = "所属国家 ISO2 代码（大写）", example = "CN")
+            String countryCode,
+            @Schema(description = "区划名称（本地/缺省展示名）", example = "北京市")
+            String name,
+            @Schema(description = "英文名称", example = "Beijing")
+            String nameEn,
+            @Schema(description = "中文名称", example = "北京市")
+            String nameCh,
+            @Schema(description = "行政区划编码（如国标码）", example = "110000")
+            String code,
+            @Schema(description = "层级：1 国家、2 省/州、3 城市、4 区县（L5 街镇见 regions-l5 接口）", example = "3")
+            Integer level,
+            @Schema(description = "物化路径（以 / 开头和结尾的 ID 链，末位为当前节点 ID）", example = "/1/20000001/20006493/")
+            String path,
+            @Schema(description = "是否末级节点：1 是（无子节点），0 否", example = "0")
+            Integer isLeaf,
+            @Schema(description = "纬度（WGS84，十进制度；可为空）", example = "39.904200")
+            BigDecimal latitude,
+            @Schema(description = "经度（WGS84，十进制度；可为空）", example = "116.407400")
+            BigDecimal longitude,
+            @Schema(description = "状态：1 启用，0 停用", example = "1")
+            Integer status,
+            @Schema(description = "排序值（升序，越小越靠前，默认 0）", example = "0")
+            Integer sort,
+            @Schema(description = "数据来源/溯源标识（如 admin 管理端创建、user_report 缺省上报自动创建、GADM/OSM 等导入源）", example = "admin")
+            String source,
+            @Schema(description = "创建时间", example = "2026-01-15T10:30:00")
+            LocalDateTime createdAt,
+            @Schema(description = "更新时间", example = "2026-01-16T09:15:00")
+            LocalDateTime updatedAt,
+            @Schema(description = "完整路径名称（按 path 解析祖先链名称并以 \" / \" 拼接；分页列表与新建接口返回 null，详情接口返回）", example = "中国 / 北京市 / 北京市")
             String fullPathName) {
     }
 
+    @Schema(description = "新建区划请求（写入主表 geo_region，层级由父节点自动推导）")
     public record GeoRegionCreateRequest(
-            Long parentId, String name, String nameEn, String nameCh, String code,
-            BigDecimal latitude, BigDecimal longitude, Integer sort, Integer status) {
+            @Schema(description = "父节点区划 ID（必填；须为启用状态的 L1–L3 节点，新建层级为父级 + 1；L5 街镇请使用 /admin/geo/v1/regions-l5 接口）", example = "20000001", requiredMode = Schema.RequiredMode.REQUIRED)
+            Long parentId,
+            @Schema(description = "区划名称（必填；同一父节点下 name/nameEn 不可与已有记录重复）", example = "朝阳区", requiredMode = Schema.RequiredMode.REQUIRED)
+            String name,
+            @Schema(description = "英文名称（可选；提供后参与同级查重）", example = "Chaoyang")
+            String nameEn,
+            @Schema(description = "中文名称（可选）", example = "朝阳区")
+            String nameCh,
+            @Schema(description = "行政区划编码（可选）", example = "110105")
+            String code,
+            @Schema(description = "纬度（可选，WGS84 十进制度）", example = "39.921900")
+            BigDecimal latitude,
+            @Schema(description = "经度（可选，WGS84 十进制度）", example = "116.443100")
+            BigDecimal longitude,
+            @Schema(description = "排序值（可选，默认 0，越小越靠前）", example = "0")
+            Integer sort,
+            @Schema(description = "状态（可选，默认 1）：1 启用，0 停用", example = "1")
+            Integer status) {
     }
 
+    @Schema(description = "更新区划请求（按字段增量更新，未传或为 null 的字段保持不变）")
     public record GeoRegionUpdateRequest(
-            String name, String nameEn, String nameCh, String code,
-            BigDecimal latitude, BigDecimal longitude, Integer sort, Integer status) {
+            @Schema(description = "区划名称（可选；传非空值才更新，空白值忽略；更新时校验同级重名）", example = "朝阳区")
+            String name,
+            @Schema(description = "英文名称（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "Chaoyang")
+            String nameEn,
+            @Schema(description = "中文名称（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "朝阳区")
+            String nameCh,
+            @Schema(description = "行政区划编码（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "110105")
+            String code,
+            @Schema(description = "纬度（可选；传 null 不修改，WGS84 十进制度）", example = "39.921900")
+            BigDecimal latitude,
+            @Schema(description = "经度（可选；传 null 不修改，WGS84 十进制度）", example = "116.443100")
+            BigDecimal longitude,
+            @Schema(description = "排序值（可选；传 null 不修改，越小越靠前）", example = "0")
+            Integer sort,
+            @Schema(description = "状态（可选；传 null 不修改）：1 启用，0 停用", example = "1")
+            Integer status) {
     }
 }

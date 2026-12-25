@@ -218,7 +218,8 @@ python3 35_plan_street_split.py
   - Swagger：`OpenApiConfig` 分组 `api`（10 paths）/`admin`（41 paths），Swagger UI 顶部下拉；聚合 `/v3/api-docs` 51 paths 保留；
   - 反查：跨阶段择优（L4 城市/公社）、原始 state 同省/州优先、整词兜底 `searchLoose`（Kota/Kabupaten/Provinsi）、距离/层级 tie-break；巴黎/里昂/马赛/柏林/马德里/伦敦/Beauvais/Jakarta/Denpasar/Surabaya 全部修正；公共区域搜索前缀无结果回退整词；DE L2 省名包含兜底（`Berlin`→`Land Berlin`）；
   - 数据：`44` IN/ID admin2 回填（IN 155,528 / ID 79,489；V13 列+索引；IN/ID 城市/县查询按 admin2 优先）；`45` FR 层级修复（61 省 + 19,970 L4 path；Paris `/75/20006348/30165578/`）；备份/回滚/重做批次 18~23；
-  - 测试：单测 **168（32 类）**；多国自测 **52 项（49 PASS / 0 FAIL / 3 INFO）**；`31` **21 项 PASS/1 WARN**；`37` 707,830 / 670,022（94.7%）/ 37,808；Flyway **V13**；库 **36 表 / 22.52 GiB**。
+  - 测试：单测 **169（33 类）**；多国自测 **53 项（50 PASS / 0 FAIL / 3 INFO）**；`31` **21 项 PASS/1 WARN**；`37` 707,830 / 670,022（94.7%）/ 37,808；Flyway **V13**；库 **36 表 / 22.52 GiB**。
+- **Swagger 接口/字段说明补全（第六轮反馈，2026-12-25，详见 `docs/geo/Swagger接口文档完善说明_20261225.md`）**：16 个中文业务 Tag、55/55 接口摘要+说明、97 参数、20 请求体、75 Schema/417 字段说明与示例；泛型 `ResultXxx.data` 用 `allOf+description` 兜底；`OpenApiDocumentationTest` + selftest A9 防回归；快照/证据已更新。
 - CI 数据门禁：`scripts/ci/geo_data_gate.sh --offline`（离线）/ `--live`（跑 31）/ `--city`（跑 37）/ `--all`；工作流见 `.github/workflows/`。
 
 ## 注意

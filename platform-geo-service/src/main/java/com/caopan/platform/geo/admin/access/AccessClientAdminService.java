@@ -5,6 +5,7 @@ import com.caopan.platform.common.exception.BizException;
 import com.caopan.platform.common.exception.ErrorCode;
 import com.caopan.platform.geo.entity.PlatformAccessClient;
 import com.caopan.platform.geo.mapper.PlatformAccessClientMapper;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -120,17 +121,45 @@ public class AccessClientAdminService {
                 c.getCreatedAt(), c.getUpdatedAt());
     }
 
+    @Schema(description = "接入方白名单信息（管理端分页列表与新建返回元素）")
     public record AccessClientVO(
-            Long id, String clientCode, String clientName,
-            Integer status, Integer allowIssue, String remark,
-            java.time.LocalDateTime createdAt, java.time.LocalDateTime updatedAt) {
+            @Schema(description = "接入方主键 ID", example = "2")
+            Long id,
+            @Schema(description = "接入方编码（唯一，2–64 位字母/数字/下划线/短横线，创建后不可修改）", example = "crm")
+            String clientCode,
+            @Schema(description = "接入方展示名称", example = "CRM 系统")
+            String clientName,
+            @Schema(description = "状态：1 启用，0 停用（停用后其下 Token 鉴权失败）", example = "1")
+            Integer status,
+            @Schema(description = "是否允许签发 Token：1 允许，0 禁止", example = "1")
+            Integer allowIssue,
+            @Schema(description = "用途说明（备注，可空）", example = "客户关系管理系统调用")
+            String remark,
+            @Schema(description = "创建时间", example = "2026-01-15T10:30:00")
+            java.time.LocalDateTime createdAt,
+            @Schema(description = "更新时间", example = "2026-01-16T09:15:00")
+            java.time.LocalDateTime updatedAt) {
     }
 
+    @Schema(description = "新建接入方请求")
     public record AccessClientCreateRequest(
-            String clientCode, String clientName, Integer allowIssue, String remark) {
+            @Schema(description = "接入方编码（必填，唯一，2–64 位字母/数字/下划线/短横线，创建后不可修改）", example = "crm", requiredMode = Schema.RequiredMode.REQUIRED)
+            String clientCode,
+            @Schema(description = "接入方展示名称（必填）", example = "CRM 系统", requiredMode = Schema.RequiredMode.REQUIRED)
+            String clientName,
+            @Schema(description = "是否允许签发 Token（可选，默认 1）：1 允许，0 禁止", example = "1")
+            Integer allowIssue,
+            @Schema(description = "用途说明（可选）", example = "客户关系管理系统调用")
+            String remark) {
     }
 
+    @Schema(description = "更新接入方请求（按字段增量更新，未传或为 null 的字段保持不变）")
     public record AccessClientUpdateRequest(
-            String clientName, Integer allowIssue, String remark) {
+            @Schema(description = "接入方展示名称（可选；传非空值才更新，空白值忽略）", example = "CRM 系统")
+            String clientName,
+            @Schema(description = "是否允许签发 Token（可选；传 null 不修改）：1 允许，0 禁止", example = "1")
+            Integer allowIssue,
+            @Schema(description = "用途说明（可选；非空时更新，传 null 或空字符串保持原值不变）", example = "客户关系管理系统调用")
+            String remark) {
     }
 }

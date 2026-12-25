@@ -1,8 +1,8 @@
-# 多国高保功能本地自测记录（2026-12-25，第 5 轮，最终构建）
-# 部署：test profile，8088，PID 89780，jar 由当前 worktree 构建；MySQL/Redis 本机；Flyway V13；库 36 表/22.52 GiB
-# 脚本：scripts/ci/smoke_high_trust_local.py（A 部署/Swagger 分组 + B IP 高保 + C 邮编/CN + D 回归 + E 多国重点 VN/IN/ID/欧洲）
+# 多国高保功能本地自测记录（2026-12-25，第 5/6 轮，最终构建）
+# 部署：test profile，8088，PID 42680，jar 由当前 worktree 构建；MySQL/Redis 本机；Flyway V13；库 36 表/22.52 GiB
+# 脚本：scripts/ci/smoke_high_trust_local.py（A 部署/OpenAPI/Swagger 分组与文档说明完整性 + B IP 高保 + C 邮编/CN + D 回归 + E 多国重点 VN/IN/ID/欧洲）
 
-# 高保功能本地自测  base=http://127.0.0.1:8088  time=2026-12-25 08:27:37
+# 高保功能本地自测  base=http://127.0.0.1:8088  time=2026-12-25 09:55:36
 [PASS] A1 /actuator/health = UP — {'status': 'UP'}
 [PASS] A2 OpenAPI 51 paths 含 IP/邮编/反查 — paths=51
 [PASS] A3 本地 API 调试页 /api/validator — http=200
@@ -11,6 +11,7 @@
 [PASS] A6 Swagger UI — http=200
 [PASS] A7 国家列表含 CN 且 maxLevel=5 — count=228, CN={'id': 45, 'iso2': 'CN', 'iso3': 'CHN', 'name': '中国', 'nameEn': 'China', 'nameCh': '中国', 'displayName': '中国', 'iconBase64': None, 'phoneCode': '+86', 'maxLevel': 5}
 [PASS] A8 Swagger 分组下拉：API 接口(10) / Admin 管理接口(41) — api=10, admin=41, urls=[{'url': '/v3/api-docs/api', 'name': 'API 接口'}, {'url': '/v3/api-docs/admin', 'name': 'Admin 管理接口'}]
+[PASS] A9 Swagger 文档说明完整性（接口/参数/请求体/字段说明、中文业务 Tag、分组文档字段） — ops=55, params=97, schemas=75, fields=417, group_missing_fields=0
 [PASS] B1 IP 8.8.8.8(zh) → 经纬度 + 详细地址 + 邮编 — lat=39.03, lon=-77.5, city=Ashburn, postal=20149, addr.postcode=20149, display=美国/Virginia/Loudoun/Ashburn, source=ip-api, reverseSource=nominatim
 [PASS] B2 IP 8.8.8.8(en vs zh) → 语言本地化一致 + 结果稳定 — en.country=United States, zh.country=美国, postal=20149
 [PASS] B3 IP 结果缓存 key（platform:geo:ip:8.8.8.8:{zh,en}） — redis 命中
@@ -44,7 +45,7 @@
 [PASS] E1 越南反查：Hà Nội → 11018 / Hồ Chí Minh → 本地路径+邮编 — Hanoi=越南/河内市/Phường Cửa Nam/Phố Lê Thạch|11018; HCMC=越南/胡志明市/Phường Sài Gòn/Ðồng Khởi|71016
 [PASS] E2 印度反查：New Delhi / Mumbai / Bengaluru Karnataka（6 位邮编） — Delhi=110001, Mumbai=400070, Bengaluru=560001
 [PASS] E3 印尼反查：Jakarta Selatan 12850 / Denpasar 80114 / Surabaya 60136 — Jakarta=印度尼西亚/Jakarta Special Capital Region/Kota Administrasi Jakarta Selatan|12850; Denpasar=80114; Surabaya=60136
-[PASS] E4 欧洲反查（11 城市：法/德/西/英/意/荷/波/奥/瑞士） — 全部命中路径+邮编
+[PASS] E4 欧洲反查（11 城市：法/德/西/英/意/荷/波/奥/瑞士；路径精确+邮编非空一致） — 全部命中路径+邮编
 [PASS] E5 印度城市邮编（admin2：6 城） — Mumbai/New Delhi/Delhi/Bengaluru/Chennai/Kolkata 全部命中
 [PASS] E6 印尼城市邮编（admin2：9 城/县） — Jakarta/Jakarta Selatan/Bandung/Surabaya/Denpasar/Medan/Bali/Badung/Yogyakarta 全部命中
 [PASS] E7 欧洲城市邮编（20 国 20 城） — 全部命中（含 ES Madrid 28001 同省优先）
@@ -56,4 +57,4 @@
 [PASS] E9 多国区域搜索：FR Paris / ID Surabaya·Denpasar / IN Mumbai — 全部命中（ID 前缀无结果时词边界兜底）
 [PASS] E10 多国 IP→详细地址+邮编（VN/IN/ID/DE/FR/GB/IT/ES/NL/PL 共 10 个） — 10/10 国家/路径/邮编匹配
 ------------------------------------------------------------------------------
-SUMMARY pass=49 fail=0 warn=0 info=3 total=52
+SUMMARY pass=50 fail=0 warn=0 info=3 total=53

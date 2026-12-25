@@ -1,16 +1,66 @@
 openapi: 3.0.1
 info:
   title: Platform GEO API
-  description: 用户侧 API：/api/geo/v1/** 与 /api/platform/v1/auth/**；管理端：/admin/**。Swagger UI 顶部下拉可切换「API 接口 / Admin 管理接口」。
+  description: '全球行政区划 / 邮政编码 / 经纬度反查 / IP 定位 / 缺省上报与管理端接口文档。
+
+
+    - **用户侧 API**：`/api/geo/v1/**`（区划、邮编、反查、IP 定位、缺省上报）与 `/api/platform/v1/auth/token/issue`（令牌签发）；Token 鉴权（test 可关）+ IP 限流。
+
+    - **管理端 API**：`/admin/**`（管理员登录、区划/街道维护、接入方与令牌、缓存、运行配置、统计、上报审核、操作日志）；需管理员会话 `X-Admin-Token`（兼容 `X-Admin-Secret`）。
+
+    - **统一响应**：`Result{code, message, data}`，`code=0` 成功、非 0 为业务错误码；分页数据为 `PageResult{total, pageNum, pageSize, list}`。
+
+    - **Swagger 分组**：页面顶部「Select a definition」下拉可切换 **API 接口（10 paths）** / **Admin 管理接口（41 paths）**，聚合文档 `/v3/api-docs` 保留全部
+    51 paths。每个接口均有中文摘要/说明/参数说明，每个 Schema 字段均有中文说明与示例。'
+  contact:
+    name: Platform GEO Team
+    url: https://github.com/itpengxa/platform
   version: 1.0.0
 servers:
-- url: http://127.0.0.1:8088
+- url: http://127.0.0.1:8090
   description: Generated server url
+tags:
+- name: 管理端-缓存运维
+  description: 三级缓存统计、键类型、查询、构建键、清理、驱逐
+- name: 管理端-接入客户端
+  description: 接入方白名单：分页、创建、修改、启停
+- name: 管理端-操作日志
+  description: 管理端写操作审计日志分页查询
+- name: 管理端-访问令牌
+  description: 访问令牌：分页查询、签发、撤销
+- name: 管理端-调用统计
+  description: API 调用统计：总览、按客户端、时间线、热门区划
+- name: 邮政编码
+  description: 按国家+城市或区划节点查询邮政编码（含 admin2 城市/县、区划继承与兜底）
+- name: 管理端-缺省上报审核
+  description: 缺省/错误数据上报：分页查询、通过、驳回
+- name: 管理端-运行配置
+  description: 运行配置：列表、分组、保存、新增、重置、重载
+- name: 管理端-管理员账号
+  description: 管理员账号：分页、创建、重置密码、启停
+- name: 缺省上报
+  description: 用户侧上报缺失/错误区划或邮编（写库并进入管理端审核；受 Token 鉴权与上报频率限制）
+- name: 区划查询
+  description: 国家列表、行政区划子级/树/祖先链/关键词搜索（用户侧只读；统一返回 Result 包装）
+- name: 管理端-L5 街道管理
+  description: L5 街道/乡镇管理：分页、详情、创建、修改、启停
+- name: 管理端-区划管理
+  description: 行政区划 L1–L4 管理：分页、详情、创建、修改、启停
+- name: 令牌签发
+  description: 无 Token 鉴权签发用户侧长效访问令牌（需签发密钥 X-Platform-Issue-Secret；明文 token 仅返回一次）
+- name: 管理端-认证
+  description: 管理员登录、登出、当前登录信息
+- name: 地理编码与反查
+  description: 经纬度反查详细地址（优先本库坐标、Nominatim 兜底）与 IP 定位到详细地址+邮编（GEO-004 高保）
 paths:
   /admin/platform/v1/configs:
     get:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 查询全部运行配置
+      description: 返回按分组组织的全部运行配置（yml 默认值 + DB 覆盖值 + DB 中未在静态注册表内的自定义配置），结构为 {"groups":{"report":[...],"rate-limit":[...],...}}。每个配置项含
+        key、group、valueType、secret、hotReload、writable、description、min、max、enums、value、hasValue、masked、overridden、source（DEFAULT/DB/CUSTOM）、custom；敏感项
+        value 脱敏为 ******（无值时为空串）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: list
       responses:
         '200':
@@ -21,9 +71,16 @@ paths:
                 $ref: '#/components/schemas/ResultMapStringObject'
     put:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 批量保存运行配置
+      description: 批量写入运行配置（UPSERT）：写入 DB 覆盖值、记录审计、重新加载并广播其他实例。items 为空返回业务码 40000；逐项处理：key 为空跳过；key 未注册或为只读项返回业务码 40000；value
+        为 null 跳过；secret 项 value 传空串表示保持不变；value 为 __CLEAR__ 时重置为默认值；其余按类型校验并规范化（BOOL 仅 true/false；INT/LONG/DOUBLE 需可解析且在
+        min/max 范围内；枚举项需在 enums 内），非法返回业务码 40000；与当前生效值相同则跳过。在线环境敏感项加密未就绪时写入返回业务码 40000。返回 needRestart（需重启才生效的配置键列表）与最新 groups。需管理端鉴权，未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: save
       requestBody:
+        description: 批量保存请求体（SaveRequest）。字段：items（必填，非空配置项数组；每项 ConfigWriteItem 含 key=配置键、value=配置值字符串；secret 项 value 传空串表示不修改，value
+          传 __CLEAR__ 表示重置为默认值）。示例 JSON：{"items":[{"key":"platform.geo.report.auto-create-enabled","value":"true"},{"key":"platform.geo.report.max-parent-distance-km","value":"50"}]}
         content:
           application/json:
             schema:
@@ -39,16 +96,23 @@ paths:
   /admin/platform/v1/clients/{id}:
     put:
       tags:
-      - access-client-admin-controller
+      - 管理端-接入客户端
+      summary: 修改接入客户端
+      description: 按 ID 修改接入方白名单，仅更新传入字段：clientName 非空时更新名称，allowIssue 非 null 时更新，remark 传非空值时更新（传 null 或空白保持原值不变）。返回 data=null
+        的成功结果，并记录修改操作日志。ID 不存在返回业务码 40010（CLIENT_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: update
       parameters:
       - name: id
         in: path
+        description: 接入客户端 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       requestBody:
+        description: 修改接入客户端请求体（字段均可空，仅非空字段生效）。字段：clientName（接入方名称，非空时更新）；allowIssue（1=允许签发，0=不允许）；remark（备注，传非空值时更新，传 null
+          或空白保持原值不变）。示例 JSON：{"clientName":"伙伴A-新","allowIssue":0,"remark":"暂停签发"}
         content:
           application/json:
             schema:
@@ -64,16 +128,22 @@ paths:
   /admin/platform/v1/admins/{id}/password:
     put:
       tags:
-      - admin-user-admin-controller
+      - 管理端-管理员账号
+      summary: 重置管理员密码
+      description: 按管理员 ID 重置密码：新密码必填且不少于 5 位；重置成功后吊销该管理员所有活跃会话（需重新登录）。返回 data=null 的成功结果并记录操作日志（密码值不落日志）。账号不存在或密码为空/不足 5
+        位返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: resetPassword
       parameters:
       - name: id
         in: path
+        description: 管理员用户 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       requestBody:
+        description: 重置密码请求体。字段：password（必填，新密码明文，至少 5 位）。示例 JSON：{"password":"NewPassw0rd!"}
         content:
           application/json:
             schema:
@@ -91,15 +161,20 @@ paths:
   /admin/geo/v1/regions/{id}:
     get:
       tags:
-      - geo-region-admin-controller
+      - 管理端-区划管理
+      summary: 查询区划详情
+      description: 按区划 ID 查询主表详情（不限状态），返回 GeoRegionAdminVO（含父 ID、国家码、name/nameEn/nameCh、code、level、path、isLeaf、经纬度、status、sort、source、createdAt、updatedAt
+        及 fullPathName 完整路径名）。区划不存在返回业务码 40003（REGION_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: detail
       parameters:
       - name: id
         in: path
+        description: 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       responses:
         '200':
           description: OK
@@ -109,16 +184,24 @@ paths:
                 $ref: '#/components/schemas/ResultGeoRegionAdminVO'
     put:
       tags:
-      - geo-region-admin-controller
+      - 管理端-区划管理
+      summary: 修改区划
+      description: 按区划 ID 修改主表信息，仅更新传入字段：name 非空时校验同父同名并更新；nameEn/nameCh/code 传非空值时更新（空白按不修改处理）；latitude/longitude/sort/status
+        非 null 时更新；不支持修改父节点与层级。修改成功后失效相关缓存并记录修改前后快照。区划不存在返回业务码 40003（REGION_NOT_FOUND）；同父下 name 或 nameEn 重复返回业务码 40012（REGION_DUPLICATE）；未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: update_1
       parameters:
       - name: id
         in: path
+        description: 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       requestBody:
+        description: 修改区划请求体（字段均可空，未传或 null 保持不变）。字段：name（区划名称，非空时校验重名）；nameEn（英文名，非空时更新）；nameCh（中文名，非空时更新）；code（区划编码，非空时更新）；latitude（纬度）；longitude（经度）；sort（排序值）；status（1=启用/0=停用）。示例
+          JSON：{"name":"西湖区","nameEn":"Xihu","sort":2,"status":1}
         content:
           application/json:
             schema:
@@ -134,15 +217,20 @@ paths:
   /admin/geo/v1/regions-l5/{id}:
     get:
       tags:
-      - geo-region-l-5-admin-controller
+      - 管理端-L5 街道管理
+      summary: 查询 L5 街道详情
+      description: 按 L5 区划 ID 查询详情（不限状态），返回 GeoRegionL5AdminVO（含父 ID、国家码、name/nameEn/nameCh、code、level、path、isLeaf、经纬度、status、sort、source、createdAt、updatedAt
+        及 fullPathName 完整路径名，路径名由 L1–L4 主表祖先与自身名称拼接）。区划不存在返回业务码 40003（REGION_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: detail_1
       parameters:
       - name: id
         in: path
+        description: L5 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       responses:
         '200':
           description: OK
@@ -152,16 +240,24 @@ paths:
                 $ref: '#/components/schemas/ResultGeoRegionL5AdminVO'
     put:
       tags:
-      - geo-region-l-5-admin-controller
+      - 管理端-L5 街道管理
+      summary: 修改 L5 街道
+      description: 按 L5 区划 ID 修改街道信息，仅更新传入字段：name 非空时校验同父同名并更新；nameEn/nameCh/code 传非空值时更新（空白按不修改处理）；latitude/longitude/sort/status
+        非 null 时更新；不支持修改父节点与层级。修改成功后失效相关缓存并记录修改前后快照。区划不存在返回业务码 40003（REGION_NOT_FOUND）；同父下 name 或 nameEn 重复返回业务码 40012（REGION_DUPLICATE）；未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: update_2
       parameters:
       - name: id
         in: path
+        description: L5 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       requestBody:
+        description: 修改 L5 街道请求体（字段均可空，未传或 null 保持不变）。字段：name（街道名称，非空时校验重名）；nameEn（英文名，非空时更新）；nameCh（中文名，非空时更新）；code（区划编码，非空时更新）；latitude（纬度）；longitude（经度）；sort（排序值）；status（1=启用/0=停用）。示例
+          JSON：{"name":"西湖街道","nameEn":"Xihu Subdistrict","sort":2,"status":1}
         content:
           application/json:
             schema:
@@ -177,9 +273,13 @@ paths:
   /api/platform/v1/auth/token/issue:
     post:
       tags:
-      - token-issue-controller
+      - 令牌签发
+      summary: 签发访问令牌
+      description: 为接入方签发长效访问令牌（默认有效期 365 天，可配置）。请求体可选，字段 clientCode/clientName；当配置了 platform.geo.auth.issue-secret 时，必须携带请求头
+        X-Platform-Issue-Secret，否则返回 401。同一客户 60 秒内重复签发受签发锁限制（issue-lock-seconds），避免并发重复发令牌。返回 data 字段：clientCode（接入方编码）、token（明文令牌，仅本次返回，请立即保存）、tokenPrefix（前缀，用于展示/定位）。
       operationId: issue
       requestBody:
+        description: 签发请求体（可空）：clientCode 接入方编码、clientName 接入方名称
         content:
           application/json:
             schema:
@@ -194,9 +294,13 @@ paths:
   /api/geo/v1/report/missing:
     post:
       tags:
-      - geo-report-controller
+      - 缺省上报
+      summary: 上报缺失/错误数据
+      description: 提交缺失区划、缺失邮编或错误数据反馈；请求体 ReportMissingRequest（字段说明见 Schema）。返回 ReportResponse（含上报记录 id、处理状态等）；记录写入平台上报统计并进入管理端审核列表。需用户侧
+        Token（test 可关）；必填字段缺失/格式错误返回 PARAM_INVALID；同一接入方超过每小时上报上限返回限流错误（rate-limit-per-token-per-hour）。
       operationId: reportMissing
       requestBody:
+        description: 缺省/错误数据上报内容（字段含义见 ReportMissingRequest Schema）
         content:
           application/json:
             schema:
@@ -212,15 +316,20 @@ paths:
   /admin/platform/v1/tokens/{id}/revoke:
     post:
       tags:
-      - access-token-admin-controller
+      - 管理端-访问令牌
+      summary: 撤销访问令牌
+      description: 按令牌 ID 撤销访问令牌（status 置为 0），仅对当前有效（status=1）的令牌生效。返回 data=null 的成功结果并记录操作日志。令牌不存在或已撤销（更新行数为 0）返回业务码 40000；未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: revoke
       parameters:
       - name: id
         in: path
+        description: 访问令牌 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       responses:
         '200':
           description: OK
@@ -231,9 +340,16 @@ paths:
   /admin/platform/v1/tokens/issue:
     post:
       tags:
-      - access-token-admin-controller
+      - 管理端-访问令牌
+      summary: 签发访问令牌
+      description: 为已入白名单的接入方签发（或轮换）长效 Token：先撤销该接入方原有有效令牌，再生成新令牌，明文 token 仅在本次响应中返回一次。clientCode 必填，需匹配 ^[A-Za-z0-9_\-]{2,64}$
+        且接入方已存在、启用（status=1）并允许签发（allowIssue=1）；clientName 可空，非空且与白名单名称不一致时同步更新接入方名称。返回 clientCode、token、tokenPrefix。接入方不存在返回业务码
+        40010（CLIENT_NOT_FOUND）；停用或不允许签发返回业务码 40011（CLIENT_NOT_ALLOWED）；参数非法返回业务码 40000；签发分布式锁获取失败返回业务码 50000；未鉴权返回 HTTP 401（业务码
+        40101）。
       operationId: issue_1
       requestBody:
+        description: 令牌签发请求体。字段：clientCode（必填，接入方编码，须已在白名单且启用并允许签发，示例 partner-a）；clientName（可空，传入且与当前名称不同时更新接入方名称，示例 伙伴A）。示例
+          JSON：{"clientCode":"partner-a","clientName":"伙伴A"}
         content:
           application/json:
             schema:
@@ -251,9 +367,13 @@ paths:
   /admin/platform/v1/configs/reset:
     post:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 重置运行配置为默认值
+      description: 将指定配置键的 DB 覆盖值删除并恢复为 yml 默认值，随后重新加载并广播其他实例。keys 为空返回业务码 40000；任一 key 未注册或不存在返回业务码 40000。返回最新 groups（不返回
+        needRestart），并记录审计与操作日志。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: reset
       requestBody:
+        description: 重置运行配置请求体（ResetRequest）。字段：keys（必填，非空配置键数组，如 platform.geo.report.auto-create-enabled）。示例 JSON：{"keys":["platform.geo.report.auto-create-enabled","platform.geo.report.max-parent-distance-km"]}
         content:
           application/json:
             schema:
@@ -269,7 +389,10 @@ paths:
   /admin/platform/v1/configs/reload:
     post:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 重载运行配置
+      description: 从 yml 默认值与 DB 覆盖重新加载本机全部运行配置，并应用缓存开关（L1 关闭时清空本机缓存）；不广播其他实例。DB 不可用时记录告警并退回 yml 默认值，不抛错。返回 data=null 的成功结果并记录操作日志。需管理端鉴权，未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: reload
       responses:
         '200':
@@ -281,9 +404,16 @@ paths:
   /admin/platform/v1/configs/create:
     post:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 新增自定义运行配置
+      description: 在 DB 新增自定义配置项并立即热生效、广播其他实例。key 必填，须匹配 ^[A-Za-z][A-Za-z0-9._-]{2,127}$，且不能是内置 key 或已存在 key（否则业务码 40000）；group
+        必填（去空格）；valueType 可空，默认 STRING，支持 STRING/BOOL/INT/LONG/DOUBLE/SECRET（未知类型按 STRING 处理）；value 可空，默认空串，按类型校验规范化（BOOL/数值非法返回业务码
+        40000）；description 可空，缺省取 key；secret 可空，true 或 valueType=SECRET 时按敏感项加密存储并脱敏展示。返回最新 groups（不返回 needRestart）。在线环境敏感项加密未就绪时返回业务码
+        40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: create
       requestBody:
+        description: 新增自定义配置请求体（CreateConfigRequest）。字段：key（必填，3–128 位，以字母开头，可含字母/数字/点/下划线/连字符，且不得与内置或已有 key 重复）；group（必填，分组名）；valueType（可空，STRING/BOOL/INT/LONG/DOUBLE/SECRET，缺省
+          STRING）；value（可空，配置值字符串，按 valueType 校验）；description（可空，说明，缺省取 key）；secret（可空，是否敏感项）。示例 JSON：{"key":"platform.geo.custom.demo","group":"custom","valueType":"STRING","value":"demo","description":"演示配置","secret":false}
         content:
           application/json:
             schema:
@@ -299,9 +429,14 @@ paths:
   /admin/platform/v1/clients:
     post:
       tags:
-      - access-client-admin-controller
+      - 管理端-接入客户端
+      summary: 创建接入客户端
+      description: 创建接入方白名单记录，新建记录默认启用（status=1）。clientCode 必填，需匹配 ^[A-Za-z0-9_\-]{2,64}$ 且不可重复；clientName 必填非空；allowIssue
+        缺省为 1（1=允许签发 Token，0=不允许）；remark 可空。返回新建的 AccessClientVO 并记录管理端操作日志。参数非法或编码重复返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: create_1
       requestBody:
+        description: 创建接入客户端请求体。字段：clientCode（必填，2–64 位字母/数字/下划线/连字符，示例 partner-a）；clientName（必填，接入方名称）；allowIssue（可空，1=允许签发
+          Token，0=不允许，缺省 1）；remark（可空，备注）。示例 JSON：{"clientCode":"partner-a","clientName":"伙伴A","allowIssue":1,"remark":"测试接入"}
         content:
           application/json:
             schema:
@@ -317,7 +452,10 @@ paths:
   /admin/platform/v1/auth/logout:
     post:
       tags:
-      - admin-auth-controller
+      - 管理端-认证
+      summary: 管理员登出
+      description: '吊销当前请求携带的管理员会话令牌（支持请求头 X-Admin-Token 或 Authorization: Bearer）。服务层对空令牌直接返回，接口幂等；返回 data=null 的成功结果。管理端接口需鉴权，未鉴权（缺少有效会话且未提供兼容
+        X-Admin-Secret）返回 HTTP 401（业务码 40101）。'
       operationId: logout
       responses:
         '200':
@@ -329,9 +467,14 @@ paths:
   /admin/platform/v1/auth/login:
     post:
       tags:
-      - admin-auth-controller
+      - 管理端-认证
+      summary: 管理员登录
+      description: '使用管理员账号密码登录；校验通过后吊销该账号原有活跃会话并创建新会话，返回 token、username、displayName 与 expireAt（ISO-8601 本地时间字符串，会话有效期由运行配置
+        platform.geo.admin.session-ttl-days 决定）。后续管理端请求通过请求头 X-Admin-Token 或 Authorization: Bearer <token> 携带令牌；登录接口免鉴权。用户名或密码为空返回业务码
+        40000；账号不存在、已停用或密码错误返回 HTTP 401（业务码 40101）。'
       operationId: login
       requestBody:
+        description: 管理员登录请求体。字段：username（必填，管理员用户名，示例 admin）；password（必填，密码明文）。示例 JSON：{"username":"admin","password":"Admin@123"}
         content:
           application/json:
             schema:
@@ -347,9 +490,14 @@ paths:
   /admin/platform/v1/admins:
     post:
       tags:
-      - admin-user-admin-controller
+      - 管理端-管理员账号
+      summary: 创建管理员账号
+      description: 创建启用的管理员账号（status=1）。username 必填，需匹配 ^[A-Za-z0-9_\-]{2,64}$ 且不可重复；password 必填且不少于 5 位；displayName 可空，缺省取
+        username。返回新建的 AdminUserVO 并记录操作日志。参数非法（含用户名格式错误、重复、密码过短）返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: create_2
       requestBody:
+        description: 创建管理员请求体。字段：username（必填，2–64 位字母/数字/下划线/连字符，示例 operator01）；password（必填，至少 5 位，示例 Passw0rd!）；displayName（可空，显示名称，缺省取
+          username，示例 运营管理员）。示例 JSON：{"username":"operator01","password":"Passw0rd!","displayName":"运营管理员"}
         content:
           application/json:
             schema:
@@ -365,15 +513,20 @@ paths:
   /admin/geo/v1/reports/{id}/reject:
     post:
       tags:
-      - geo-report-admin-controller
+      - 管理端-缺省上报审核
+      summary: 驳回上报记录
+      description: 审核驳回指定上报记录。仅 DISTANCE_REJECT 或 PARENT_NO_COORD 状态可驳回，其他状态（含已通过、已驳回等）返回业务码 40000；驳回后将 resultStatus 置为 REJECTED，不创建区划。返回
+        data=null 的成功结果并记录操作日志。上报记录不存在、状态不允许或并发更新失败返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: reject
       parameters:
       - name: id
         in: path
+        description: 上报记录 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       responses:
         '200':
           description: OK
@@ -384,15 +537,22 @@ paths:
   /admin/geo/v1/reports/{id}/approve:
     post:
       tags:
-      - geo-report-admin-controller
+      - 管理端-缺省上报审核
+      summary: 通过上报并创建区划
+      description: 审核通过指定上报记录。仅 DISTANCE_REJECT 或 PARENT_NO_COORD 状态可审核；已为 AUTO_CREATED 或 MANUAL_CREATED 时幂等返回成功；其余状态返回业务码
+        40000。通过时校验上报父节点仍启用（否则业务码 40013 PARENT_INVALID），按上报缺失名称与地理编码经纬度在父节点下自动创建区划（父为 L4 时写入 L5 表，父层级 >4 返回业务码 40013），并将上报状态置为
+        MANUAL_CREATED、回填 regionId。返回 data=null 的成功结果（不返回新建区划 ID）并记录操作日志。上报记录不存在、状态不允许或并发更新失败返回业务码 40000；未鉴权返回 HTTP 401（业务码
+        40101）。
       operationId: approve
       parameters:
       - name: id
         in: path
+        description: 上报记录 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       responses:
         '200':
           description: OK
@@ -403,9 +563,15 @@ paths:
   /admin/geo/v1/regions:
     post:
       tags:
-      - geo-region-admin-controller
+      - 管理端-区划管理
+      summary: 创建区划
+      description: 在指定父区划下创建 L2–L4 区划（主表不含 L5，L5 请走 /regions-l5）。parentId 必填且须为已启用的 L1–L3 父节点，否则返回业务码 40013（PARENT_INVALID）；name
+        必填非空；同父节点下 name 或 nameEn 重复返回业务码 40012（REGION_DUPLICATE）。新层级自动取 parent.level+1，countryCode 继承父节点，source 固定 admin，status
+        缺省 1，sort 缺省 0，并将父节点 isLeaf 置 0、失效相关缓存。返回新建的 GeoRegionAdminVO。缺参/参数非法返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: create_3
       requestBody:
+        description: 创建区划请求体。字段：parentId（必填，已启用的 L1–L3 父区划 ID，示例 1001）；name（必填，区划名称）；nameEn（可空，英文名）；nameCh（可空，中文名）；code（可空，区划编码）；latitude（可空，纬度）；longitude（可空，经度）；sort（可空，排序值，缺省
+          0）；status（可空，1=启用/0=停用，缺省 1）。示例 JSON：{"parentId":1001,"name":"西湖区","nameEn":"Xihu","nameCh":"西湖区","code":"330106","latitude":30.259,"longitude":120.130,"sort":1,"status":1}
         content:
           application/json:
             schema:
@@ -421,9 +587,15 @@ paths:
   /admin/geo/v1/regions-l5:
     post:
       tags:
-      - geo-region-l-5-admin-controller
+      - 管理端-L5 街道管理
+      summary: 创建 L5 街道
+      description: 在指定 L4 区划下创建 L5 街道/乡镇。parentId 必填，且须为主表中已启用的 L4 区划，否则返回业务码 40013（PARENT_INVALID）；name 必填非空；同父节点下 name 或
+        nameEn 重复返回业务码 40012（REGION_DUPLICATE）。新记录固定 level=5、regionType=street、source=admin、countryCode 继承父节点，status 缺省 1，sort
+        缺省 0，并将父节点 isLeaf 置 0、失效相关缓存。返回新建的 GeoRegionL5AdminVO。缺参/参数非法返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: create_4
       requestBody:
+        description: 创建 L5 街道请求体。字段：parentId（必填，已启用的 L4 区划 ID，示例 1001）；name（必填，街道/乡镇名称）；nameEn（可空，英文名）；nameCh（可空，中文名）；code（可空，区划编码）；latitude（可空，纬度）；longitude（可空，经度）；sort（可空，排序值，缺省
+          0）；status（可空，1=启用/0=停用，缺省 1）。示例 JSON：{"parentId":1001,"name":"西湖街道","nameEn":"Xihu Subdistrict","nameCh":"西湖街道","code":"330106001","latitude":30.259,"longitude":120.130,"sort":1,"status":1}
         content:
           application/json:
             schema:
@@ -439,14 +611,20 @@ paths:
   /admin/geo/v1/cache/query:
     get:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 按缓存键查询缓存内容
+      description: 按完整 Redis key 只读检查缓存内容（不回源数据库），返回 key、L1/L2 命中状态（l1Present、l2Present、l1Negative、l2Negative）、found、来源 source、缓存值
+        l1Value/l2Value 等检查字段；Redis 异常时附带 l2Error 且不抛错。key 缺失/空白或不是地理数据缓存键（GeoCacheKeys.isGeoDataKey 校验失败）返回业务码 40000；未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: queryGet
       parameters:
       - name: key
         in: query
+        description: 完整缓存键，须为地理数据缓存键，如 platform:geo:region:1001；可空，缺失或空白返回业务码 40000
         required: false
         schema:
           type: string
+        example: platform:geo:region:1001
       responses:
         '200':
           description: OK
@@ -456,9 +634,14 @@ paths:
                 $ref: '#/components/schemas/ResultMapStringObject'
     post:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 按键或类型查询缓存内容
+      description: 只读检查缓存内容（不回源数据库），支持两种方式：直接传 key；或传 type + params 先按业务模板拼装 key 再查询（key 优先）。最终 key 不能为空且必须为地理数据缓存键。返回缓存的
+        L1/L2 命中状态、来源、缓存值等检查字段。key 缺失且无法由 type/params 拼出、类型未知、参数非法或非地理数据键返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: queryPost
       requestBody:
+        description: 缓存查询请求体（可空）。字段：key（完整缓存键，优先使用，示例 platform:geo:region:1001）；type（缓存键类型 code，key 为空时用于拼装，如 region、tree、search）；params（类型参数表，type
+          非空时使用，如 {"id":"1001"}）。示例 JSON：{"key":"platform:geo:region:1001"}
         content:
           application/json:
             schema:
@@ -473,9 +656,15 @@ paths:
   /admin/geo/v1/cache/evict:
     post:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 按缓存键驱逐缓存
+      description: 按精确 key 列表驱逐缓存：先过滤出合法地理数据键并去重，删除 Redis L2 对应键、失效本机 L1 并广播集群失效；非地理数据键会被忽略，过滤后无有效键返回业务码 40000。dryRun=true
+        时只统计将删除的键数，不删除、不广播、不记操作日志。返回 ClearResult（scope=KEYS、dryRun、deletedRedisKeys、localL1Cleared、broadcast、instanceId、elapsedMs）。keys
+        为空或全部非法返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: evict
       requestBody:
+        description: 缓存驱逐请求体（EvictRequest）。字段：keys（必填，非空字符串数组，完整地理数据缓存键，非法/非地理键会被忽略，如 platform:geo:region:1001）；dryRun（可空，true=仅预演统计不删除，默认
+          false）。示例 JSON：{"keys":["platform:geo:region:1001"],"dryRun":false}
         content:
           application/json:
             schema:
@@ -491,9 +680,16 @@ paths:
   /admin/geo/v1/cache/clear:
     post:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 按范围清理地理缓存
+      description: 清理 Redis L2 缓存并广播失效本机/集群 L1 缓存。scope 必填、大小写不敏感：ALL=清理全部地理缓存模式；COUNTRY=按 2 位 ISO2 国家码清理树/国家/邮编/搜索关联键（countryCode
+        必填且长度为 2，否则业务码 40000）；REGION=按 regionId（必填且 >0）及可选 parentId、countryCode 精确清理关联键；不支持 KEYS（请使用 /evict）。dryRun=true 时只统计匹配键数，不删除、不广播、不记操作日志。返回
+        ClearResult（scope、dryRun、deletedRedisKeys、localL1Cleared、broadcast、instanceId、elapsedMs）。scope 非法或必填参数缺失返回业务码 40000；未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: clear
       requestBody:
+        description: 缓存清理请求体（ClearRequest）。字段：scope（必填，ALL / COUNTRY / REGION，大小写不敏感）；countryCode（COUNTRY 必填，2 位 ISO2 国家码；REGION
+          可选）；regionId（REGION 必填，正整数区划 ID）；parentId（REGION 可选，父区划 ID）；dryRun（可空，true=仅预演统计不执行，默认 false）。示例 JSON：{"scope":"REGION","regionId":1001,"parentId":1000,"countryCode":"CN","dryRun":false}
         content:
           application/json:
             schema:
@@ -509,9 +705,16 @@ paths:
   /admin/geo/v1/cache/build-key:
     post:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 构建缓存键
+      description: 按业务类型 code 与参数表拼装完整 Redis key。type 支持 countries、children、path、region、tree、rev、postal、search、ip（大小写不敏感，也接受枚举名）。各类型参数：countries→keyword
+        可空；children→parentId；path/region→id；tree→countryCode（可选 rootId、depth）；rev→gridLat、gridLon（可选 countryCode、lang）；postal→countryCode、city（可选
+        limit 1–100，默认 20）；search→countryCode、keyword（2–64 位且不含 %/_，可选 level 1–5、limit 1–100）；ip→ip（可选 lang）。返回 {"key":"完整缓存键"}。类型未知或参数不合法返回业务码
+        40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: buildKey
       requestBody:
+        description: 构建缓存键请求体。字段：type（必填，缓存键类型 code，如 countries、children、path、region、tree、rev、postal、search、ip）；params（参数表
+          Map<String,String>，键值随 type 不同，如 region 需 id、search 需 countryCode+keyword、tree 需 countryCode；countries 可省略）。示例 JSON：{"type":"region","params":{"id":"1001"}}
         content:
           application/json:
             schema:
@@ -527,16 +730,22 @@ paths:
   /admin/platform/v1/clients/{id}/status:
     patch:
       tags:
-      - access-client-admin-controller
+      - 管理端-接入客户端
+      summary: 启用或停用接入客户端
+      description: 按 ID 启停接入方白名单：status=1 启用、status=0 停用，其他值返回业务码 40000。请求体优先读取 status 字段，缺失时兼容读取 value 字段；两者都缺失时按 0（停用）处理。返回
+        data=null 的成功结果，并记录状态变更操作日志。ID 不存在返回业务码 40010（CLIENT_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: patchStatus
       parameters:
       - name: id
         in: path
+        description: 接入客户端 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       requestBody:
+        description: 启停状态请求体。字段：status（必填，1=启用，0=停用；兼容字段 value 作为别名；均缺省时按 0 处理）。示例 JSON：{"status":0}
         content:
           application/json:
             schema:
@@ -555,21 +764,28 @@ paths:
   /admin/platform/v1/admins/{id}/status:
     patch:
       tags:
-      - admin-user-admin-controller
+      - 管理端-管理员账号
+      summary: 启用或停用管理员账号
+      description: 按管理员 ID 启停账号：status=1 启用、status=0 停用（停用会吊销该账号所有活跃会话），其他值返回业务码 40000。状态取值优先取查询参数 status，其次取请求体 status 字段；两者都未提供时按
+        0（停用）处理。返回 data=null 的成功结果并记录操作日志。账号不存在返回业务码 40000；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: patchStatus_1
       parameters:
       - name: id
         in: path
+        description: 管理员用户 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       - name: status
         in: query
+        description: 目标状态：1=启用，0=停用；可空，缺省时回退读取请求体 status，仍缺省则按 0 处理
         required: false
         schema:
           type: integer
           format: int32
+        example: 0
       responses:
         '200':
           description: OK
@@ -580,21 +796,28 @@ paths:
   /admin/geo/v1/regions/{id}/status:
     patch:
       tags:
-      - geo-region-admin-controller
+      - 管理端-区划管理
+      summary: 启用或停用区划
+      description: 按区划 ID 启停主表区划：status=1 启用、status=0 停用，其他值返回业务码 40000。状态优先取查询参数 status，其次取请求体 status 字段；都未提供时按 0（停用）处理。成功后失效相关缓存并记录状态变更日志。区划不存在返回业务码
+        40003（REGION_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: patchStatus_2
       parameters:
       - name: id
         in: path
+        description: 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       - name: status
         in: query
+        description: 目标状态：1=启用，0=停用；可空，缺省时回退读取请求体 status，仍缺省则按 0 处理
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       responses:
         '200':
           description: OK
@@ -605,21 +828,28 @@ paths:
   /admin/geo/v1/regions-l5/{id}/status:
     patch:
       tags:
-      - geo-region-l-5-admin-controller
+      - 管理端-L5 街道管理
+      summary: 启用或停用 L5 街道
+      description: 按 L5 区划 ID 启停街道：status=1 启用、status=0 停用，其他值返回业务码 40000。状态优先取查询参数 status，其次取请求体 status 字段；都未提供时按 0（停用）处理。成功后失效相关缓存并记录状态变更日志。区划不存在返回业务码
+        40003（REGION_NOT_FOUND）；未鉴权返回 HTTP 401（业务码 40101）。
       operationId: patchStatus_3
       parameters:
       - name: id
         in: path
+        description: L5 区划 ID
         required: true
         schema:
           type: integer
           format: int64
+        example: 1001
       - name: status
         in: query
+        description: 目标状态：1=启用，0=停用；可空，缺省时回退读取请求体 status，仍缺省则按 0 处理
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       responses:
         '200':
           description: OK
@@ -630,20 +860,26 @@ paths:
   /api/geo/v1/regions/{id}/path:
     get:
       tags:
-      - geo-controller
+      - 区划查询
+      summary: 查询区划祖先链
+      description: 按区划 ID 返回从国家根到当前节点的有序祖先链（含 displayName），用于面包屑/路径回显；id 必填且 >0；不存在返回 REGION_NOT_FOUND。
       operationId: path
       parameters:
       - name: id
         in: path
+        description: 区划节点 ID（必填，>0）
         required: true
         schema:
           type: integer
           format: int64
+        example: 20006493
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh，缺省 local
         required: false
         schema:
           type: string
+        example: zh
       responses:
         '200':
           description: OK
@@ -654,31 +890,42 @@ paths:
   /api/geo/v1/regions/tree:
     get:
       tags:
-      - geo-controller
+      - 区划查询
+      summary: 查询行政区划树
+      description: 按国家编码组装 L1~L5 行政区划树；countryCode 必填（ISO2）；depth 缺省 3、有效范围 1~5，并被 tree-country-max-depth / tree-max-rows
+        配置封顶；rootId 可指定子树根（缺省从国家级开始）；lang=local/en/zh。国家编码非法返回 PARAM_INVALID，树超出配置上限返回业务错误。
       operationId: tree
       parameters:
       - name: countryCode
         in: query
+        description: 国家 ISO2 编码（必填，两位字母）
         required: true
         schema:
           type: string
+        example: CN
       - name: rootId
         in: query
+        description: 子树根节点 ID（可空；为空从国家级节点开始）
         required: false
         schema:
           type: integer
           format: int64
+        example: 1
       - name: depth
         in: query
+        description: 树深度 1~5（可空，缺省 3；受配置上限约束）
         required: false
         schema:
           type: integer
           format: int32
+        example: 3
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh，缺省 local
         required: false
         schema:
           type: string
+        example: zh
       responses:
         '200':
           description: OK
@@ -689,37 +936,51 @@ paths:
   /api/geo/v1/regions/search:
     get:
       tags:
-      - geo-controller
+      - 区划查询
+      summary: 搜索行政区划
+      description: 按关键词前缀搜索区划（非前后模糊）：keyword 必填、长度 2~64、禁止 %/_ 通配符；countryCode 必填（ISO2）；前缀无结果时对 L2/L3 做整词兜底（如 ID Surabaya→Kota
+        Surabaya、Jakarta Selatan→Kota Administrasi Jakarta Selatan）。level 可选（2~5）过滤层级；limit 1~100、缺省 20；返回含 fullPathName 祖先路径；非法参数返回
+        PARAM_INVALID。
       operationId: search
       parameters:
       - name: keyword
         in: query
+        description: 搜索关键词（必填，2~64 字符；前缀匹配，不能含 % 或 _）
         required: true
         schema:
           type: string
+        example: Surabaya
       - name: countryCode
         in: query
+        description: 国家 ISO2 编码（必填）
         required: true
         schema:
           type: string
+        example: ID
       - name: level
         in: query
+        description: 可选层级过滤：2=省/州、3=市/县、4=区/公社、5=街道/乡镇
         required: false
         schema:
           type: integer
           format: int32
+        example: 3
       - name: limit
         in: query
+        description: 返回条数上限 1~100（缺省 20）
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh，缺省 local
         required: false
         schema:
           type: string
+        example: zh
       responses:
         '200':
           description: OK
@@ -730,20 +991,27 @@ paths:
   /api/geo/v1/regions/children:
     get:
       tags:
-      - geo-controller
+      - 区划查询
+      summary: 查询直属子级区划
+      description: 级联下钻：按 parentId 返回直属子级列表（RegionVO），并标记 isLeaf；parentId 必填且 > 0；父节点不存在返回 REGION_NOT_FOUND；输入非法（缺失/≤0）返回
+        PARAM_INVALID。
       operationId: children
       parameters:
       - name: parentId
         in: query
+        description: 父区划节点 ID（必填，>0）；国家级节点为国家下各省
         required: true
         schema:
           type: integer
           format: int64
+        example: 1
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh，缺省 local
         required: false
         schema:
           type: string
+        example: zh
       responses:
         '200':
           description: OK
@@ -754,32 +1022,45 @@ paths:
   /api/geo/v1/postal-codes:
     get:
       tags:
-      - geo-postal-code-controller
+      - 邮政编码
+      summary: 查询邮政编码
+      description: 按「国家 + 城市名」或「区划节点 ID」查询邮政编码列表；city 与 regionId 至少传一个，countryCode 必填（ISO2）。city：城市/省州/县名，支持去音调与行政前缀（Hà Nội
+        / Hanoi / Thành phố Hà Nội；ID 的 Kota/Kabupaten/Provinsi）；IN/ID 按 admin2 城市/县优先（Mumbai、Kota Bandung、Kota Denpasar、Kota
+        Surabaya）。regionId：L1 全国/L2 省/L3 市县的直绑或子树聚合/L4、L5 继承父级邮编（如 CN 街道继承区县、VN L4 继承城市）。limit 1~100、缺省 20；按相关度+邮编升序返回，PostalCodeVO
+        含 admin2Name 便于核对；参数缺失/非法返回 PARAM_INVALID；该国家/城市无数据时返回空列表（非错误）。
       operationId: lookup
       parameters:
       - name: countryCode
         in: query
+        description: 国家 ISO2 编码（必填，两位字母）
         required: true
         schema:
           type: string
+        example: CN
       - name: city
         in: query
+        description: 城市/省州名（可空；与 regionId 至少一个；支持去音调及行政前缀）
         required: false
         schema:
           type: string
+        example: Hà Nội
       - name: regionId
         in: query
+        description: 区划节点 ID（可空；与 city 至少一个，>0）
         required: false
         schema:
           type: integer
           format: int64
+        example: 30165578
       - name: limit
         in: query
+        description: 返回条数上限 1~100（缺省 20）
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -790,37 +1071,51 @@ paths:
   /api/geo/v1/geocode/reverse:
     get:
       tags:
-      - geo-geocode-controller
+      - 地理编码与反查
+      summary: 经纬度反查详细地址
+      description: 经纬度 → 行政区划路径 + 邮编（postcode/postcodes/address.postcode）。优先本库 geo_region 坐标近邻（reverseSource=local）；无覆盖时回退
+        Nominatim，并按原始地址向上匹配 L2/L3/L4（跨阶段择优、同省/州优先、整词兜底）。lat 必填，lon 与 lng 二选一；lang=local/en/zh；countryCode 可选（ISO2，用于缩小近邻与同省优先范围，传错/缺失国别可能导致跨省误匹配，建议与坐标同国传入）。缺少经度或坐标越界返回
+        PARAM_INVALID。
       operationId: reverse
       parameters:
       - name: lat
         in: query
+        description: 纬度（WGS84，-90~90，必填）
         required: true
         schema:
           type: number
           format: double
+        example: 48.8566
       - name: lon
         in: query
+        description: 经度（WGS84，-180~180；与 lng 二选一）
         required: false
         schema:
           type: number
           format: double
+        example: 2.3522
       - name: lng
         in: query
+        description: 经度别名（兼容 lng；与 lon 二选一）
         required: false
         schema:
           type: number
           format: double
+        example: 2.3522
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh（缺省 local）
         required: false
         schema:
           type: string
+        example: zh
       - name: countryCode
         in: query
+        description: 国家 ISO2 过滤（可选，建议传；如 FR、CN、US）
         required: false
         schema:
           type: string
+        example: FR
       responses:
         '200':
           description: OK
@@ -831,19 +1126,27 @@ paths:
   /api/geo/v1/geocode/ip:
     get:
       tags:
-      - geo-geocode-controller
+      - 地理编码与反查
+      summary: IP 定位到详细地址
+      description: IP → 经纬度 → 详细地址 + 邮编（GEO-004 高保）。ip 不传时取请求 remoteAddr（经网关部署请显式传客户端 IP）；仅接受公网 IPv4/IPv6，内网/保留/非法地址返回 PARAM_INVALID。IP
+        定位供应商（ip-api，失败回退 ipinfo）给出经纬度/城市/邮编，再复用本库反查或 Nominatim 补齐详细地址；返回 latitude/longitude、countryCode、displayName、address、postalCode/postcodes（必带邮编）、source、reverseSource。供应商均不可用返回
+        IP_LOCATE_FAILED；同一 IP+lang 结果缓存（platform:geo:ip:*），受 IP 限流约束。
       operationId: locateByIp
       parameters:
       - name: ip
         in: query
+        description: 公网 IPv4/IPv6 字面量（可空；为空时取 remoteAddr）
         required: false
         schema:
           type: string
+        example: 8.8.8.8
       - name: lang
         in: query
+        description: 语言偏好：local/en/zh（缺省 local）
         required: false
         schema:
           type: string
+        example: zh
       responses:
         '200':
           description: OK
@@ -854,19 +1157,25 @@ paths:
   /api/geo/v1/countries:
     get:
       tags:
-      - geo-controller
+      - 区划查询
+      summary: 查询国家列表
+      description: 返回启用的国家/地区（ISO2、名称、maxLevel 等）；默认不下发 iconBase64；keyword 按 ISO2 或名称前缀过滤。lang=local/en/zh 控制名称语言，缺省 local。
       operationId: countries
       parameters:
       - name: lang
         in: query
+        description: 语言偏好：local（本地名）/en（英文）/zh（中文），缺省 local
         required: false
         schema:
           type: string
+        example: zh
       - name: keyword
         in: query
+        description: 国家过滤关键词：ISO2 编码或名称前缀（可空）
         required: false
         schema:
           type: string
+        example: CN
       responses:
         '200':
           description: OK
@@ -877,34 +1186,45 @@ paths:
   /admin/platform/v1/tokens/page:
     get:
       tags:
-      - access-token-admin-controller
+      - 管理端-访问令牌
+      summary: 分页查询访问令牌
+      description: 按接入方编码前缀、令牌状态分页查询已签发令牌。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100。返回 total、pageNum、pageSize 及 AccessTokenVO
+        列表（含 id、clientCode、tokenPrefix、status、createdAt，不返回令牌明文）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: page
       parameters:
       - name: clientCode
         in: query
+        description: 接入方编码前缀，模糊匹配（LIKE '前缀%'），可空
         required: false
         schema:
           type: string
+        example: partner-a
       - name: status
         in: query
+        description: 令牌状态过滤：1=有效，0=已撤销，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -915,26 +1235,35 @@ paths:
   /admin/platform/v1/stats/timeline:
     get:
       tags:
-      - stats-admin-controller
+      - 管理端-调用统计
+      summary: 查询调用量时间线
+      description: 按时间桶聚合指定自然日的调用量与成功数，按时间桶升序返回。granularity 支持 minute（分钟桶，yyyy-MM-dd HH:mm:00）、hour（小时桶，yyyy-MM-dd HH:00:00，默认）、day（天桶，yyyy-MM-dd），其他值按
+        hour 处理；clientCode 可选，精确匹配。返回 List<TimelineRow>（bucket、callCount、successCount）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: timeline
       parameters:
       - name: date
         in: query
+        description: 统计日期，ISO 日期格式 yyyy-MM-dd，缺省为当天
         required: false
         schema:
           type: string
           format: date
+        example: '2026-12-01'
       - name: granularity
         in: query
+        description: 时间粒度：minute=分钟，hour=小时（默认），day=天；其他值按 hour 处理
         required: false
         schema:
           type: string
           default: hour
+        example: hour
       - name: clientCode
         in: query
+        description: 接入方编码，精确匹配，可空
         required: false
         schema:
           type: string
+        example: partner-a
       responses:
         '200':
           description: OK
@@ -945,15 +1274,20 @@ paths:
   /admin/platform/v1/stats/overview:
     get:
       tags:
-      - stats-admin-controller
+      - 管理端-调用统计
+      summary: 查询调用统计总览
+      description: 统计指定自然日（当日 00:00:00 至次日 00:00:00，左闭右开）的 API 调用总览：totalCalls（总调用数）、successCalls（成功数）、activeClients（活跃接入方数）、successRate（成功率百分比，总调用为
+        0 时为 0.0）。date 缺省取服务器当天。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: overview
       parameters:
       - name: date
         in: query
+        description: 统计日期，ISO 日期格式 yyyy-MM-dd，缺省为当天
         required: false
         schema:
           type: string
           format: date
+        example: '2026-12-01'
       responses:
         '200':
           description: OK
@@ -964,33 +1298,44 @@ paths:
   /admin/platform/v1/stats/hot-regions:
     get:
       tags:
-      - stats-admin-controller
+      - 管理端-调用统计
+      summary: 查询热门区划排行
+      description: 统计指定自然日被调用最多的区划 Top N（按调用量降序），仅统计 regionId 非空的调用记录。countryCode 去空格转大写后精确匹配；level 按区划层级过滤（事实表有维度时直接过滤，未回填时回退区划表）；limit
+        默认 20，限制在 1–100。返回 List<HotRegionRow>（regionId、countryCode、level、name、callCount）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: hotRegions
       parameters:
       - name: date
         in: query
+        description: 统计日期，ISO 日期格式 yyyy-MM-dd，缺省为当天
         required: false
         schema:
           type: string
           format: date
+        example: '2026-12-01'
       - name: countryCode
         in: query
+        description: 国家 ISO2 码，去空格转大写后精确匹配，可空
         required: false
         schema:
           type: string
+        example: CN
       - name: level
         in: query
+        description: 区划层级过滤：1=国家，2=省，3=市，4=区县，5=街道，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 3
       - name: limit
         in: query
+        description: 返回条数上限，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1001,26 +1346,35 @@ paths:
   /admin/platform/v1/stats/by-client:
     get:
       tags:
-      - stats-admin-controller
+      - 管理端-调用统计
+      summary: 按接入方统计调用量
+      description: 按接入方聚合指定自然日的调用量与成功数，按调用量降序返回。clientCode 可选，精确匹配。granularity 仅做小写归一化（minute/hour/day，其他值按 hour 处理），按接入方聚合结果不受粒度影响。返回
+        List<ClientStatRow>（clientCode、callCount、successCount）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: byClient
       parameters:
       - name: date
         in: query
+        description: 统计日期，ISO 日期格式 yyyy-MM-dd，缺省为当天
         required: false
         schema:
           type: string
           format: date
+        example: '2026-12-01'
       - name: granularity
         in: query
+        description: 时间粒度：minute/hour/day，缺省 hour；其他值按 hour 处理
         required: false
         schema:
           type: string
           default: hour
+        example: hour
       - name: clientCode
         in: query
+        description: 接入方编码，精确匹配，可空
         required: false
         schema:
           type: string
+        example: partner-a
       responses:
         '200':
           description: OK
@@ -1031,48 +1385,67 @@ paths:
   /admin/platform/v1/operation-logs:
     get:
       tags:
-      - operation-log-admin-controller
+      - 管理端-操作日志
+      summary: 分页查询操作日志
+      description: 按模块、操作人、关键词、时间范围分页查询管理端写操作审计日志，按 id 倒序。pageNum 小于 1 时按 1 处理；pageSize 默认 10，限制在 1–100。module 去空格后精确匹配；operator
+        模糊匹配；keyword 模糊匹配 resourceId、requestSummary、action、resourceType；from/to 支持 yyyy-MM-dd HH:mm:ss、yyyy-MM-dd（按当日 00:00:00
+        处理）或 ISO 本地日期时间，格式无法解析时静默忽略该条件。返回 PageResult<OpLogView>（含模块、动作、资源类型/ID、请求摘要、前后快照、成功标记、错误信息、操作人、操作人 ID、客户端 IP、耗时、创建时间）。需管理端鉴权，未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: page_1
       parameters:
       - name: module
         in: query
+        description: 模块，去空格后精确匹配：client、token、admin、region、region_l5、report、cache、config，可空
         required: false
         schema:
           type: string
+        example: region
       - name: operator
         in: query
+        description: 操作人用户名，模糊匹配，可空
         required: false
         schema:
           type: string
+        example: admin
       - name: keyword
         in: query
+        description: 关键词，模糊匹配资源 ID、请求摘要、动作、资源类型，可空
         required: false
         schema:
           type: string
+        example: CREATE
       - name: from
         in: query
+        description: 开始时间（含），支持 yyyy-MM-dd HH:mm:ss、yyyy-MM-dd 或 ISO 日期时间，可空
         required: false
         schema:
           type: string
+        example: '2026-12-01 00:00:00'
       - name: to
         in: query
+        description: 结束时间（含），支持 yyyy-MM-dd HH:mm:ss、yyyy-MM-dd 或 ISO 日期时间；仅日期时按当日 00:00:00 处理，可空
         required: false
         schema:
           type: string
+        example: '2026-12-31 23:59:59'
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 10；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 10
+        example: 10
       responses:
         '200':
           description: OK
@@ -1083,14 +1456,19 @@ paths:
   /admin/platform/v1/configs/{group}:
     get:
       tags:
-      - runtime-config-admin-controller
+      - 管理端-运行配置
+      summary: 按分组查询运行配置
+      description: 返回指定分组下的配置项列表（ConfigItemView），分组不存在时返回空列表而非错误。内置分组包括 report、rate-limit、auth、access-log、admin、cache，自定义配置分组取决于新增时的
+        group。敏感项 value 脱敏为 ******（无值时为空串）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: listGroup
       parameters:
       - name: group
         in: path
+        description: 配置分组名，如 report、rate-limit、auth、access-log、admin、cache 或自定义分组
         required: true
         schema:
           type: string
+        example: report
       responses:
         '200':
           description: OK
@@ -1101,40 +1479,54 @@ paths:
   /admin/platform/v1/clients/page:
     get:
       tags:
-      - access-client-admin-controller
+      - 管理端-接入客户端
+      summary: 分页查询接入客户端
+      description: 按接入方编码前缀、状态、是否允许签发 Token 分页查询接入方白名单。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100，超出自动收敛。返回 total、pageNum、pageSize
+        及 AccessClientVO 列表（含 id、clientCode、clientName、status、allowIssue、remark、createdAt、updatedAt）。需管理端鉴权，未鉴权返回 HTTP 401（业务码
+        40101）。
       operationId: page_2
       parameters:
       - name: clientCode
         in: query
+        description: 接入方编码前缀，模糊匹配（LIKE '前缀%'），可空
         required: false
         schema:
           type: string
+        example: partner-a
       - name: status
         in: query
+        description: 状态过滤：1=启用，0=停用，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: allowIssue
         in: query
+        description: 是否允许签发 Token：1=允许，0=不允许，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1145,7 +1537,10 @@ paths:
   /admin/platform/v1/auth/me:
     get:
       tags:
-      - admin-auth-controller
+      - 管理端-认证
+      summary: 获取当前登录管理员
+      description: '根据请求头 X-Admin-Token 或 Authorization: Bearer 解析当前管理员会话，返回 userId、username、displayName。未携带令牌、会话不存在或已过期返回
+        HTTP 401（业务码 40101）。'
       operationId: me
       responses:
         '200':
@@ -1157,34 +1552,45 @@ paths:
   /admin/platform/v1/admins/page:
     get:
       tags:
-      - admin-user-admin-controller
+      - 管理端-管理员账号
+      summary: 分页查询管理员账号
+      description: 按用户名前缀、账号状态分页查询管理员账号。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100。返回 total、pageNum、pageSize 及 AdminUserVO 列表（含
+        id、username、displayName、status、createdAt、updatedAt，不返回密码哈希）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: page_3
       parameters:
       - name: username
         in: query
+        description: 用户名前缀，模糊匹配（LIKE '前缀%'），可空
         required: false
         schema:
           type: string
+        example: admin
       - name: status
         in: query
+        description: 账号状态过滤：1=启用，0=停用，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1195,50 +1601,69 @@ paths:
   /admin/geo/v1/reports/page:
     get:
       tags:
-      - geo-report-admin-controller
+      - 管理端-缺省上报审核
+      summary: 分页查询上报记录
+      description: 按审核结果状态、国家码、接入方编码前缀、创建时间范围分页查询缺省/错误数据上报记录，按 id 倒序。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100。resultStatus
+        精确匹配（AUTO_CREATED、GEOCODE_FAIL、DISTANCE_REJECT、ALREADY_EXISTS、PARENT_NO_COORD、MANUAL_CREATED、REJECTED）；countryCode
+        精确匹配；clientCode 前缀匹配（LIKE '前缀%'）；from/to 为闭区间，格式为 ISO-8601 日期时间（yyyy-MM-dd'T'HH:mm:ss）。返回 PageResult<GeoRegionReport>（含上报缺失名称、地理编码经纬度、距离、结果状态、regionId、时间等）。需管理端鉴权，未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: page_4
       parameters:
       - name: resultStatus
         in: query
+        description: 审核结果状态，精确匹配：AUTO_CREATED/GEOCODE_FAIL/DISTANCE_REJECT/ALREADY_EXISTS/PARENT_NO_COORD/MANUAL_CREATED/REJECTED，可空
         required: false
         schema:
           type: string
+        example: DISTANCE_REJECT
       - name: countryCode
         in: query
+        description: 国家 ISO2 码，精确匹配，可空
         required: false
         schema:
           type: string
+        example: CN
       - name: clientCode
         in: query
+        description: 接入方编码前缀，模糊匹配（LIKE '前缀%'），可空
         required: false
         schema:
           type: string
+        example: partner-a
       - name: from
         in: query
+        description: 创建时间起（含），ISO-8601 日期时间格式 yyyy-MM-dd'T'HH:mm:ss，可空
         required: false
         schema:
           type: string
           format: date-time
+        example: '2026-12-01T00:00:00'
       - name: to
         in: query
+        description: 创建时间止（含），ISO-8601 日期时间格式 yyyy-MM-dd'T'HH:mm:ss，可空
         required: false
         schema:
           type: string
           format: date-time
+        example: '2026-12-31T23:59:59'
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1249,56 +1674,76 @@ paths:
   /admin/geo/v1/regions/page:
     get:
       tags:
-      - geo-region-admin-controller
+      - 管理端-区划管理
+      summary: 分页查询区划列表
+      description: 按国家、父节点、层级、关键词、状态、来源分页查询行政区划主表（L1–L4）。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100。countryCode 去空格并转大写后精确匹配；keyword
+        模糊匹配 name/nameEn/nameCh/code，但禁止包含 % 或 _（否则返回业务码 40000）；source 去空格后精确匹配。无任何筛选条件且 offset 超过 20000 时会自动收敛页码（返回的 pageNum
+        可能小于请求值）以保护深分页。返回 PageResult<GeoRegionAdminVO>。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: page_5
       parameters:
       - name: countryCode
         in: query
+        description: 国家 ISO2 码，去空格转大写后精确匹配，可空
         required: false
         schema:
           type: string
+        example: CN
       - name: parentId
         in: query
+        description: 父区划 ID，精确匹配，可空
         required: false
         schema:
           type: integer
           format: int64
+        example: 1001
       - name: level
         in: query
+        description: 行政层级过滤：1=国家，2=省，3=市，4=区县，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 2
       - name: keyword
         in: query
+        description: 关键词，模糊匹配 name/nameEn/nameCh/code；禁止包含 % 或 _，可空
         required: false
         schema:
           type: string
+        example: 杭州
       - name: status
         in: query
+        description: 状态过滤：1=启用，0=停用，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: source
         in: query
+        description: 数据来源，去空格后精确匹配（如 admin、user_report 或导入数据集标识），可空
         required: false
         schema:
           type: string
+        example: admin
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1309,50 +1754,68 @@ paths:
   /admin/geo/v1/regions-l5/page:
     get:
       tags:
-      - geo-region-l-5-admin-controller
+      - 管理端-L5 街道管理
+      summary: 分页查询 L5 街道列表
+      description: 按国家、父区划、关键词、状态、来源分页查询 L5 街道/乡镇（geo_region_l5 表）。pageNum 小于 1 时按 1 处理；pageSize 限制在 1–100。countryCode 去空格并转大写后精确匹配；keyword
+        模糊匹配 name/nameEn/nameCh/code，但禁止包含 % 或 _（否则返回业务码 40000）；source 去空格后精确匹配。无任何筛选条件且 offset 超过 20000 时会自动收敛页码（返回的 pageNum
+        可能小于请求值）以保护深分页。返回 PageResult<GeoRegionL5AdminVO>。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: page_6
       parameters:
       - name: countryCode
         in: query
+        description: 国家 ISO2 码，去空格转大写后精确匹配，可空
         required: false
         schema:
           type: string
+        example: CN
       - name: parentId
         in: query
+        description: 父区划 ID（L4 主表区划 ID），精确匹配，可空
         required: false
         schema:
           type: integer
           format: int64
+        example: 1001
       - name: keyword
         in: query
+        description: 关键词，模糊匹配 name/nameEn/nameCh/code；禁止包含 % 或 _，可空
         required: false
         schema:
           type: string
+        example: 西湖
       - name: status
         in: query
+        description: 状态过滤：1=启用，0=停用，可空
         required: false
         schema:
           type: integer
           format: int32
+        example: 1
       - name: source
         in: query
+        description: 数据来源，去空格后精确匹配（如 admin、user_report 或导入数据集标识），可空
         required: false
         schema:
           type: string
+        example: admin
       - name: pageNum
         in: query
+        description: 页码，从 1 开始；小于 1 按 1 处理
         required: false
         schema:
           type: integer
           format: int32
           default: 1
+        example: 1
       - name: pageSize
         in: query
+        description: 每页条数，默认 20；范围 1–100，超出自动收敛
         required: false
         schema:
           type: integer
           format: int32
           default: 20
+        example: 20
       responses:
         '200':
           description: OK
@@ -1363,7 +1826,11 @@ paths:
   /admin/geo/v1/cache/stats:
     get:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 查询缓存统计信息
+      description: 返回当前实例的缓存运行状态：instanceId、redisEnabled（L2 Redis 开关）、l1Enabled（本机 L1 开关）、broadcastAvailable（集群广播可用性）、localEstimatedSize（本机
+        L1 估算条目数）、supportedScopes（ALL/COUNTRY/REGION/KEYS）、dataPatterns（按模式清理的 Redis key 模式）与 keyTypes（缓存键目录）。需管理端鉴权，未鉴权返回
+        HTTP 401（业务码 40101）。
       operationId: stats
       responses:
         '200':
@@ -1375,7 +1842,10 @@ paths:
   /admin/geo/v1/cache/key-types:
     get:
       tags:
-      - geo-cache-admin-controller
+      - 管理端-缓存运维
+      summary: 查询缓存键类型目录
+      description: 返回全部地理数据缓存业务键类型（countries、children、path、region、tree、rev、postal、search、ip）的 code、name、label、key 模板 template、scanPattern、变量名
+        variableName 及参数定义 params（含参数名、说明、是否必填）。需管理端鉴权，未鉴权返回 HTTP 401（业务码 40101）。
       operationId: keyTypes
       responses:
         '200':
@@ -1387,1262 +1857,2493 @@ paths:
 components:
   schemas:
     ConfigWriteItem:
+      required:
+      - key
       type: object
       properties:
         key:
           type: string
+          description: 配置键（必填；缺失或空白的项会被跳过；须为已注册的静态键或 DB 中已有的自定义键）
+          example: platform.geo.report.auto-create-enabled
         value:
           type: string
+          description: 待写入的值（可选；为 null 时跳过该项；SECRET 类型传空字符串表示保持原值不变；传 __CLEAR__ 表示清除 DB 覆盖、恢复默认值）
+          example: 'true'
+      description: 运行时配置写入项（保存接口 items 的元素）
+      example:
+      - key: platform.geo.report.auto-create-enabled
+        value: 'true'
     SaveRequest:
+      required:
+      - items
       type: object
       properties:
         items:
           type: array
+          description: 待保存的配置项列表，不可为空；每项含 key（配置键）与 value（配置值字符串；secret 项空串表示保持不变，__CLEAR__ 表示重置默认值）
+          example:
+          - key: platform.geo.report.auto-create-enabled
+            value: 'true'
           items:
             $ref: '#/components/schemas/ConfigWriteItem'
+      description: 批量保存运行配置请求体
     ResultMapStringObject:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: object
           additionalProperties:
             type: object
+            description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     AccessClientUpdateRequest:
       type: object
       properties:
         clientName:
           type: string
+          description: 接入方展示名称（可选；传非空值才更新，空白值忽略）
+          example: CRM 系统
         allowIssue:
           type: integer
+          description: 是否允许签发 Token（可选；传 null 不修改）：1 允许，0 禁止
           format: int32
+          example: 1
         remark:
           type: string
+          description: 用途说明（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: 客户关系管理系统调用
+      description: 更新接入方请求（按字段增量更新，未传或为 null 的字段保持不变）
     ResultVoid:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: object
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     GeoRegionUpdateRequest:
       type: object
       properties:
         name:
           type: string
+          description: 区划名称（可选；传非空值才更新，空白值忽略；更新时校验同级重名）
+          example: 朝阳区
         nameEn:
           type: string
+          description: 英文名称（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: Chaoyang
         nameCh:
           type: string
+          description: 中文名称（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: 朝阳区
         code:
           type: string
+          description: 行政区划编码（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: '110105'
         latitude:
           type: number
+          description: 纬度（可选；传 null 不修改，WGS84 十进制度）
+          example: 39.9219
         longitude:
           type: number
+          description: 经度（可选；传 null 不修改，WGS84 十进制度）
+          example: 116.4431
         sort:
           type: integer
+          description: 排序值（可选；传 null 不修改，越小越靠前）
           format: int32
+          example: 0
         status:
           type: integer
+          description: 状态（可选；传 null 不修改）：1 启用，0 停用
           format: int32
+          example: 1
+      description: 更新区划请求（按字段增量更新，未传或为 null 的字段保持不变）
     GeoRegionL5UpdateRequest:
       type: object
       properties:
         name:
           type: string
+          description: 街/镇名称（可选；传非空值才更新，空白值忽略；更新时校验同级重名）
+          example: 三里屯街道
         nameEn:
           type: string
+          description: 英文名称（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: Sanlitun Subdistrict
         nameCh:
           type: string
+          description: 中文名称（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: 三里屯街道
         code:
           type: string
+          description: 行政编码（可选；非空时更新，传 null 或空字符串保持原值不变）
+          example: '110105001'
         latitude:
           type: number
+          description: 纬度（可选；传 null 不修改，WGS84 十进制度）
+          example: 39.9338
         longitude:
           type: number
+          description: 经度（可选；传 null 不修改，WGS84 十进制度）
+          example: 116.4551
         sort:
           type: integer
+          description: 排序值（可选；传 null 不修改，越小越靠前）
           format: int32
+          example: 0
         status:
           type: integer
+          description: 状态（可选；传 null 不修改）：1 启用，0 停用
           format: int32
+          example: 1
+      description: 更新 L5 街/镇请求（按字段增量更新，未传或为 null 的字段保持不变）
     TokenIssueRequest:
       type: object
       properties:
         clientCode:
           type: string
+          description: 接入方编码（clientCode），需已在管理端白名单登记并允许签发
+          example: partner-a
         clientName:
           type: string
+          description: 接入方名称（展示用；未登记时用于建单/记录）
+          example: 合作方 A
+      description: 令牌签发请求体（可空；不传时按服务端默认接入方/匿名规则处理）
     ResultMapStringString:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: object
           additionalProperties:
             type: string
+            description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ReportMissingRequest:
+      required:
+      - missingName
+      - parentId
       type: object
       properties:
         parentId:
           type: integer
+          description: 挂载的父区划节点 ID（必填，>0 且对应启用节点；自动建区要求父节点层级 ≤4）
           format: int64
+          example: 600000702
         missingName:
           type: string
+          description: 缺失区划名称（必填，非空；作为新节点 name，最长 128 字符）
+          example: 新街道
         missingNameEn:
           type: string
+          description: 缺失区划英文名称（可空；作为新节点 nameEn，最长 128 字符）
+          example: Xin Jie Dao
         missingNameCh:
           type: string
+          description: 缺失区划中文名称（可空；作为新节点 nameCh，最长 128 字符）
+          example: 新街道
         remark:
           type: string
+          description: 上报备注/说明（可空；最长 512 字符，便于管理端审核）
+          example: 地图与官方数据均未收录该街道，建议补充
+      description: 用户侧缺省区划上报请求（GEO-002）：parentId 与 missingName 必填，其余可选；父节点须存在且启用（自动建区时父节点层级 ≤4），同父同名已存在时返回 ALREADY_EXISTS
     ReportResponse:
+      required:
+      - reportId
+      - resultStatus
+      - underParent
       type: object
       properties:
         reportId:
           type: integer
+          description: 上报记录 ID（geo_region_report.id）
           format: int64
+          example: 1024
         resultStatus:
           type: string
+          description: 处理结果状态：AUTO_CREATED=已自动创建区划；ALREADY_EXISTS=同父同名区划已存在；GEOCODE_FAIL=地理编码失败；DISTANCE_REJECT=归属/距离校验未通过未自动创建；PARENT_NO_COORD=父节点缺坐标未自动创建；MANUAL_CREATED=管理端审核通过后手动创建；REJECTED=管理端审核驳回
+          example: AUTO_CREATED
         regionId:
           type: integer
+          description: 落库后的区划节点 ID：仅 AUTO_CREATED 时为自动新建节点 ID；未创建（ALREADY_EXISTS/GEOCODE_FAIL/DISTANCE_REJECT/PARENT_NO_COORD
+            等）时为 null
           format: int64
+          example: 600042609
         underParent:
           type: boolean
+          description: 地理编码结果是否归属父区划（按地图结果名称/地址字段包含父节点 name/nameEn/nameCh 判定，非几何计算）；未执行地理编码（如首次判重命中）或地理编码失败时为 false
+          example: true
         distanceKm:
           type: number
+          description: 父节点坐标与地理编码结果坐标间的球面距离（km，保留 3 位小数）；未执行地理编码、地理编码失败或父节点无坐标时为 null
           format: double
+          example: 1.234
         message:
           type: string
+          description: 处理结果提示信息（英文，如 "Region already exists under parent" / "Geocode failed"）；自动创建成功等场景可能为 null
+          example: Region already exists under parent
+      description: 用户侧缺省区划上报结果（GEO-002）：返回上报记录 ID、处理状态与自动建区结果；同步处理可能为 AUTO_CREATED / ALREADY_EXISTS / GEOCODE_FAIL / DISTANCE_REJECT
+        / PARENT_NO_COORD，管理端审核后为 MANUAL_CREATED / REJECTED
     ResultReportResponse:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/ReportResponse'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/ReportResponse'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ResetRequest:
+      required:
+      - keys
       type: object
       properties:
         keys:
           type: array
+          description: 待重置为默认值的配置键列表，不可为空
+          example:
+          - platform.geo.report.auto-create-enabled
           items:
             type: string
+            description: 待重置为默认值的配置键列表，不可为空
+            example: '["platform.geo.report.auto-create-enabled"]'
+      description: 重置运行配置请求体
     CreateConfigRequest:
+      required:
+      - group
+      - key
       type: object
       properties:
         key:
           type: string
+          description: 配置键（必填；需匹配 ^[A-Za-z][A-Za-z0-9._-]{2,127}$，且不能与静态注册表或 DB 中已有键重复）
+          example: platform.geo.custom.example
         group:
           type: string
+          description: 配置分组（必填；用于管理端分组展示，如 custom）
+          example: custom
         valueType:
           type: string
+          description: 值类型（可选，默认 STRING）：STRING、BOOL、INT、LONG、DOUBLE、SECRET；未知值回退为 STRING
+          example: STRING
         value:
           type: string
+          description: 初始值（可选，默认空字符串；写入时按 valueType 校验格式与范围）
+          example: hello
         description:
           type: string
+          description: 配置项说明（可选；不传或空白时默认使用 key）
+          example: 示例自定义配置
         secret:
           type: boolean
+          description: 是否敏感配置（可选，默认 false；valueType=SECRET 时始终按敏感配置处理，读取时脱敏）
+          example: false
+      description: 新增自定义运行时配置请求（仅允许创建静态注册表之外的键）
     AccessClientCreateRequest:
+      required:
+      - clientCode
+      - clientName
       type: object
       properties:
         clientCode:
           type: string
+          description: 接入方编码（必填，唯一，2–64 位字母/数字/下划线/短横线，创建后不可修改）
+          example: crm
         clientName:
           type: string
+          description: 接入方展示名称（必填）
+          example: CRM 系统
         allowIssue:
           type: integer
+          description: 是否允许签发 Token（可选，默认 1）：1 允许，0 禁止
           format: int32
+          example: 1
         remark:
           type: string
+          description: 用途说明（可选）
+          example: 客户关系管理系统调用
+      description: 新建接入方请求
     AccessClientVO:
       type: object
       properties:
         id:
           type: integer
+          description: 接入方主键 ID
           format: int64
+          example: 2
         clientCode:
           type: string
+          description: 接入方编码（唯一，2–64 位字母/数字/下划线/短横线，创建后不可修改）
+          example: crm
         clientName:
           type: string
+          description: 接入方展示名称
+          example: CRM 系统
         status:
           type: integer
+          description: 状态：1 启用，0 停用（停用后其下 Token 鉴权失败）
           format: int32
+          example: 1
         allowIssue:
           type: integer
+          description: 是否允许签发 Token：1 允许，0 禁止
           format: int32
+          example: 1
         remark:
           type: string
+          description: 用途说明（备注，可空）
+          example: 客户关系管理系统调用
         createdAt:
           type: string
+          description: 创建时间
           format: date-time
         updatedAt:
           type: string
+          description: 更新时间
           format: date-time
+      description: 接入方白名单信息（管理端分页列表与新建返回元素）
     ResultAccessClientVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/AccessClientVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/AccessClientVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     LoginRequest:
+      required:
+      - password
+      - username
       type: object
       properties:
         username:
           type: string
+          description: 管理员用户名，必填
+          example: admin
         password:
           type: string
+          description: 登录密码明文，必填
+          example: Admin@123
+      description: 管理员登录请求体
     CreateRequest:
+      required:
+      - password
+      - username
       type: object
       properties:
         username:
           type: string
+          description: 登录用户名（必填；唯一，2–64 位字母/数字/下划线/短横线）
+          example: ops_admin
         password:
           type: string
+          description: 登录密码（必填；至少 5 位）
+          example: P@ssw0rd123
         displayName:
           type: string
+          description: 显示名称（可选；不传或空白时默认使用 username）
+          example: 运维管理员
+      description: 新建管理员用户请求
     AdminUserVO:
       type: object
       properties:
         id:
           type: integer
+          description: 管理员用户主键 ID
           format: int64
+          example: 1
         username:
           type: string
+          description: 登录用户名（唯一，2–64 位字母/数字/下划线/短横线）
+          example: admin
         displayName:
           type: string
+          description: 显示名称
+          example: 系统管理员
         status:
           type: integer
+          description: 状态：1 启用，0 停用（停用后已有会话立即失效）
           format: int32
+          example: 1
         createdAt:
           type: string
+          description: 创建时间
           format: date-time
         updatedAt:
           type: string
+          description: 更新时间
           format: date-time
+      description: 管理员用户信息（管理端分页/新建返回元素）
     ResultAdminUserVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/AdminUserVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/AdminUserVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     GeoRegionCreateRequest:
+      required:
+      - name
+      - parentId
       type: object
       properties:
         parentId:
           type: integer
+          description: 父节点区划 ID（必填；须为启用状态的 L1–L3 节点，新建层级为父级 + 1；L5 街镇请使用 /admin/geo/v1/regions-l5 接口）
           format: int64
+          example: 20000001
         name:
           type: string
+          description: 区划名称（必填；同一父节点下 name/nameEn 不可与已有记录重复）
+          example: 朝阳区
         nameEn:
           type: string
+          description: 英文名称（可选；提供后参与同级查重）
+          example: Chaoyang
         nameCh:
           type: string
+          description: 中文名称（可选）
+          example: 朝阳区
         code:
           type: string
+          description: 行政区划编码（可选）
+          example: '110105'
         latitude:
           type: number
+          description: 纬度（可选，WGS84 十进制度）
+          example: 39.9219
         longitude:
           type: number
+          description: 经度（可选，WGS84 十进制度）
+          example: 116.4431
         sort:
           type: integer
+          description: 排序值（可选，默认 0，越小越靠前）
           format: int32
+          example: 0
         status:
           type: integer
+          description: 状态（可选，默认 1）：1 启用，0 停用
           format: int32
+          example: 1
+      description: 新建区划请求（写入主表 geo_region，层级由父节点自动推导）
     GeoRegionAdminVO:
       type: object
       properties:
         id:
           type: integer
+          description: 区划 ID（主键；层级以 level 字段为准，不按 ID 段推断）
           format: int64
+          example: 20006493
         parentId:
           type: integer
+          description: 父节点区划 ID，国家节点为 0
           format: int64
+          example: 20000001
         countryCode:
           type: string
+          description: 所属国家 ISO2 代码（大写）
+          example: CN
         name:
           type: string
+          description: 区划名称（本地/缺省展示名）
+          example: 北京市
         nameEn:
           type: string
+          description: 英文名称
+          example: Beijing
         nameCh:
           type: string
+          description: 中文名称
+          example: 北京市
         code:
           type: string
+          description: 行政区划编码（如国标码）
+          example: '110000'
         level:
           type: integer
+          description: 层级：1 国家、2 省/州、3 城市、4 区县（L5 街镇见 regions-l5 接口）
           format: int32
+          example: 3
         path:
           type: string
+          description: 物化路径（以 / 开头和结尾的 ID 链，末位为当前节点 ID）
+          example: /1/20000001/20006493/
         isLeaf:
           type: integer
+          description: 是否末级节点：1 是（无子节点），0 否
           format: int32
+          example: 0
         latitude:
           type: number
+          description: 纬度（WGS84，十进制度；可为空）
+          example: 39.9042
         longitude:
           type: number
+          description: 经度（WGS84，十进制度；可为空）
+          example: 116.4074
         status:
           type: integer
+          description: 状态：1 启用，0 停用
           format: int32
+          example: 1
         sort:
           type: integer
+          description: 排序值（升序，越小越靠前，默认 0）
           format: int32
+          example: 0
         source:
           type: string
+          description: 数据来源/溯源标识（如 admin 管理端创建、user_report 缺省上报自动创建、GADM/OSM 等导入源）
+          example: admin
         createdAt:
           type: string
+          description: 创建时间
           format: date-time
         updatedAt:
           type: string
+          description: 更新时间
           format: date-time
         fullPathName:
           type: string
+          description: 完整路径名称（按 path 解析祖先链名称并以 " / " 拼接；分页列表与新建接口返回 null，详情接口返回）
+          example: 中国 / 北京市 / 北京市
+      description: 管理端区划信息（分页元素、详情与新建返回；主表 L1–L4）
     ResultGeoRegionAdminVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/GeoRegionAdminVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/GeoRegionAdminVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     GeoRegionL5CreateRequest:
+      required:
+      - name
+      - parentId
       type: object
       properties:
         parentId:
           type: integer
+          description: 父节点区划 ID（必填；必须是启用状态的 L4 区县节点）
           format: int64
+          example: 40000001
         name:
           type: string
+          description: 街/镇名称（必填；同一父节点下 name/nameEn 不可与已有记录重复）
+          example: 三里屯街道
         nameEn:
           type: string
+          description: 英文名称（可选；提供后参与同级查重）
+          example: Sanlitun Subdistrict
         nameCh:
           type: string
+          description: 中文名称（可选）
+          example: 三里屯街道
         code:
           type: string
+          description: 行政编码（可选）
+          example: '110105001'
         latitude:
           type: number
+          description: 纬度（可选，WGS84 十进制度）
+          example: 39.9338
         longitude:
           type: number
+          description: 经度（可选，WGS84 十进制度）
+          example: 116.4551
         sort:
           type: integer
+          description: 排序值（可选，默认 0，越小越靠前）
           format: int32
+          example: 0
         status:
           type: integer
+          description: 状态（可选，默认 1）：1 启用，0 停用
           format: int32
+          example: 1
+      description: 新建 L5 街/镇请求（写入 geo_region_l5，父节点须为 L4 区县）
     GeoRegionL5AdminVO:
       type: object
       properties:
         id:
           type: integer
+          description: L5 街/镇区划 ID（主键，来自全局序列）
           format: int64
+          example: 50000001
         parentId:
           type: integer
+          description: 父节点区划 ID（指向 geo_region 主表中的 L4 区县节点）
           format: int64
+          example: 40000001
         countryCode:
           type: string
+          description: 所属国家 ISO2 代码（大写）
+          example: CN
         name:
           type: string
+          description: 街/镇名称（本地/缺省展示名）
+          example: 三里屯街道
         nameEn:
           type: string
+          description: 英文名称
+          example: Sanlitun Subdistrict
         nameCh:
           type: string
+          description: 中文名称
+          example: 三里屯街道
         code:
           type: string
+          description: 行政编码（可为空）
+          example: '110105001'
         level:
           type: integer
+          description: 层级，固定为 5（街/镇）
           format: int32
+          example: 5
         path:
           type: string
+          description: 物化路径（以 / 开头和结尾的 ID 链，末位为当前 L5 节点 ID；新建时由父节点 path 追加当前 ID）
+          example: /1/20000001/30000001/40000001/50000001/
         isLeaf:
           type: integer
+          description: 是否末级节点：1 是（无子节点），0 否
           format: int32
+          example: 1
         latitude:
           type: number
+          description: 纬度（WGS84，十进制度；可为空）
+          example: 39.9338
         longitude:
           type: number
+          description: 经度（WGS84，十进制度；可为空）
+          example: 116.4551
         status:
           type: integer
+          description: 状态：1 启用，0 停用
           format: int32
+          example: 1
         sort:
           type: integer
+          description: 排序值（升序，越小越靠前，默认 0）
           format: int32
+          example: 0
         source:
           type: string
+          description: 数据来源/溯源标识（如 admin 管理端创建、user_report 缺省上报自动创建、OSM 等导入源）
+          example: admin
         createdAt:
           type: string
+          description: 创建时间
           format: date-time
         updatedAt:
           type: string
+          description: 更新时间
           format: date-time
         fullPathName:
           type: string
+          description: 完整路径名称（按 path 解析祖先链名称并拼接当前节点，以 " / " 分隔；分页列表与新建接口返回 null，详情接口返回）
+          example: 中国 / 北京市 / 北京市 / 朝阳区 / 三里屯街道
+      description: 管理端 L5 街/镇区划信息（分页元素、详情与新建返回；表 geo_region_l5）
     ResultGeoRegionL5AdminVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/GeoRegionL5AdminVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/GeoRegionL5AdminVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     QueryRequest:
       type: object
       properties:
         key:
           type: string
+          description: 完整地理数据缓存键，优先使用；为空时按 type + params 拼装
+          example: platform:geo:region:1001
         type:
           type: string
+          description: 缓存键类型 code，仅在 key 为空时用于拼装，如 region、tree、search
+          example: region
         params:
           type: object
           additionalProperties:
             type: string
+            description: 缓存键参数表，仅在 type 非空时使用，如 {"id":"1001"}
+            example: '{"id":"1001"}'
+          description: 缓存键参数表，仅在 type 非空时使用，如 {"id":"1001"}
+          example:
+            id: '1001'
+      description: 缓存内容查询请求体：可传完整 key，或传 type + params 拼装 key
     EvictRequest:
+      required:
+      - keys
       type: object
       properties:
         keys:
           type: array
+          description: 待驱逐的完整缓存键列表，必填且非空；仅地理数据键生效，其余会被忽略
+          example:
+          - platform:geo:region:1001
           items:
             type: string
+            description: 待驱逐的完整缓存键列表，必填且非空；仅地理数据键生效，其余会被忽略
+            example: '["platform:geo:region:1001"]'
         dryRun:
           type: boolean
+          description: 是否仅预演（true=只统计不删除/不广播/不记日志），可空，默认 false
+          example: false
+      description: 按精确键驱逐缓存的请求体
     ClearResult:
       type: object
       properties:
         scope:
           type: string
+          description: 实际执行的清理范围：ALL、COUNTRY、REGION 或 KEYS（精确 key 清理）
+          example: COUNTRY
         dryRun:
           type: boolean
+          description: 是否预演模式：true 表示未实际删除
+          example: false
         deletedRedisKeys:
           type: integer
+          description: Redis 中匹配/删除的 key 数量（dryRun=true 时为匹配或待删除数量；false 时为实际删除数量）
           format: int64
+          example: 128
         localL1Cleared:
           type: boolean
+          description: 是否已清理本机 L1 本地缓存（dryRun=true 时为 false）
+          example: true
         broadcast:
           type: boolean
+          description: 是否已向集群广播缓存失效消息（未启用广播或 dryRun=true 时为 false）
+          example: true
         instanceId:
           type: string
+          description: 执行清理的实例 ID（用于集群失效广播去重与排障）
+          example: geo-7f9c8d-0
         elapsedMs:
           type: integer
+          description: 本次清理耗时（毫秒）
           format: int64
+          example: 42
+      description: 地理数据缓存清理结果
     ResultClearResult:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/ClearResult'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/ClearResult'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ClearRequest:
+      required:
+      - scope
       type: object
       properties:
         scope:
           type: string
+          description: 清理范围（必填，大小写不敏感）：ALL 全部地理数据缓存、COUNTRY 指定国家、REGION 指定区划节点；精确 key 清理请使用 /admin/geo/v1/cache/evict 接口
+          example: COUNTRY
         countryCode:
           type: string
+          description: 国家 ISO2 代码（scope=COUNTRY 时必填，2 位；scope=REGION 时可选，用于清理该国家下的树缓存）
+          example: CN
         regionId:
           type: integer
+          description: 区划 ID（scope=REGION 时必填，>0；用于清理该区划本身与祖先链缓存，并按 countryCode 清理树缓存）
           format: int64
+          example: 20006493
         parentId:
           type: integer
+          description: 父节点 ID（scope=REGION 时可选；用于一并清理其子级列表缓存与父节点自身缓存）
           format: int64
+          example: 20000001
         dryRun:
           type: boolean
+          description: 是否仅预演（可选，默认 false）：true 只统计匹配的缓存数量不删除；false 实际清理并广播失效
+          example: false
+      description: 地理数据缓存清理请求（按范围清理 Redis L2 与本机/集群 L1）
     BuildKeyRequest:
+      required:
+      - type
       type: object
       properties:
         type:
           type: string
+          description: 缓存键类型 code，必填；支持 countries、children、path、region、tree、rev、postal、search、ip（大小写不敏感）
+          example: region
         params:
           type: object
           additionalProperties:
             type: string
+            description: 缓存键参数表，可为空对象；键值随 type 不同（如 region 需 id；search 需 countryCode、keyword；postal 需 countryCode、city）
+            example: '{"id":"1001"}'
+          description: 缓存键参数表，可为空对象；键值随 type 不同（如 region 需 id；search 需 countryCode、keyword；postal 需 countryCode、city）
+          example:
+            id: '1001'
+      description: 构建缓存键的请求体
     RegionVO:
+      required:
+      - countryCode
+      - displayName
+      - id
+      - isLeaf
+      - level
+      - name
+      - parentId
+      - path
+      - regionType
       type: object
       properties:
         id:
           type: integer
+          description: 区划节点主键 ID（L1 约 1~250；L2~L5 按数据来源分配，如 VN 为 2/3/4/5 亿+、CN 为 600000701 起）
           format: int64
+          example: 600000701
         parentId:
           type: integer
+          description: 父节点 ID；国家级（L1）节点固定为 0
           format: int64
+          example: 45
         countryCode:
           type: string
+          description: 所属国家/地区 ISO2 编码（大写）
+          example: CN
         code:
           type: string
+          description: 行政编码（非邮编；如 CN 为 6 位 NBS 风格码 110000/110101，US 州为 US-CA，VN 为 GSO 码；部分节点可空）
+          example: '110000'
         name:
           type: string
+          description: 本地/缺省名称
+          example: 北京市
         nameEn:
           type: string
+          description: 英文名称（可空）
+          example: Beijing
         nameCh:
           type: string
+          description: 中文名称（可空）
+          example: 北京市
         displayName:
           type: string
+          description: 按请求 lang（local/en/zh）解析后的展示名；缺省或非法 lang 回退本地名，目标语言名称缺失时回退 name
+          example: 北京市
         level:
           type: integer
+          description: 层级：1=国家、2=省/州/直辖市、3=城市/地级、4=区县、5=街道/乡镇
           format: int32
+          example: 2
         regionType:
           type: string
+          description: 区划类型枚举字符串（对应 RegionType）：常见 COUNTRY/PROVINCE/MUNICIPALITY/STATE/PREFECTURE/CITY/DISTRICT/COUNTY/STREET/TOWN/TOWNSHIP
+            等；OSM 导入数据还可能出现 WARD/VILLAGE/HAMLET/NEIGHBOURHOOD 等，用户上报自动创建节点为小写 province/city/district/street，实际值以数据为准
+          example: MUNICIPALITY
         path:
           type: string
+          description: 物化路径（从根到当前节点，含首尾 /），如 /45/600000701/；可据此一次取整条祖先链
+          example: /45/600000701/
         isLeaf:
           type: boolean
+          description: 是否末级节点（无子节点）；children/search/path 按实际子节点数判定，tree 按本次 depth 加载到的 children 判定（被 depth 截断的节点也可能为 true）
+          example: false
         latitude:
           type: number
+          description: 纬度（WGS84，可空；L5 街道/乡镇等节点通常无坐标）
+          example: 39.9027752
         longitude:
           type: number
+          description: 经度（WGS84，可空）
+          example: 116.4011438
+      description: 行政区划平级视图（GEO-001）：用于直属子级列表、祖先链回显以及搜索/树节点；displayName 按请求 lang 解析，ID 号段随数据来源分配（L1 约 1~250，VN L2~L5 为 2/3/4/5
+        亿+，CN 为 600000701 起）
     ResultListRegionVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/RegionVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     RegionTreeVO:
+      required:
+      - children
+      - countryCode
+      - displayName
+      - id
+      - isLeaf
+      - level
+      - name
+      - parentId
+      - path
+      - regionType
       type: object
       properties:
         id:
           type: integer
+          description: 区划节点主键 ID（L1 约 1~250；L2~L5 按数据来源分配，如 VN 为 2/3/4/5 亿+、CN 为 600000701 起）
           format: int64
+          example: 600000701
         parentId:
           type: integer
+          description: 父节点 ID；国家级（L1）节点固定为 0
           format: int64
+          example: 45
         countryCode:
           type: string
+          description: 所属国家/地区 ISO2 编码（大写）
+          example: CN
         code:
           type: string
+          description: 行政编码（非邮编；如 CN 为 6 位 NBS 风格码 110000/110101，US 州为 US-CA，VN 为 GSO 码；部分节点可空）
+          example: '110000'
         name:
           type: string
+          description: 本地/缺省名称
+          example: 北京市
         nameEn:
           type: string
+          description: 英文名称（可空）
+          example: Beijing
         nameCh:
           type: string
+          description: 中文名称（可空）
+          example: 北京市
         displayName:
           type: string
+          description: 按请求 lang（local/en/zh）解析后的展示名；缺省或非法 lang 回退本地名，目标语言名称缺失时回退 name
+          example: 北京市
         level:
           type: integer
+          description: 层级：1=国家、2=省/州/直辖市、3=城市/地级、4=区县、5=街道/乡镇
           format: int32
+          example: 2
         regionType:
           type: string
+          description: 区划类型枚举字符串（对应 RegionType）：常见 COUNTRY/PROVINCE/MUNICIPALITY/STATE/PREFECTURE/CITY/DISTRICT/COUNTY/STREET/TOWN/TOWNSHIP
+            等；OSM 导入数据还可能出现 WARD/VILLAGE/HAMLET/NEIGHBOURHOOD 等，用户上报自动创建节点为小写 province/city/district/street，实际值以数据为准
+          example: MUNICIPALITY
         path:
           type: string
+          description: 物化路径（从根到当前节点，含首尾 /），如 /45/600000701/；可据此一次取整条祖先链
+          example: /45/600000701/
         isLeaf:
           type: boolean
+          description: 是否末级节点（无子节点）；children/search/path 按实际子节点数判定，tree 按本次 depth 加载到的 children 判定（被 depth 截断的节点也可能为 true）
+          example: false
         latitude:
           type: number
+          description: 纬度（WGS84，可空；L5 街道/乡镇等节点通常无坐标）
+          example: 39.9027752
         longitude:
           type: number
+          description: 经度（WGS84，可空）
+          example: 116.4011438
         children:
           type: array
+          description: 子节点列表（递归同 RegionTreeVO 结构）；无子节点时为 []；受 depth 截断未展开的节点 children 为空数组
+          example:
+          - id: 600000702
+            name: 东城区
+            level: 4
           items:
             $ref: '#/components/schemas/RegionTreeVO'
+      description: 区划树形视图（GEO-001）：在 RegionVO 基础上增加嵌套 children，供树接口直接渲染可展开树；深度由请求 depth 控制（通常 1~5），避免无界全量加载
     ResultRegionTreeVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/RegionTreeVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/RegionTreeVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     RegionSearchVO:
+      required:
+      - countryCode
+      - displayName
+      - fullPathName
+      - id
+      - isLeaf
+      - level
+      - name
+      - parentId
+      - path
+      - regionType
       type: object
       properties:
         id:
           type: integer
+          description: 区划节点主键 ID（L1 约 1~250；L2~L5 按数据来源分配，如 VN 为 2/3/4/5 亿+、CN 为 600000701 起）
           format: int64
+          example: 600000701
         parentId:
           type: integer
+          description: 父节点 ID；国家级（L1）节点固定为 0
           format: int64
+          example: 45
         countryCode:
           type: string
+          description: 所属国家/地区 ISO2 编码（大写）
+          example: CN
         code:
           type: string
+          description: 行政编码（非邮编；如 CN 为 6 位 NBS 风格码 110000/110101，US 州为 US-CA，VN 为 GSO 码；部分节点可空）
+          example: '110000'
         name:
           type: string
+          description: 本地/缺省名称
+          example: 北京市
         nameEn:
           type: string
+          description: 英文名称（可空）
+          example: Beijing
         nameCh:
           type: string
+          description: 中文名称（可空）
+          example: 北京市
         displayName:
           type: string
+          description: 按请求 lang（local/en/zh）解析后的展示名；缺省或非法 lang 回退本地名，目标语言名称缺失时回退 name
+          example: 北京市
         level:
           type: integer
+          description: 层级：1=国家、2=省/州/直辖市、3=城市/地级、4=区县、5=街道/乡镇
           format: int32
+          example: 2
         regionType:
           type: string
+          description: 区划类型枚举字符串（对应 RegionType）：常见 COUNTRY/PROVINCE/MUNICIPALITY/STATE/PREFECTURE/CITY/DISTRICT/COUNTY/STREET/TOWN/TOWNSHIP
+            等；OSM 导入数据还可能出现 WARD/VILLAGE/HAMLET/NEIGHBOURHOOD 等，用户上报自动创建节点为小写 province/city/district/street，实际值以数据为准
+          example: MUNICIPALITY
         path:
           type: string
+          description: 物化路径（从根到当前节点，含首尾 /），如 /45/600000701/；可据此一次取整条祖先链
+          example: /45/600000701/
         isLeaf:
           type: boolean
+          description: 是否末级节点（无子节点）；children/search/path 按实际子节点数判定，tree 按本次 depth 加载到的 children 判定（被 depth 截断的节点也可能为 true）
+          example: false
         latitude:
           type: number
+          description: 纬度（WGS84，可空；L5 街道/乡镇等节点通常无坐标）
+          example: 39.9027752
         longitude:
           type: number
+          description: 经度（WGS84，可空）
+          example: 116.4011438
         fullPathName:
           type: string
+          description: 全路径名称：按请求 lang 拼接从国家到当前节点的各层 displayName，用 / 连接（如 中国/北京市/东城区）
+          example: 中国/北京市/东城区
+      description: 区划搜索结果视图（GEO-001）：在 RegionVO 基础上增加 fullPathName（祖先链 displayName 用 / 拼接），供搜索结果展示国家/省/市/…完整路径；搜索强制国家 + 关键词前缀匹配
     ResultListRegionSearchVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/RegionSearchVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     PostalCodeVO:
+      required:
+      - cityName
+      - countryCode
+      - postalCode
+      - source
       type: object
       properties:
         countryCode:
           type: string
+          description: 国家 ISO2 编码（大写）
+          example: VN
         postalCode:
           type: string
+          description: 邮政编码（VN 为 5 位新邮编；JP 为 7 位；US 为 5 位；BR 形如 69945-000；其他国家按来源原样）
+          example: '11120'
         cityName:
           type: string
+          description: 城市/坊社/地名（本地名；JP 为市区町村/町域，US 为城市名）
+          example: Phường Ba Đình
         provinceName:
           type: string
+          description: 省/州/直辖市名（本地名，可空）
+          example: Thành phố Hà Nội
         admin2Name:
           type: string
+          description: 二级行政区名（GeoNames admin2，可空；如 IN 县、ID 市/县，用于核对）
+          example: Kota Bandung
         regionId:
           type: integer
+          description: 命中的基层区划节点 ID（已对齐时）：VN 为 L3 坊/社，JP 为 L3/L4 市区町村/町域，GEONAMES 补全后部分 L3/L4 亦可对齐；未对齐为 null
           format: int64
+          example: 30000000
         provinceRegionId:
           type: integer
+          description: 命中的省级区划节点 ID（已对齐时）：VN/JP 为 L2 省/都道府县；未对齐为 null
           format: int64
+          example: 20000000
         latitude:
           type: number
+          description: 纬度（WGS84，可空）
+          example: 21.0314718
         longitude:
           type: number
+          description: 经度（WGS84，可空）
+          example: 105.8407847
         source:
           type: string
+          description: 数据来源编码：VN_DIACHI_2026（越南官方 2025 新邮编）、JP_JAPANPOST_2026（日本郵便官方 KEN_ALL）、GEONAMES（全球社区兜底）
+          example: VN_DIACHI_2026
+      description: 邮政编码视图（GEO-003）：按「国家 + 城市/区划」查询的邮编结果项；邮编与行政区划多对多（一城多码）故返回列表；regionId/provinceRegionId 为已对齐的区划节点 ID（未对齐为
+        null）
     ResultListPostalCodeVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/PostalCodeVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ResultReverseGeocodeVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/ReverseGeocodeVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/ReverseGeocodeVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ReverseGeocodeVO:
+      required:
+      - address
+      - boundingbox
+      - class
+      - lat
+      - licence
+      - lon
+      - postcodes
       type: object
       properties:
         id:
           type: integer
+          description: 命中区划 ID：本库命中为 geo_region.id；回退地图供应商时为供应商 place_id；无命中为 null
           format: int64
+          example: 30000017
         licence:
           type: string
+          description: 数据许可/来源说明：本库命中为本地数据说明，回退地图供应商为 OSM 等许可说明
+          example: 结果来自本库 geo_region 坐标近邻；仅当本库无坐标覆盖时才会回退地图供应商。
         lat:
           type: string
+          description: 请求纬度（字符串，保留 7 位小数，对齐 Nominatim 命名；范围 -90~90）
+          example: '21.0314718'
         lon:
           type: string
+          description: 请求经度（字符串，保留 7 位小数；范围 -180~180）
+          example: '105.8407847'
         importance:
           type: number
+          description: 地点重要度（Nominatim importance，约 0~1）；本库命中通常为 null，回退地图供应商时带回
           format: double
+          example: 0.55
         addresstype:
           type: string
+          description: 地址类型：本库命中为末级节点 regionType（如 COUNTRY/PROVINCE/STATE/CITY/DISTRICT/COUNTY/STREET/WARD 等）；回退供应商时为供应商 addressType/type；无结果为
+            null
+          example: WARD
         name:
           type: string
+          description: 地点/区划名称：本库命中为路径末级 displayName；回退供应商时为供应商 name（缺失回退 display_name）；无结果为 null
+          example: Phường Văn Miếu - Quốc Tử Giám
         osm:
           type: object
+          description: 保留字段：精简接口固定为 null（不回传供应商大对象）
         address:
           type: object
           additionalProperties:
             type: string
+            description: 分层地址键值对：本库命中由祖先链生成，可能含 country、country_code、state、state_code/state_type、city 或 county 及 _code/_type、road
+              及 _code/_type、ISO3166-2-lvl4；回退供应商时为供应商 address 原键值；有主邮编时写入 postcode 键
+            example: '{"country":"越南","country_code":"vn","state":"河内市","state_code":"01","state_type":"CITY","county":"Phường
+              Văn Miếu - Quốc Tử Giám","county_code":"00226","county_type":"WARD","ISO3166-2-lvl4":"VN-01","postcode":"11508"}'
+          description: 分层地址键值对：本库命中由祖先链生成，可能含 country、country_code、state、state_code/state_type、city 或 county 及 _code/_type、road
+            及 _code/_type、ISO3166-2-lvl4；回退供应商时为供应商 address 原键值；有主邮编时写入 postcode 键
+          example:
+            country: 越南
+            country_code: vn
+            state: 河内市
+            state_code: '01'
+            state_type: CITY
+            county: Phường Văn Miếu - Quốc Tử Giám
+            county_code: '00226'
+            county_type: WARD
+            ISO3166-2-lvl4: VN-01
+            postcode: '11508'
         boundingbox:
           type: array
+          description: 边界框（Nominatim boundingbox，字符串数组，顺序为南纬、北纬、西经、东经）；本库命中时为空数组 []
+          example: []
           items:
             type: string
+            description: 边界框（Nominatim boundingbox，字符串数组，顺序为南纬、北纬、西经、东经）；本库命中时为空数组 []
+            example: '[]'
         postcode:
           type: string
+          description: 主邮编：优先地图供应商返回的 address.postcode，其次本库按命中区划（L2~L5）反查所得；同时写入 address.postcode；无邮编时为 null
+          example: '11508'
         postcodes:
           type: array
+          description: 候选邮编列表（主邮编在前、去重、最多 20 条）：地图供应商 postcode 与本库按命中区划反查的邮编合并；无邮编时为空数组 []
+          example:
+          - '11508'
           items:
             type: string
+            description: 候选邮编列表（主邮编在前、去重、最多 20 条）：地图供应商 postcode 与本库按命中区划反查的邮编合并；无邮编时为空数组 []
+            example: '["11508"]'
         class:
           type: string
+          description: 反查来源标识（JSON 字段名 class，对齐 Nominatim）：local=本库坐标近邻命中；nominatim 等=回退地图供应商；无结果时通常为当前供应商名
+          example: local
         place_rank:
           type: integer
+          description: 地点重要度排名（JSON 字段名 place_rank）：本库命中按层级映射（L1=4、L2=8、L3=14、L4=18、L5=26，街道类型=26）；回退供应商时取供应商 place_rank；无结果为
+            null
           format: int32
+          example: 14
         display_name:
           type: string
+          description: 完整展示名（JSON 字段名 display_name）：本库命中为祖先链 displayName 用 / 拼接（如 越南/河内市/Phường Văn Miếu - Quốc Tử Giám）；回退供应商时为供应商
+            display_name；无结果为 null
+          example: 越南/河内市/Phường Văn Miếu - Quốc Tử Giám
+      description: 经纬度反查结果（GEO-004，Nominatim 风格精简结构）：优先本库 geo_region 坐标近邻（clazz=local），无覆盖时回退地图供应商；返回分层地址与邮编（postcode/postcodes/address.postcode）
     IpLocationVO:
+      required:
+      - address
+      - displayName
+      - ip
+      - latitude
+      - longitude
+      - reverseSource
+      - source
       type: object
       properties:
         ip:
           type: string
+          description: 归一化后的查询 IP（经校验为公网 IPv4/IPv6 字面量；私网/回环/保留/非法地址返回 40004 IP_INVALID）
+          example: 8.8.8.8
         latitude:
           type: number
+          description: 纬度（WGS84，IP 定位供应商给出的城市级估算坐标、非 GPS 精确位置；范围 -90~90）
           format: double
+          example: 39.03
         longitude:
           type: number
+          description: 经度（WGS84，IP 定位供应商给出的城市级估算坐标；范围 -180~180）
           format: double
+          example: -77.5
         countryCode:
           type: string
+          description: 国家/地区 ISO2 编码（大写；IP 供应商返回，缺失时尝试由 address.country_code 补齐）
+          example: US
         country:
           type: string
+          description: 国家名（IP 供应商返回，通常为英文名；供应商缺失时回退 address.country 的本地化名称）
+          example: United States
         region:
           type: string
+          description: 一级行政区名（IP 供应商 region，如 California / Virginia）
+          example: Virginia
         city:
           type: string
+          description: 城市名（IP 供应商 city；本库反查可补齐）
+          example: Ashburn
         postalCode:
           type: string
+          description: 主邮编：IP 供应商 ZIP 优先，其次本库/地图反查邮编或 address.postcode；能获取到邮编时必写入并同步 address.postcode，上游均无邮编时为 null
+          example: '20149'
         postcodes:
           type: array
+          description: 候选邮编列表（主邮编在前、去重、最多 20 条）；仅当反查达到城市/街道级细节时才并入反查候选，粗匹配（仅州/国家）只保留主邮编
+          example:
+          - '20149'
+          - '20147'
           items:
             type: string
+            description: 候选邮编列表（主邮编在前、去重、最多 20 条）；仅当反查达到城市/街道级细节时才并入反查候选，粗匹配（仅州/国家）只保留主邮编
+            example: '["20149","20147"]'
         displayName:
           type: string
+          description: 详细地址展示串：反查命中城市/街道级细节时用其完整路径（如 Australia/Queensland/Brisbane (C)/South Brisbane），否则用 IP 供应商的「市, 州, 国家」拼接（如
+            Ashburn, Virginia, United States）；均无时回退 IP
+          example: Ashburn, Virginia, United States
         address:
           type: object
           additionalProperties:
             type: string
+            description: 分层地址键值对：合并本库/地图反查的 address 与 IP 供应商字段，可能含 country、country_code、state、state_code/state_type、city、city_code/city_type、county、county_code/county_type、road、road_code/road_type、ISO3166-2-lvl4
+              等；能获取到邮编时必写入 postcode 键
+            example: '{"country":"美国","country_code":"us","state":"Virginia","state_code":"US-VA","city":"Ashburn","postcode":"20149"}'
+          description: 分层地址键值对：合并本库/地图反查的 address 与 IP 供应商字段，可能含 country、country_code、state、state_code/state_type、city、city_code/city_type、county、county_code/county_type、road、road_code/road_type、ISO3166-2-lvl4
+            等；能获取到邮编时必写入 postcode 键
+          example:
+            country: 美国
+            country_code: us
+            state: Virginia
+            state_code: US-VA
+            city: Ashburn
+            postcode: '20149'
         regionId:
           type: integer
+          description: 本库反查命中的区划节点 ID（通常为 L2~L5）；未命中或反查异常时为 null
           format: int64
+          example: 20006487
         addresstype:
           type: string
+          description: 本库反查命中的地址类型（如 STATE/CITY/DISTRICT/STREET 等 regionType；未命中为 null）
+          example: STATE
         source:
           type: string
+          description: IP 定位来源（如 ip-api / ipinfo）
+          example: ip-api
         reverseSource:
           type: string
+          description: 详细地址来源：local=本库反查命中；nominatim 等=回退地图供应商；ip-only=反查异常仅返回 IP 供应商字段（少数情况为 none）
+          example: nominatim
         licence:
           type: string
+          description: 数据许可/来源说明（本库反查命中为本地数据说明，回退地图供应商为 OSM 等许可说明）
+          example: 本库坐标未命中，已回退地图供应商（OpenStreetMap 等）名匹配；供应商数据可能不准确。
         timezone:
           type: string
+          description: IP 供应商返回的时区（可空，如 America/New_York）
+          example: America/New_York
         isp:
           type: string
+          description: IP 供应商返回的运营商/组织（可空，如 Google LLC）
+          example: Google LLC
+      description: IP 定位结果（GEO-004）：IP → 经纬度 → 详细地址 + 邮编；合并 IP 定位供应商（ip-api/ipinfo）与国家省市、本库/地图反查的分层地址及邮编（postalCode/postcodes/address.postcode）
     ResultIpLocationVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/IpLocationVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/IpLocationVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     CountryVO:
+      required:
+      - displayName
+      - id
+      - iso2
+      - iso3
+      - maxLevel
+      - name
       type: object
       properties:
         id:
           type: integer
+          description: 国家主键 ID（与 geo_region 国家级节点 ID 一致；L1 号段约 1~250）
           format: int64
+          example: 45
         iso2:
           type: string
+          description: ISO 3166-1 alpha-2 国家/地区编码（大写）
+          example: CN
         iso3:
           type: string
+          description: ISO 3166-1 alpha-3 国家/地区编码（大写）
+          example: CHN
         name:
           type: string
+          description: 本地/缺省名称
+          example: 中国
         nameEn:
           type: string
+          description: 英文名称（可空）
+          example: China
         nameCh:
           type: string
+          description: 中文名称（可空）
+          example: 中国
         displayName:
           type: string
+          description: 按请求 lang（local/en/zh）解析后的展示名；缺省或非法 lang 回退本地名，目标语言名称缺失时回退 name
+          example: 中国
         iconBase64:
           type: string
+          description: 国旗/国家图标（Base64 或 Emoji 文本，可空）；国家列表接口默认不查询、不下发该字段（通常为 null），字段保留以兼容后续图标接口
+          example: 🇨🇳
         phoneCode:
           type: string
+          description: 国际电话区号（含 + 前缀，可空）
+          example: '+86'
         maxLevel:
           type: integer
+          description: 该国区划数据最大层级（1~5，常见 3/4/5）
           format: int32
+          example: 5
+      description: 国家/地区摘要视图（GEO-001）：含 ISO 编码、多语言名称、展示名、电话区号与最大层级；国家列表接口默认不查询、不下发 iconBase64，displayName 按请求 lang 从 name/nameEn/nameCh
+        选取
     ResultListCountryVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/CountryVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     AccessTokenVO:
       type: object
       properties:
         id:
           type: integer
+          description: 令牌主键 ID
           format: int64
+          example: 12
         clientCode:
           type: string
+          description: 所属接入方编码（关联 platform_access_client.client_code）
+          example: crm
         tokenPrefix:
           type: string
+          description: 令牌明文前 8 位（仅用于排障/列表展示，不能单独用于鉴权）
+          example: kQ3xYz9a
         status:
           type: integer
+          description: 令牌状态：1 有效，0 已吊销
           format: int32
+          example: 1
         createdAt:
           type: string
+          description: 令牌创建时间
           format: date-time
+      description: 访问令牌信息（管理端分页元素；不返回令牌明文与哈希）
     PageResultAccessTokenVO:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/AccessTokenVO'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultAccessTokenVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultAccessTokenVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultAccessTokenVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ResultListTimelineRow:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/TimelineRow'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     TimelineRow:
       type: object
       properties:
         bucket:
           type: string
+          description: 时间桶标签：granularity=minute 时格式为 yyyy-MM-dd HH:mm:00，hour 时为 yyyy-MM-dd HH:00:00，day 时为 yyyy-MM-dd
+          example: '2026-01-15 10:00:00'
         callCount:
           type: integer
+          description: 该时间桶内调用总次数
           format: int64
+          example: 860
         successCount:
           type: integer
+          description: 该时间桶内成功调用次数
           format: int64
+          example: 850
+      description: 按时间桶聚合的调用趋势行
     OverviewStats:
       type: object
       properties:
         totalCalls:
           type: integer
+          description: 统计日总调用次数
           format: int64
+          example: 12580
         successCalls:
           type: integer
+          description: 统计日成功调用次数（success=1）
           format: int64
+          example: 12410
         activeClients:
           type: integer
+          description: 统计日活跃接入方数量（有调用记录的 client_code 去重数）
           format: int64
+          example: 6
         successRate:
           type: number
+          description: 成功率（百分比数值，0–100，成功次数/总次数×100；无调用时为 0.0）
           format: double
+          example: 98.65
+      description: 调用总览统计（按自然日聚合）
     ResultOverviewStats:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/OverviewStats'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/OverviewStats'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     HotRegionRow:
       type: object
       properties:
         regionId:
           type: integer
+          description: 被查询的区划 ID
           format: int64
+          example: 20006493
         countryCode:
           type: string
+          description: 区划所属国家 ISO2 代码（优先取调用统计表，缺失时回退区划主表）
+          example: CN
         level:
           type: integer
+          description: 区划层级（1 国家、2 省/州、3 城市、4 区县、5 街/镇；优先取调用统计表，缺失时回退区划主表）
           format: int32
+          example: 4
         name:
           type: string
+          description: 区划名称（取自 geo_region 主表；L5 街镇等未关联主表时可能为 null）
+          example: 朝阳区
         callCount:
           type: integer
+          description: 该区划当日被查询次数
           format: int64
+          example: 326
+      description: 热点区划调用排行行
     ResultListHotRegionRow:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/HotRegionRow'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ClientStatRow:
       type: object
       properties:
         clientCode:
           type: string
+          description: 接入方编码（调用来源；无身份调用记为 anonymous）
+          example: crm
         callCount:
           type: integer
+          description: 该接入方当日调用总次数
           format: int64
+          example: 5230
         successCount:
           type: integer
+          description: 该接入方当日成功调用次数
           format: int64
+          example: 5180
+      description: 按接入方聚合的调用统计行
     ResultListClientStatRow:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/ClientStatRow'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     OpLogView:
       type: object
       properties:
         id:
           type: integer
+          description: 操作日志主键 ID
           format: int64
+          example: 1024
         module:
           type: string
+          description: 业务模块：region 区划、region_l5 L5 街道、client 接入方、token 令牌、admin 管理员、cache 缓存、config 运行配置、report 上报审核
+          example: region
         action:
           type: string
+          description: 操作动作：CREATE 新建、UPDATE 修改、STATUS 改状态、UPSERT 保存、RESET 重置、RELOAD 重载、CLEAR 清理缓存、EVICT 驱逐缓存、ISSUE 签发令牌、REVOKE
+            吊销令牌、APPROVE 审核通过、REJECT 审核驳回、RESET_PASSWORD 重置密码
+          example: CREATE
         resourceType:
           type: string
+          description: 资源类型：geo_region、geo_region_l5、platform_access_client、platform_access_token、platform_admin_user、platform_runtime_config、geo_cache、geo_region_report
+            等，未指定时为 unknown
+          example: geo_region
         resourceId:
           type: string
+          description: 资源业务主键或标识（如区划 ID、上报记录 ID、配置键、缓存清理 scope 等；可空）
+          example: '20006493'
         requestSummary:
           type: string
+          description: 脱敏后的请求入参摘要（超出 2000 字符会截断）
+          example: parentId=20000001, name=北京市, status=1
         beforeData:
           type: string
+          description: 变更前数据快照（JSON 或键值文本，超出 8000 字符会截断；无快照时为 null）
+          example: status=1
         afterData:
           type: string
+          description: 变更后数据快照（JSON 或键值文本，超出 8000 字符会截断；无快照时为 null）
+          example: status=1
         success:
           type: boolean
+          description: 操作结果：true 成功，false 失败
+          example: true
         errorMsg:
           type: string
+          description: 失败时的错误信息（超出 512 字符会截断；成功时为 null）
+          example: 区划不存在
         operator:
           type: string
+          description: 操作人标识（管理员用户名、legacy-secret 或 unknown；可空）
+          example: admin
         operatorId:
           type: integer
+          description: 操作人管理员用户 ID（传统密钥或系统操作等无对应用户时为 null）
           format: int64
+          example: 1
         clientIp:
           type: string
+          description: 操作来源客户端 IP（可空）
+          example: 10.0.0.8
         costMs:
           type: integer
+          description: 操作耗时（毫秒，可空）
           format: int32
+          example: 35
         createdAt:
           type: string
+          description: 操作发生时间
           format: date-time
+      description: 管理端操作审计日志分页元素
     PageResultOpLogView:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/OpLogView'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultOpLogView:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultOpLogView'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultOpLogView'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ConfigItemView:
       type: object
       properties:
         key:
           type: string
+          description: 配置键
+          example: platform.geo.report.max-parent-distance-km
         group:
           type: string
+          description: 配置分组：report、rate-limit、auth、access-log、admin、cache 或自定义分组
+          example: report
         valueType:
           type: string
+          description: 值类型：STRING、BOOL、INT、LONG、DOUBLE、SECRET
+          example: DOUBLE
         secret:
           type: boolean
+          description: 是否敏感配置：true 时 value 脱敏为 ******（无值则为空字符串），写入后加密存储
+          example: false
         hotReload:
           type: boolean
+          description: 是否支持热生效：true 修改后无需重启；false 需重启服务（只读项为 false）
+          example: true
         writable:
           type: boolean
+          description: 是否可写：false 为只读项（如 Redis key 前缀等由代码/配置固定的项）
+          example: true
         description:
           type: string
+          description: 配置项中文说明
+          example: 上报父节点最大距离(km)
         min:
           type: number
+          description: 数值下限（仅数值类型且配置了范围时非空）
           format: double
+          example: 0.1
         max:
           type: number
+          description: 数值上限（仅数值类型且配置了范围时非空）
           format: double
+          example: 500
         enums:
           type: array
+          description: 可选枚举值列表（仅枚举型配置非空，元素为允许的取值）
+          example:
+          - nominatim
+          - google
           items:
             type: string
+            description: 可选枚举值列表（仅枚举型配置非空，元素为允许的取值）
+            example: '["nominatim","google"]'
         value:
           type: string
+          description: 当前生效值（secret=true 且有值时返回 ******；无值时返回空字符串）
+          example: '50'
         hasValue:
           type: boolean
+          description: 当前是否已有生效值（生效值为非空字符串）
+          example: true
         masked:
           type: boolean
+          description: 当前展示值是否已脱敏（secret=true 时为 true）
+          example: false
         overridden:
           type: boolean
+          description: 是否被 DB 覆盖或为自定义配置（true 表示非 yml 默认值）
+          example: false
         source:
           type: string
+          description: 配置来源：DEFAULT 使用 yml/代码默认值、DB 使用数据库覆盖、CUSTOM 数据库自定义配置
+          example: DEFAULT
         custom:
           type: boolean
+          description: 是否为自定义配置（不在静态注册表中的 DB 扩展配置）
+          example: false
+      description: 运行时配置项视图（当前生效值 + 元数据）
     ResultListConfigItemView:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             $ref: '#/components/schemas/ConfigItemView'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     PageResultAccessClientVO:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/AccessClientVO'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultAccessClientVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultAccessClientVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultAccessClientVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     PageResultAdminUserVO:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/AdminUserVO'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultAdminUserVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultAdminUserVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultAdminUserVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     GeoRegionReport:
       type: object
       properties:
         id:
           type: integer
+          description: 上报记录主键 ID
           format: int64
+          example: 1001
         clientCode:
           type: string
+          description: 上报来源接入方编码（无身份调用记为 anonymous）
+          example: crm
         parentId:
           type: integer
+          description: 挂载的父节点区划 ID（用户上报时选择的启用节点）
           format: int64
+          example: 40000001
         countryCode:
           type: string
+          description: 父节点所属国家 ISO2 代码
+          example: CN
         missingName:
           type: string
+          description: 上报的缺失区划名称（缺省名称）
+          example: 三里屯街道
         missingNameEn:
           type: string
+          description: 缺失区划英文名称（可空）
+          example: Sanlitun Subdistrict
         missingNameCh:
           type: string
+          description: 缺失区划中文名称（可空）
+          example: 三里屯街道
         remark:
           type: string
+          description: 上报备注说明（可空）
+          example: 地图上未检索到该街道
         geocodeLat:
           type: number
+          description: 地理编码返回的纬度（WGS84，十进制度；未执行或编码失败时为空）
+          example: 39.9338
         geocodeLng:
           type: number
+          description: 地理编码返回的经度（WGS84，十进制度；未执行或编码失败时为空）
+          example: 116.4551
         distanceKm:
           type: number
+          description: 地理编码点与父节点坐标的球面距离（Haversine，公里，保留 3 位小数；父节点无坐标或编码失败时为空）
+          example: 1.235
         resultStatus:
           type: string
+          description: 处理结果状态：AUTO_CREATED 命中规则自动创建区划、GEOCODE_FAIL 地理编码失败、DISTANCE_REJECT 距离/归属校验未通过（可人工审核）、ALREADY_EXISTS
+            同级已存在、PARENT_NO_COORD 父节点无坐标（可人工审核）、MANUAL_CREATED 人工审核通过已创建、REJECTED 人工审核驳回
+          example: DISTANCE_REJECT
         regionId:
           type: integer
+          description: 落库或关联后的区划 ID（AUTO_CREATED / MANUAL_CREATED 时有值，其余为空）
           format: int64
+          example: 50000001
         geocodeRaw:
           type: string
+          description: 地理编码原始返回摘要（截断文本，便于排障；可空）
+          example: 'nominatim: 三里屯街道, 朝阳区, 北京市'
         createdAt:
           type: string
+          description: 上报创建时间
           format: date-time
         updatedAt:
           type: string
+          description: 记录更新时间（审核或状态变更时刷新）
           format: date-time
+      description: 区划缺省上报记录（管理端上报审核分页元素）
     PageResultGeoRegionReport:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/GeoRegionReport'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultGeoRegionReport:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultGeoRegionReport'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultGeoRegionReport'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     PageResultGeoRegionAdminVO:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/GeoRegionAdminVO'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultGeoRegionAdminVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultGeoRegionAdminVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultGeoRegionAdminVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     PageResultGeoRegionL5AdminVO:
+      required:
+      - list
+      - pageNum
+      - pageSize
+      - total
       type: object
       properties:
         total:
           type: integer
+          description: 总记录数（满足条件的全部记录数，非当前页条数）
           format: int64
+          example: 128
         pageNum:
           type: integer
+          description: 当前页码（从 1 开始）
           format: int32
+          example: 1
         pageSize:
           type: integer
+          description: 每页条数（调用方传入，通常 1~100）
           format: int32
+          example: 20
         list:
           type: array
+          description: 当前页数据列表（非 null；无数据或入参为 null 时为空数组 []）
           items:
             $ref: '#/components/schemas/GeoRegionL5AdminVO'
+      description: 分页结果（管理端通用分页包装）：total 总记录数、pageNum 当前页码（从 1 开始）、pageSize 每页条数、list 当前页数据（非 null，空页为空数组）
     ResultPageResultGeoRegionL5AdminVO:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
-          $ref: '#/components/schemas/PageResultGeoRegionL5AdminVO'
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null（具体结构见 data 引用的 Schema）
+          allOf:
+          - $ref: '#/components/schemas/PageResultGeoRegionL5AdminVO'
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429
     ResultListMapStringObject:
+      required:
+      - code
+      - message
       type: object
       properties:
         code:
           type: integer
+          description: 业务状态码：0=成功；非 0 为业务错误码（如 40000 参数非法、40003 区划不存在、40004 IP 非法、40029 限流、40100 未授权、50000 系统异常）；业务错误通常返回
+            HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回 HTTP 429，未映射路径返回 HTTP 404（40404）
           format: int32
+          example: 0
         message:
           type: string
+          description: 提示信息：成功默认 "success"；失败为对应错误文案（英文，如 Invalid parameter / Region not found）
+          example: success
         data:
           type: array
+          description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
           items:
             type: object
             additionalProperties:
               type: object
+              description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+            description: 业务数据：成功时为对应接口的响应对象/列表/分页等；失败时为 null
+      description: 统一 API 响应体：code=0 表示成功、非 0 为业务错误码；data 为业务数据（失败时为 null）；业务错误通常仍返回 HTTP 200 + Result.code，未授权返回 HTTP 401，限流返回
+        HTTP 429

@@ -12,6 +12,7 @@ import com.caopan.platform.geo.entity.PlatformRuntimeConfig;
 import com.caopan.platform.geo.entity.PlatformRuntimeConfigAudit;
 import com.caopan.platform.geo.mapper.PlatformRuntimeConfigAuditMapper;
 import com.caopan.platform.geo.mapper.PlatformRuntimeConfigMapper;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -501,36 +502,63 @@ public class RuntimeConfigService {
         return environment.getProperty(key, defaultValue);
     }
 
-    public record ConfigWriteItem(String key, String value) {
+    @Schema(description = "运行时配置写入项（保存接口 items 的元素）")
+    public record ConfigWriteItem(
+            @Schema(description = "配置键（必填；缺失或空白的项会被跳过；须为已注册的静态键或 DB 中已有的自定义键）", example = "platform.geo.report.auto-create-enabled", requiredMode = Schema.RequiredMode.REQUIRED)
+            String key,
+            @Schema(description = "待写入的值（可选；为 null 时跳过该项；SECRET 类型传空字符串表示保持原值不变；传 __CLEAR__ 表示清除 DB 覆盖、恢复默认值）", example = "true")
+            String value) {
     }
 
+    @Schema(description = "新增自定义运行时配置请求（仅允许创建静态注册表之外的键）")
     public record CreateConfigRequest(
+            @Schema(description = "配置键（必填；需匹配 ^[A-Za-z][A-Za-z0-9._-]{2,127}$，且不能与静态注册表或 DB 中已有键重复）", example = "platform.geo.custom.example", requiredMode = Schema.RequiredMode.REQUIRED)
             String key,
+            @Schema(description = "配置分组（必填；用于管理端分组展示，如 custom）", example = "custom", requiredMode = Schema.RequiredMode.REQUIRED)
             String group,
+            @Schema(description = "值类型（可选，默认 STRING）：STRING、BOOL、INT、LONG、DOUBLE、SECRET；未知值回退为 STRING", example = "STRING")
             String valueType,
+            @Schema(description = "初始值（可选，默认空字符串；写入时按 valueType 校验格式与范围）", example = "hello")
             String value,
+            @Schema(description = "配置项说明（可选；不传或空白时默认使用 key）", example = "示例自定义配置")
             String description,
-            Boolean secret
-    ) {
+            @Schema(description = "是否敏感配置（可选，默认 false；valueType=SECRET 时始终按敏感配置处理，读取时脱敏）", example = "false")
+            Boolean secret) {
     }
 
+    @Schema(description = "运行时配置项视图（当前生效值 + 元数据）")
     public record ConfigItemView(
+            @Schema(description = "配置键", example = "platform.geo.report.max-parent-distance-km")
             String key,
+            @Schema(description = "配置分组：report、rate-limit、auth、access-log、admin、cache 或自定义分组", example = "report")
             String group,
+            @Schema(description = "值类型：STRING、BOOL、INT、LONG、DOUBLE、SECRET", example = "DOUBLE")
             String valueType,
+            @Schema(description = "是否敏感配置：true 时 value 脱敏为 ******（无值则为空字符串），写入后加密存储", example = "false")
             boolean secret,
+            @Schema(description = "是否支持热生效：true 修改后无需重启；false 需重启服务（只读项为 false）", example = "true")
             boolean hotReload,
+            @Schema(description = "是否可写：false 为只读项（如 Redis key 前缀等由代码/配置固定的项）", example = "true")
             boolean writable,
+            @Schema(description = "配置项中文说明", example = "上报父节点最大距离(km)")
             String description,
+            @Schema(description = "数值下限（仅数值类型且配置了范围时非空）", example = "0.1")
             Double min,
+            @Schema(description = "数值上限（仅数值类型且配置了范围时非空）", example = "500")
             Double max,
+            @Schema(description = "可选枚举值列表（仅枚举型配置非空，元素为允许的取值）", example = "[\"nominatim\", \"google\"]")
             List<String> enums,
+            @Schema(description = "当前生效值（secret=true 且有值时返回 ******；无值时返回空字符串）", example = "50")
             String value,
+            @Schema(description = "当前是否已有生效值（生效值为非空字符串）", example = "true")
             boolean hasValue,
+            @Schema(description = "当前展示值是否已脱敏（secret=true 时为 true）", example = "false")
             boolean masked,
+            @Schema(description = "是否被 DB 覆盖或为自定义配置（true 表示非 yml 默认值）", example = "false")
             boolean overridden,
+            @Schema(description = "配置来源：DEFAULT 使用 yml/代码默认值、DB 使用数据库覆盖、CUSTOM 数据库自定义配置", example = "DEFAULT")
             String source,
-            boolean custom
-    ) {
+            @Schema(description = "是否为自定义配置（不在静态注册表中的 DB 扩展配置）", example = "false")
+            boolean custom) {
     }
 }

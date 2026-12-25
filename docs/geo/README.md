@@ -24,12 +24,14 @@
 | [`backup_sha256_20261225.txt`](backup_sha256_20261225.txt) | 层级修复前备份、ID 序列迁移前备份、快照 manifest/VERIFY 的 sha256 清单 |
 | [`街道拆表迁移方案.md`](街道拆表迁移方案.md) | P0-3 行政区划/街道拆表评估、目标模型、迁移窗口步骤、校验与回滚（**未执行**） |
 | [`street_split_assessment_20261225.txt`](street_split_assessment_20261225.txt) | `35_plan_street_split.py` 只读评估输出（10,110,296 行 / 街道 9,402,052 / 行政 708,244） |
-| [`openapi.json`](openapi.json) / [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.1 契约快照（**51 paths**：含 `/api/geo/v1/geocode/ip`；IP/reverse 均带 `postcode/postcodes`；第五轮 `PostalCodeVO` 增 `admin2Name`，路径不变；运行期聚合 `/v3/api-docs` + 分组 `/v3/api-docs/api`(10) / `/v3/api-docs/admin`(41)、`/swagger-ui.html` 下拉切换） |
+| [`openapi.json`](openapi.json) / [`openapi.yaml`](openapi.yaml) | OpenAPI 3.0.1 契约快照（**51 paths / 55 操作**：含 `/api/geo/v1/geocode/ip`；IP/reverse 带 `postcode/postcodes`；`PostalCodeVO.admin2Name`；**第 6 轮全量补全接口/参数/请求体/75 Schema/417 字段中文说明+示例、16 中文业务 Tag**；运行期聚合 `/v3/api-docs` + 分组 `/v3/api-docs/api`(10) / `/v3/api-docs/admin`(41)） |
 | [`postal_binding_20261225.txt`](postal_binding_20261225.txt) | 非 VN 邮编节点绑定 `34_bind_postal_regions.py --apply` 运行输出与批次统计（第二轮基线） |
 | [`城市级邮编覆盖与补全报告.md`](城市级邮编覆盖与补全报告.md) | **第三轮（高保功能）**：IP→经纬度→详细地址+邮编、国家+城市邮编、城市级 L2/L3/L4 缺失核对（156,373→37,662）、JP 官方 KENALL、补全动作/回滚/剩余源缺口（不含 CN；第四轮后见下方报告） |
 | [`中国大陆行政区划数据_L1-L5_20261225.md`](中国大陆行政区划数据_L1-L5_20261225.md) | **第四轮（中国大陆）**：官方 DMFW L1–L5（41,909 节点：31/333/2,845/38,699，含和康/和安/两江）、坐标 3,207 点与反查兜底、GeoNames CN 邮编 2,352 行、城市级覆盖 3,062/3,209、全量 670,021→670,022/707,830、备份/回滚/限制 |
-| [`多国高保功能测试与修复报告_20261225.md`](多国高保功能测试与修复报告_20261225.md) | **第五轮**：Swagger 双分组下拉（API 10 / Admin 41 / 聚合 51）；VN/IN/ID/欧洲多国测试（自测 52 项：49 PASS/0 FAIL/3 INFO）；FR 61 省错挂修复；IN/ID admin2 回填；反查跨阶段/同省/整词；V13/批次 18~23/回滚/限制 |
-| [`multi_country_self_test_20261225.txt`](multi_country_self_test_20261225.txt) / [`swagger_groups_20261225.txt`](swagger_groups_20261225.txt) | 第五轮多国高保本地自测（52 项）与 Swagger 分组配置/路径清单（API 10 / Admin 41 / 聚合 51） |
+| [`多国高保功能测试与修复报告_20261225.md`](多国高保功能测试与修复报告_20261225.md) | **第五/六轮**：Swagger 双分组下拉（API 10 / Admin 41 / 聚合 51）+ 接口/字段说明补全；VN/IN/ID/欧洲多国测试（自测 53 项：50 PASS/0 FAIL/3 INFO）；FR 61 省错挂修复；IN/ID admin2 回填；反查跨阶段/同省/整词；V13/批次 18~23/回滚/限制 |
+| [`Swagger接口文档完善说明_20261225.md`](Swagger接口文档完善说明_20261225.md) | **第六轮（用户反馈）**：缺说明原因、16 中文业务 Tag、55 操作/97 参数/20 请求体/75 Schema/417 字段补全清单与示例、泛型 `Result.data` allOf 兜底、Swagger 使用指引与验证 |
+| [`swagger_docs_completeness_20261225.txt`](swagger_docs_completeness_20261225.txt) | 文档完整性运行期实测：聚合/API/Admin 三份文档接口/参数/请求体/字段缺失均为 0，Tag 清单、接口摘要、关键接口与 Schema 字段说明采样 |
+| [`multi_country_self_test_20261225.txt`](multi_country_self_test_20261225.txt) / [`swagger_groups_20261225.txt`](swagger_groups_20261225.txt) | 第五/六轮多国高保本地自测（**53 项：50 PASS/0 FAIL/3 INFO**，含 A9 文档完整性）与 Swagger 分组配置/路径清单（API 10 / Admin 41 / 聚合 51） |
 | [`eu_hierarchy_and_admin2_repair_20261225.txt`](eu_hierarchy_and_admin2_repair_20261225.txt) | FR 层级修复 + IN/ID admin2 回填 dry-run/回滚/重做/最终校验与批次 18~23 证据 |
 | [`data_audit_20261225_multi.txt`](data_audit_20261225_multi.txt) | 第五轮巡检（**21 项 PASS / 0 FAIL / 1 WARN**，带 `--vn-csv`；含 `geo.fr`/`postal.admin2`） |
 | [`city_postal_audit_20261225_multi.md`](city_postal_audit_20261225_multi.md) | 第五轮城市级覆盖审计（707,830 / **670,022** / 37,808；FR 修复后 L2 +1；IN/ID 见报告 §3） |

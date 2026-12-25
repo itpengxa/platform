@@ -36,6 +36,8 @@
         <mybatis-plus.version>3.5.9</mybatis-plus.version>
         <jackson.version>2.17.2</jackson.version>
         <springdoc.version>2.6.0</springdoc.version>
+        <!-- OpenAPI 注解（@Tag/@Operation/@Parameter/@Schema）：与 springdoc 2.6.0 运行时 swagger-core 2.2.22 对齐；Java 8 字节码，契约模块可用 -->
+        <swagger-annotations.version>2.2.22</swagger-annotations.version>
         <!-- 单测统一 Mockito（JUnit5）；JDK21 不引入 PowerMock -->
         <mockito.version>5.11.0</mockito.version>
     </properties>

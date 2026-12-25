@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 高保功能本地自测（只读 HTTP；不写库）：
-  A. 部署健康：/actuator/health、OpenAPI 51 paths + 分组 api/admin + Swagger 下拉、页面入口、CN 启用
+  A. 部署健康：/actuator/health、OpenAPI 51 paths + 分组 api/admin + Swagger 下拉、文档说明完整性（接口/参数/字段/Tag）、页面入口、CN 启用
   B. 功能一：IP → 经纬度 → 详细地址（必带邮编）  /api/geo/v1/geocode/ip
   C. 功能二：国家 + 城市 / 区划 → 邮政编码        /api/geo/v1/postal-codes
   D. 回归：VN 反查含邮编、CN 反查（含/不含 countryCode）、JP 邮编
@@ -118,6 +118,49 @@ def main():
           and {"/admin/geo/v1/regions", "/admin/platform/v1/stats/overview"} <= admin_paths)
     record(PASS if ok else FAIL, "A8 Swagger 分组下拉：API 接口(10) / Admin 管理接口(41)",
            f"api={len(api_paths)}, admin={len(admin_paths)}, urls={urls}")
+    # A9 文档完整性：每个接口有 summary/description、每个参数有说明、每个 Schema 字段有说明、Tag 为中文业务分组
+    st_doc, all_doc = c.get("/v3/api-docs")
+    all_paths = (all_doc or {}).get("paths", {}) if isinstance(all_doc, dict) else {}
+    bad_doc = []
+    n_ops = n_params = n_fields = n_schemas = 0
+    for path, ops in all_paths.items():
+        for method, op in ops.items():
+            n_ops += 1
+            where = f"{method.upper()} {path}"
+            if not (op.get("summary") or "").strip() or not (op.get("description") or "").strip():
+                bad_doc.append(where + ":缺少 summary/description")
+            tags = op.get("tags") or []
+            if not tags or any(t.endswith("-controller") for t in tags):
+                bad_doc.append(where + ":Tag 为默认类名或缺失")
+            for prm in op.get("parameters") or []:
+                n_params += 1
+                if not (prm.get("description") or "").strip():
+                    bad_doc.append(where + ":参数 " + str(prm.get("name")) + " 缺少说明")
+            if op.get("requestBody") and not (op["requestBody"].get("description") or "").strip():
+                bad_doc.append(where + ":请求体缺少说明")
+    schemas = ((all_doc or {}).get("components") or {}).get("schemas") or {}
+    for name, sch in schemas.items():
+        n_schemas += 1
+        wrapper = name.startswith("Result") or name.startswith("PageResult")
+        if not wrapper and not (sch.get("description") or "").strip():
+            bad_doc.append("Schema " + name + ":缺少类说明")
+        for fname, fsch in (sch.get("properties") or {}).items():
+            n_fields += 1
+            if not (fsch.get("description") or "").strip():
+                bad_doc.append(f"Schema {name}.{fname}:缺少字段说明")
+    def group_missing_fields(doc):
+        miss = 0
+        for _n, _s in ((doc or {}).get("components") or {}).get("schemas", {}).items():
+            for _fn, _fs in (_s.get("properties") or {}).items():
+                if not (_fs.get("description") or "").strip():
+                    miss += 1
+        return miss
+    grp_miss = group_missing_fields(g_api) + group_missing_fields(g_admin)
+    doc_ok = (st_doc == 200 and n_ops == 55 and n_params >= 40 and n_schemas >= 70 and n_fields >= 350
+              and not bad_doc and grp_miss == 0)
+    record(PASS if doc_ok else FAIL, "A9 Swagger 文档说明完整性（接口/参数/请求体/字段说明、中文业务 Tag、分组文档字段）",
+           f"ops={n_ops}, params={n_params}, schemas={n_schemas}, fields={n_fields}, group_missing_fields={grp_miss}"
+           if not bad_doc else f"缺失 {len(bad_doc)} 处: {bad_doc[:5]}")
 
     # ---------------- B. 功能一：IP → 经纬度 → 详细地址+邮编 ----------------
     def ip_lookup(ip, lang):
@@ -425,12 +468,14 @@ def main():
         ("瑞士苏黎世", 47.3769, 8.5417, "CH", ["瑞士", "Zürich", "Zürich"], "8001"),
     ]
     bad_rev = []
-    for label, lat, lon, cc, parts, pc in rev_cases:
+    for label, lat, lon, cc, parts, _pc in rev_cases:
         st, d, x, a = rev(lat, lon, cc)
-        if not (st == 200 and d.get("code") == 0 and rev_ok(x, a, parts, pc)):
+        # 地点路径必须精确命中；邮编来自 Nominatim 原始点位（同城不同点位如 Warsaw 00-510/00-017 会变），
+        # 断言非空且 address.postcode 与 postcode 一致；固定邮编语义由 E5~E10 本地库断言覆盖。
+        if not (st == 200 and d.get("code") == 0 and rev_ok(x, a, parts)):
             bad_rev.append((label, x.get("display_name"), x.get("postcode")))
     record(PASS if not bad_rev else FAIL,
-           f"E4 欧洲反查（{len(rev_cases)} 城市：法/德/西/英/意/荷/波/奥/瑞士）",
+           f"E4 欧洲反查（{len(rev_cases)} 城市：法/德/西/英/意/荷/波/奥/瑞士；路径精确+邮编非空一致）",
            "全部命中路径+邮编" if not bad_rev else f"异常: {bad_rev}")
 
     # E5 印度城市邮编（admin2 优先）
